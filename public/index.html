@@ -598,6 +598,14 @@
 <script src="assets-personagens-1.js"></script>
 <script src="assets-personagens-2.js"></script>
 <script src="assets-efeitos-1.js"></script>
+<script src="assets-falas-1.js"></script>
+<script src="assets-falas-2.js"></script>
+<script src="assets-falas-3.js"></script>
+<script src="assets-falas-4.js"></script>
+<script src="assets-falas-5.js"></script>
+<script src="assets-falas-6.js"></script>
+<script src="assets-falas-7.js"></script>
+<script src="assets-falas-8.js"></script>
 <script src="assets-icones-1.js"></script>
 <script>
 let S = null;
@@ -1383,6 +1391,42 @@ function enqueueAudio(name) {
   audioQueue.push({ src: asset('audios/' + name + '.mp3'), kind: name.startsWith('publico-') ? 'fx' : 'narration' });
   if (!audioPlaying) playNextAudio();
 }
+// ===== Falas do narrador sem repetir dentro da partida =====
+// Sacola embaralhada por evento: cada fala só volta depois que todas as
+// outras do mesmo evento já tocaram (e a sacola reembaralha sem repetir a
+// última). As sacolas zeram a cada partida nova, então repetir só em outra
+// partida. Quantidades pensadas pra partida inteira com robôs rápidos.
+const NARRATION_COUNTS = { 'abertura': 10, 'proximo-jogador': 30, 'entrada-picadeiro': 20, 'sabotagem': 20, 'trinca': 15, 'compra-tesouro': 15, 'vitoria': 10 };
+let narrationBags = {}, narrationLast = {}, profEntryCount = {};
+function shuffledBag(count, avoidFirst) {
+  const bag = Array.from({ length: count }, (_, i) => i + 1);
+  for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+  if (count > 1 && bag[bag.length - 1] === avoidFirst) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+  return bag;
+}
+function resetNarrationBags() { narrationBags = {}; narrationLast = {}; profEntryCount = {}; profPhrasePlayed = new Set(); }
+function pickNarration(event) {
+  const count = NARRATION_COUNTS[event] || 1;
+  if (!narrationBags[event] || !narrationBags[event].length) narrationBags[event] = shuffledBag(count, narrationLast[event]);
+  const n = narrationBags[event].pop();
+  narrationLast[event] = n;
+  return n === 1 ? event : event + '-' + n;
+}
+function enqueueNarration(event) {
+  if (!soundOn || !audioHere()) return;
+  // Robôs jogam rápido: se a fila já está cheia, pula a fala de turno pra
+  // narração não ficar atrasada em relação ao jogo.
+  if (event === 'proximo-jogador' && audioQueue.length >= 2) return;
+  enqueueAudio(pickNarration(event));
+}
+function enqueueProfPhrase(profession) {
+  if (!soundOn || !audioHere()) return;
+  const key = 'prof-' + profession;
+  if (!narrationBags[key] || !narrationBags[key].length) narrationBags[key] = shuffledBag(2, narrationLast[key]);
+  const n = narrationBags[key].pop();
+  narrationLast[key] = n;
+  enqueueAudio(n === 1 ? key : key + '-2');
+}
 function playNextAudio() {
   const item = audioQueue.shift();
   if (!item) { audioPlaying = false; currentAudio = null; return; }
@@ -1407,26 +1451,27 @@ function playRules() {
 // telão/projetor só no telão; online e solo, no aparelho de cada jogador.
 function soundEvents() {
   if (!S) return;
-  if (S.started && !prevStarted && S.phase !== 'intro') { enqueueAudio('abertura'); enqueueAudio('publico-aplausos'); profPhrasePlayed = new Set(); }
-  if (S.finished && !prevFinished) { playFx('fx-tambor'); enqueueAudio('vitoria'); enqueueAudio('publico-aplausos'); }
-  if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) enqueueAudio('proximo-jogador');
+  if (S.started && !S.finished && prevFinished && S.phase !== 'intro') { resetNarrationBags(); enqueueNarration('abertura'); enqueueAudio('publico-aplausos'); prevStarted = true; }
+  if (S.started && !prevStarted && S.phase !== 'intro') { resetNarrationBags(); enqueueNarration('abertura'); enqueueAudio('publico-aplausos'); }
+  if (S.finished && !prevFinished) { playFx('fx-tambor'); enqueueNarration('vitoria'); enqueueAudio('publico-aplausos'); }
+  if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) enqueueNarration('proximo-jogador');
   const top = S.log && S.log[0];
   if (top && top !== prevLogTop && prevLogTop !== null) {
     const stage = S.players.find(p => p.id === S.stageId);
     if (top.includes('entrou no picadeiro') || top.includes('obrigado a se retirar')) {
-      if (stage && !profPhrasePlayed.has(stage.profession)) {
-        profPhrasePlayed.add(stage.profession);
-        enqueueAudio('prof-' + stage.profession);
-      } else enqueueAudio('entrada-picadeiro');
+      const prof = stage && stage.profession;
+      profEntryCount[prof] = (profEntryCount[prof] || 0) + 1;
+      if (prof && profEntryCount[prof] % 2 === 1) enqueueProfPhrase(prof);
+      else enqueueNarration('entrada-picadeiro');
       playFx('fx-fanfarra'); enqueueAudio('publico-aplausos');
     } else if (top.includes('sabotou')) {
       playFx('fx-slide-whistle'); setTimeout(() => playFx('fx-tomate'), 350);
-      enqueueAudio('sabotagem'); enqueueAudio('publico-espanto');
+      enqueueNarration('sabotagem'); enqueueAudio('publico-espanto');
     } else if (top.includes('comprou') && top.includes('🛒')) {
       playFx('fx-prato'); setTimeout(() => playFx('fx-moeda'), 200);
-      enqueueAudio('compra-tesouro');
+      enqueueNarration('compra-tesouro');
     } else if (top.includes('trinca') || top.includes('Trinca')) {
-      playFx('fx-boing'); enqueueAudio('trinca'); enqueueAudio('publico-risada');
+      playFx('fx-boing'); enqueueNarration('trinca'); enqueueAudio('publico-risada');
     } else if (top.includes('saiu do espetáculo')) {
       playFx('fx-falha'); enqueueAudio('publico-vaia');
     } else if (top.includes('voltou ao camarim') || top.includes('saiu sob aplausos')) {
