@@ -687,6 +687,110 @@
     .die.rolling, .die.rolling .face, .die.rolling .die-cube, .die.rolling img.spin-face, .die.rolling img.final-face { animation:none; }
     .die.rolling img.final-face { opacity:1; }
   }
+
+  /* ===== Telão em uma tela só, sem rolagem =====
+     No aparelho do telão (host sem jogador), picadeiro, placares laterais
+     e a rolagem dos dados cabem juntos na altura da tela: nada de descer
+     a barrinha. A loja e a lista completa da trupe não aparecem embaixo
+     no telão (a loja fica visível nos celulares dos jogadores); nas
+     laterais do picadeiro vai um placar compacto de cada jogador com
+     fotinha, nome, coração+saúde, estrela+talentos e moeda+negociação. */
+  .side-rail { display:none; }
+  body.telao { height:100dvh; overflow:hidden; }
+  body.telao header { padding:4px 10px; border-bottom-width:3px; }
+  body.telao header .lights, body.telao header h1, body.telao header .credit { display:none; }
+  body.telao header button { padding:5px 12px; font-size:15px; margin:2px; }
+  body.telao #soundPanel { position:fixed; top:52px; left:50%; transform:translateX(-50%); z-index:80; width:min(560px,94vw); }
+  body.telao main { max-width:none; height:calc(100dvh - 47px); padding:6px 10px; overflow:hidden; }
+  body.telao #err { position:fixed; top:52px; left:50%; transform:translateX(-50%); z-index:81; background:#1a0208e6;
+    border-radius:99px; padding:2px 16px; pointer-events:none; }
+  body.telao #err:empty { display:none; }
+  body.telao #lobby { height:100%; margin:0; overflow:hidden; display:flex; flex-direction:column; }
+  body.telao #lobby .code { font-size:clamp(44px,11vh,96px); }
+  body.telao #lobbyPlayers { flex:1; min-height:0; align-content:center; }
+  body.telao #lobbyPlayers .player img { max-height:20vh; width:auto; max-width:100%; }
+  body.telao #game:not(.hidden) { height:100%; display:flex; flex-direction:column; gap:6px; min-height:0; }
+  body.telao .banner { margin:0; font-size:clamp(20px,3.4vh,32px); line-height:1.15; flex:0 0 auto; }
+  body.telao #reactionBar { flex:0 0 auto; }
+  body.telao .reaction-bar { margin:0; gap:6px; }
+  body.telao .reaction-bar button { padding:3px 12px; font-size:18px; margin:0; }
+  body.telao #stageBox { flex:1 1 auto; min-height:0; margin:0; padding:8px 10px; display:flex; flex-direction:column; }
+  body.telao #stageBox > h2 { margin:0 0 6px; font-size:clamp(18px,2.8vh,26px); line-height:1.1; flex:0 0 auto; }
+  body.telao .ring-scene { flex:1 1 auto; min-height:0; padding:12px; display:grid;
+    grid-template-columns:minmax(190px,248px) minmax(0,1fr) minmax(190px,248px);
+    gap:12px; align-items:stretch; }
+  body.telao .side-rail { position:relative; z-index:2; display:flex; flex-direction:column;
+    justify-content:center; gap:10px; min-height:0; }
+  body.telao .side-player { display:grid; grid-template-columns:62px minmax(0,1fr);
+    grid-template-areas:'foto info' 'stats stats'; column-gap:9px; row-gap:4px; align-items:center;
+    background:#1a0208d9; border:3px solid #d4af37; border-radius:16px; padding:8px 10px;
+    box-shadow:0 8px 22px #000a; text-align:left; }
+  body.telao .side-player.turn { border-color:#ffd76a; box-shadow:0 0 0 3px #ffd76a,0 0 26px #ffd76a99,0 10px 24px #000a; }
+  body.telao .side-player.in-ring { background:#4d0015e6; }
+  body.telao .side-player.out { opacity:.45; }
+  body.telao .ring-scene img.side-avatar { grid-area:foto; width:62px; height:62px; max-width:62px;
+    object-fit:contain; object-position:center bottom; border:none; border-radius:0; margin:0;
+    filter:drop-shadow(0 6px 6px #000a); }
+  body.telao .side-info { grid-area:info; min-width:0; }
+  body.telao .side-name { font-size:19px; font-weight:bold; color:#fff7e6; line-height:1.12;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.telao .side-prof { font-size:14px; font-style:italic; color:#ffd76a; line-height:1.15;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.telao .side-badge { font-size:12px; font-weight:bold; letter-spacing:1px; color:#ff8fa3; min-height:15px; }
+  body.telao .side-stats { grid-area:stats; display:flex; justify-content:space-between; gap:6px;
+    font-size:17px; font-weight:bold; color:#fff7e6; white-space:nowrap; }
+  body.telao .side-stats .stat { display:inline-flex; align-items:center; gap:.22em; }
+  body.telao .side-stats img.px-icon { width:1.3em; height:1.3em; max-width:1.3em; margin:0;
+    border:none; border-radius:0; }
+  body.telao .stage-artists { min-width:0; min-height:0; align-items:center; }
+  body.telao .stage-artist { max-width:100%; }
+  body.telao .ring-scene img.pixel-char { width:auto; max-width:min(440px,92%); max-height:38vh; margin-bottom:8px; }
+  body.telao .ring-scene img.px-equilibrista { max-width:min(510px,96%); }
+  body.telao .stage-plaque { width:min(500px,100%); padding:8px 14px 10px; }
+  body.telao .stage-plaque h3 { font-size:clamp(20px,3.2vh,30px); }
+  body.telao .stage-plaque .stage-prof { font-size:clamp(15px,2.4vh,21px); }
+  body.telao .stage-plaque .stage-ability { font-size:clamp(13px,2vh,17px); line-height:1.28; }
+  body.telao .stage-plaque .stage-stats { font-size:clamp(15px,2.4vh,20px); margin-top:4px; }
+  body.telao .ring-empty { align-self:center; padding:20px 10px; }
+  /* Dados na mesma tela do projetor, logo abaixo do picadeiro. */
+  body.telao #diceBox { flex:0 0 auto; margin:0; padding:7px 14px; display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(230px,360px); column-gap:18px; align-items:center; }
+  body.telao #diceBox .dice { grid-row:1 / span 2; margin:0; padding:2px 0; gap:10px; flex-wrap:nowrap; }
+  body.telao #diceBox .die { width:clamp(62px,9.5vh,98px); }
+  body.telao #diceBox .die small { font-size:10.5px; }
+  body.telao #controls { text-align:center; }
+  body.telao #controls button { padding:8px 16px; font-size:17px; margin:2px; }
+  body.telao #hint { margin:2px 0 0; font-size:17px; line-height:1.25; }
+  /* No telão não vai loja nem lista completa da trupe embaixo. */
+  body.telao #secretBox, body.telao #playersTitle, body.telao #players,
+  body.telao #shopTitle, body.telao #shop, body.telao #logCard, body.telao #rulesCard { display:none !important; }
+  body.telao #gameHostControls { position:fixed; top:52px; right:10px; z-index:70; text-align:right; }
+  body.telao #gameHostControls button { padding:5px 11px; font-size:14px; margin:2px; opacity:.92; }
+  /* Apresentação e pódio também cabem na tela do telão. */
+  body.telao #introBox { flex:0 0 auto; margin:0; padding:8px 14px; }
+  body.telao #introBox .intro-title { font-size:clamp(26px,4.4vh,42px); }
+  body.telao #introBox .intro-ability { margin:4px auto; font-size:clamp(15px,2.4vh,20px); }
+  body.telao #introBox .intro-dots { margin:2px 0; }
+  body.telao #podiumBox { flex:1 1 auto; min-height:0; margin:0; overflow:hidden; }
+  body.telao #game:has(#podiumBox:not(.hidden)) #stageBox,
+  body.telao #game:has(#podiumBox:not(.hidden)) #diceBox { display:none; }
+  @media (max-width:980px) {
+    body.telao .ring-scene { grid-template-columns:minmax(148px,190px) minmax(0,1fr) minmax(148px,190px); gap:8px; padding:9px; }
+    body.telao .side-player { grid-template-columns:44px minmax(0,1fr); padding:6px 8px; }
+    body.telao .ring-scene img.side-avatar { width:44px; height:44px; max-width:44px; }
+    body.telao .side-name { font-size:15.5px; } body.telao .side-prof { font-size:12px; }
+    body.telao .side-stats { font-size:13.5px; }
+    body.telao #diceBox { grid-template-columns:minmax(0,1fr) minmax(180px,270px); column-gap:10px; }
+    body.telao #hint { font-size:14.5px; }
+  }
+  @media (max-height:680px) {
+    body.telao .ring-scene img.pixel-char { max-height:32vh; }
+    body.telao .side-player { padding:5px 8px; row-gap:2px; }
+    body.telao .ring-scene img.side-avatar { width:46px; height:46px; max-width:46px; }
+    body.telao .side-player { grid-template-columns:46px minmax(0,1fr); }
+    body.telao .side-name { font-size:16px; } body.telao .side-stats { font-size:14.5px; }
+    body.telao #diceBox .die { width:clamp(54px,9vh,76px); }
+  }
 </style>
 </head>
 <body>
@@ -777,7 +881,7 @@
       <p style="text-align:center" id="hint"></p>
     </div>
     <div class="card hidden" id="secretBox"></div>
-    <h2><img class="px-icon lg" data-icon="circo" alt="">A trupe</h2>
+    <h2 id="playersTitle"><img class="px-icon lg" data-icon="circo" alt="">A trupe</h2>
     <div class="grid" id="players"></div>
     <h2 id="shopTitle"><img class="px-icon lg" data-icon="moeda" alt="">Tesouros na mesa</h2>
     <div class="shop" id="shop"></div>
@@ -887,6 +991,52 @@ function ringBackdrop() {
   return `<img class="ring-bg" src="${asset('personagens/picadeiro-fundo.webp')}" alt="" aria-hidden="true" draggable="false">`;
 }
 
+/* Placares laterais do telão: metade da trupe de cada lado do picadeiro,
+   com fotinha, nome, coração+saúde, estrela+talentos e moeda+negociação.
+   Fora do telão as laterais ficam escondidas pelo CSS. */
+function sidePlayerHtml(p, i) {
+  const turn = S.started && !S.finished && S.turn === i;
+  const inRing = S.stageId === p.id || (S.stageIds || []).includes(p.id);
+  return `<div class="side-player ${turn ? 'turn' : ''} ${inRing ? 'in-ring' : ''} ${p.out ? 'out' : ''}" data-side-player="${p.id}">
+    <img class="side-avatar" src="${asset('personagens/' + (p.profession || 'ajudante-de-picadeiro') + '.webp')}" alt="" aria-hidden="true" draggable="false">
+    <div class="side-info">
+      <div class="side-name">${turn ? '▶ ' : ''}${p.name}</div>
+      <div class="side-prof">${profLabel(p)}</div>
+      <div class="side-badge" data-side-badge>${inRing ? '★ NO PICADEIRO' : (p.out ? 'fora do espetáculo' : '')}</div>
+    </div>
+    <div class="side-stats">
+      <span class="stat">${icon('coracao')}<span data-side-stat="hp">${p.hp}/10</span></span>
+      <span class="stat">${icon('estrela')}<span data-side-stat="talent">${p.talent}/20</span></span>
+      <span class="stat">${icon('moeda')}<span data-side-stat="negotiation">${p.negotiation}</span></span>
+    </div>
+  </div>`;
+}
+function sideRailsHtml() {
+  if (!S || !S.players.length) return ['', ''];
+  const half = Math.ceil(S.players.length / 2);
+  const rail = (list, offset) => `<aside class="side-rail" aria-label="Placar dos jogadores">${list.map((p, j) => sidePlayerHtml(p, offset + j)).join('')}</aside>`;
+  return [rail(S.players.slice(0, half), 0), rail(S.players.slice(half), half)];
+}
+function updateSideRails() {
+  if (!S) return;
+  document.querySelectorAll('[data-side-player]').forEach(el => {
+    const i = S.players.findIndex(p => p.id === el.dataset.sidePlayer);
+    if (i < 0) return;
+    const p = S.players[i];
+    const turn = S.started && !S.finished && S.turn === i;
+    const inRing = S.stageId === p.id || (S.stageIds || []).includes(p.id);
+    el.classList.toggle('turn', turn);
+    el.classList.toggle('in-ring', inRing);
+    el.classList.toggle('out', !!p.out);
+    const name = el.querySelector('.side-name');
+    if (name) name.textContent = (turn ? '▶ ' : '') + p.name;
+    const badge = el.querySelector('[data-side-badge]');
+    if (badge) badge.textContent = inRing ? '★ NO PICADEIRO' : (p.out ? 'fora do espetáculo' : '');
+    const set = (key, val) => { const n = el.querySelector('[data-side-stat="' + key + '"]'); if (n) n.textContent = val; };
+    set('hp', p.hp + '/10'); set('talent', p.talent + '/20'); set('negotiation', p.negotiation);
+  });
+}
+
 function stageSceneHtml(stagePlayers, closed) {
   const inner = stagePlayers.length
     ? `<div class="stage-artists">${stagePlayers.map(p => `
@@ -899,7 +1049,8 @@ function stageSceneHtml(stagePlayers, closed) {
            </div>
          </div>`).join('')}</div>`
     : '<p class="ring-empty">' + icon('circo','lg') + 'Picadeiro vazio<br>Quem tirar 6 entra e ganha 1 talento.</p>';
-  return `<div class="ring-scene${closed ? ' curtains-closed' : ''}">${ringBackdrop()}${inner}<div class="curtain left"></div><div class="curtain right"></div></div>`;
+  const rails = sideRailsHtml();
+  return `<div class="ring-scene${closed ? ' curtains-closed' : ''}">${ringBackdrop()}${rails[0]}${inner}${rails[1]}<div class="curtain left"></div><div class="curtain right"></div></div>`;
 }
 
 /* Cortina fecha e abre sempre que muda quem está no picadeiro.
@@ -917,6 +1068,7 @@ function renderStage(stagePlayers) {
     if (closed) setTimeout(() => { const sc = box.querySelector('.ring-scene'); if (sc) sc.classList.remove('curtains-closed'); }, 90);
   };
   if (sig === stageSig && box.querySelector('.ring-scene')) {
+    updateSideRails();
     if (statsSig !== stageStatsSig) {
       stageStatsSig = statsSig;
       stagePlayers.forEach(p => {
@@ -1004,6 +1156,8 @@ function exitToHome(msg) {
   lastAlertKey = ''; seenReactions = null; seenReactionCode = '';
   $('turnAlert').classList.add('hidden'); $('reactionLayer').innerHTML = ''; $('tomatoLayer').innerHTML = ''; $('booLayer').innerHTML = ''; $('fxLayer').innerHTML = '';
   session = null; S = null; entered = false; selectedHand = -1;
+  document.body.classList.remove('telao', 'projector');
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   localStorage.removeItem('circus-session');
   closeTreasureZoom();
   stageSig = null; pendingStage = null; clearTimeout(curtainTimer);
@@ -1041,6 +1195,9 @@ function isHost() { return !!(session && session.hostToken); }
 function isOnline() { return !!(S && (S.mode === 'online' || S.mode === 'solo')); }
 function isSolo() { return !!(S && S.mode === 'solo'); }
 function isOnlineHost() { const m = me(); return isOnline() && m && S.hostPlayerId === m.id; }
+/* Telão de verdade: host sem jogador, fora dos modos online/solo.
+   É esse aparelho que ganha o layout de uma tela só, sem rolagem. */
+function isTelao() { return !!(S && isHost() && !isOnline()); }
 // Onde a narração e os sons do público tocam, conforme o modo:
 // - telão/projetor (stage): só no aparelho do telão (host, sem jogador), nunca nos celulares;
 // - online e solo contra robôs: no aparelho de cada jogador.
@@ -1700,6 +1857,7 @@ function trackDiceRoll() {
 
 function render() {
   if (!S) return;
+  document.body.classList.toggle('telao', isTelao());
   trackDiceRoll();
   refreshTreasureZoom();
   checkTurnAlert();
@@ -2010,10 +2168,17 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   const hand = [];
   if (mine.secret) hand.push({ icon:'🤫', title:'Segredo', detail:'<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
   (mine.treasures || []).forEach((t, ti) => hand.push({ treasure:t, treasureIndex:ti }));
+  /* Loja sempre visível no celular, desde o começo da partida e mesmo
+     fora da vez: todo mundo já vê as 4 cartas da mesa. Comprar continua
+     só na própria fase de negociação (o zoom já trava a compra fora dela).
+     No online/solo o tabuleiro acima já mostra a loja, então aqui ela só
+     entra na hora de comprar, pra não duplicar. */
   const shopMode = myTurn && S.phase === 'shop' && !S.finished;
   let shopHtml = '';
-  if (shopMode) {
-    shopHtml = '<h3 style="text-align:center">' + icon('moeda') + 'Tesouros na mesa — toque numa carta para ampliar e comprar</h3><div class="hand" style="flex-wrap:wrap">' +
+  if ((S.shop || []).length && !S.finished && (!combined || shopMode)) {
+    shopHtml = '<h3 style="text-align:center">' + icon('moeda') + (shopMode
+      ? 'Tesouros na mesa — toque numa carta para ampliar e comprar'
+      : 'Tesouros na mesa — toque numa carta para ampliar') + '</h3><div class="hand" style="flex-wrap:wrap">' +
       S.shop.map((t, i) => treasureCard(t, 'shop', i, 'mini')).join('') + '</div>';
   }
   ph.innerHTML = top + (S.finished ? '<div class="card">' + podiumHtml() + '</div>' : '') + `
