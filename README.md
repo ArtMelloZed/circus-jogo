@@ -1,4 +1,4 @@
-# CIRCUS — jogo de circo do Adriano (Drico Canário)
+# CIRCUS — Criado por Adriano e Arthur
 
 Um jogo só, jogável em qualquer lugar, em três modos: **telão + celulares** (o computador ligado no projetor cria a sala e cada artista entra pelo celular com o código de 4 letras), **online, cada um em sua casa** (qualquer pessoa cria a sala do próprio aparelho, compartilha o código e todos veem o tabuleiro público junto da própria mão de cartas, sem projetor) e **sozinho contra robôs** (1 a 5 robôs jogam automaticamente no servidor, com pausas, pra testar sem depender de ninguém). A profissão é sempre sorteada e o segredo fica só no aparelho do dono.
 

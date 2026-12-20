@@ -4,7 +4,7 @@ Cole isto no Claude Code junto com esta pasta:
 
 ---
 
-Você vai **apenas publicar** o jogo CIRCUS que está nesta pasta. **Não altere regras, artes, textos nem o motor do jogo.** O jogo foi criado por Adriano (Drico Canário) e as regras já são as finais, das anotações manuscritas dele.
+Você vai **apenas publicar** o jogo CIRCUS que está nesta pasta. **Não altere regras, artes, textos nem o motor do jogo.** O jogo foi criado por Adriano e Arthur e as regras já são as finais, das anotações manuscritas dele.
 
 O que fazer, nesta ordem:
 

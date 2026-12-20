@@ -1,4 +1,4 @@
-// CIRCUS — jogo criado por Adriano (Drico Canário)
+// CIRCUS — Criado por Adriano e Arthur
 // Servidor Node sem dependências externas: só módulos nativos.
 const http = require('http');
 const fs = require('fs');
