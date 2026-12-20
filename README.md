@@ -23,7 +23,7 @@ Um jogo só, jogável em qualquer lugar, em três modos: **telão + celulares** 
 
 Ao criar a sala (telão, online ou solo) ou no lobby, quem criou pode ligar **🎤 Apresentação dos artistas antes da partida**. Com ela ligada, depois que todos entrarem e o jogo começar, cada artista é apresentado um por vez no telão (e na área pública online/solo): bonequinho pixel art grande, "Jogador 1, a Cigana!", nome do jogador, habilidade explicada por escrito, "cuidado, pessoal" e narração engraçada do apresentador. Botões **Próximo artista** e **Pular apresentação**; se ninguém apertar, avança sozinho ao fim de cada narração. Sem apresentação, o jogo começa direto.
 
-As 13 narrações são fixas e substituíveis depois por vozes melhores: ficam embutidas em `public/assets-apresentacao-1.js` a `-7.js` com os nomes `audios/apresentacao-<profissao>.mp3` (ex.: `audios/apresentacao-cigana.mp3`). Para trocar, basta gerar novos MP3 com os mesmos nomes e reembutir nos assets.
+As 13 narrações são fixas e substituíveis depois por vozes melhores: ficam embutidas em `public/assets-apresentacao-1.js` a `-7.js` com os nomes `audios/apresentacao-<profissao>.mp3` (ex.: `audios/apresentacao-cigana.mp3`). Para trocar, basta gerar novos MP3 com os mesmos nomes e reembutir nos assets. Os roteiros (versão bem engraçada, com piadas de circo e do dia a dia, sem mudar regras) estão documentados em `ROTEIROS-NARRACOES.md`, incluindo as narrações de evento (abertura, próximo jogador, entrada no picadeiro, sabotagem, trinca, compra de tesouro e vitória), embutidas em `public/assets-audios-1.js` a `-7.js` com os nomes `audios/<evento>.mp3`.
 
 ## Avisos honestos
 
