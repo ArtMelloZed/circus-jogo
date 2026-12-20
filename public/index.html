@@ -217,6 +217,66 @@
   .hand-detail { text-align:center; min-height:54px; }
   .phone-dice .die { width:104px; height:122px; } .phone-dice .die .face{width:74px;height:74px} .phone-dice .die .pips{width:68px;height:68px} .phone-dice .die .pip{width:17px;height:17px} .phone-dice .die .symbol{width:64px;height:64px}
   .wait-note { text-align:center; color:#ffd76a; font-size:19px; }
+  /* ===== Apresentação dos artistas antes da partida ===== */
+  .intro-label { display:flex; align-items:center; justify-content:center; gap:9px; flex-wrap:wrap;
+    margin:12px auto 4px; font-size:18px; color:#ffd76a; cursor:pointer; text-align:center; }
+  .intro-label input { width:24px; height:24px; accent-color:#c4003a; margin:0; }
+  #introBox { text-align:center; overflow:hidden; }
+  #introBox .intro-kicker { letter-spacing:4px; color:#ffd76a; font-size:clamp(14px,2.4vw,19px); text-transform:uppercase; }
+  #introBox .intro-title { margin:4px 0 2px; font-size:clamp(30px,6vw,54px); color:#fff3d6; overflow-wrap:anywhere; }
+  #introBox .intro-name { font-size:clamp(20px,4vw,30px); color:#ffd76a; font-style:italic; overflow-wrap:anywhere; }
+  #introBox .intro-ability { max-width:720px; margin:10px auto; font-size:clamp(17px,3vw,23px); line-height:1.45; overflow-wrap:anywhere; }
+  #introBox .intro-warn { color:#ff8fa3; font-weight:bold; font-size:clamp(17px,3vw,22px); }
+  #introBox .intro-dots { color:#ffd76a; letter-spacing:6px; font-size:18px; margin:8px 0; overflow-wrap:anywhere; }
+  #introBox .intro-controls { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  /* ===== Alinhamento geral: nada estoura a caixa, nem em tela estreita ===== */
+  html, body { overflow-x:hidden; max-width:100%; }
+  img, svg { max-width:100%; }
+  main { padding:clamp(8px,2.5vw,16px); }
+  .card { padding:clamp(12px,3vw,18px); }
+  button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  input, select { max-width:100%; }
+  .code { letter-spacing:clamp(6px,3vw,14px); text-indent:clamp(6px,3vw,14px); overflow-wrap:anywhere; }
+  .grid { grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); }
+  .shop { grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); }
+  body.projector .shop { grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); }
+  .profgrid { grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr)); }
+  .player, .banner, #log, .wait-note, .main-card h2, .hand-detail { overflow-wrap:anywhere; }
+  .ring-scene { padding:34px clamp(8px,3vw,12px) 46px; }
+  .stage-artist { min-width:min(300px,100%); width:min(560px,100%); max-width:100%; }
+  .stage-plaque { width:100%; max-width:min(640px,100%); }
+  .stage-plaque h3, .stage-plaque .stage-prof, .stage-plaque .stage-ability, .stage-plaque .stage-stats {
+    overflow-wrap:anywhere; hyphens:auto; }
+  .pixel-char { width:min(330px,86%); }
+  .player .pixel-char { width:min(170px,86%); }
+  body.projector .pixel-char { width:min(470px,88%); }
+  body.projector .player .pixel-char { width:min(210px,86%); }
+  .dice { gap:clamp(6px,2vw,12px); padding:10px 4px 2px; max-width:100%; }
+  .die { width:clamp(70px,25vw,96px); height:clamp(86px,30vw,112px); flex:0 1 auto; }
+  .die .face { width:74%; height:auto; aspect-ratio:1; }
+  .die .pips { width:92%; height:auto; aspect-ratio:1; }
+  .die .pip { width:58%; height:auto; aspect-ratio:1; }
+  .die .symbol { width:90%; height:auto; }
+  .die small { max-width:100%; overflow-wrap:anywhere; padding:0 2px; }
+  .die.keep { transform:translateY(-4px); }
+  .die .kept-badge { top:-9px; right:2px; max-width:96%; white-space:nowrap; }
+  .phone-dice .die { width:clamp(70px,27vw,104px); height:clamp(86px,32vw,122px); }
+  body.projector .die { width:clamp(84px,15vw,140px); height:clamp(100px,18vw,162px); }
+  .tcard { min-width:0; }
+  .tcard.mini, .tcard.official.mini { width:min(124px,40vw); }
+  .zoom-switch { max-width:100%; }
+  .zoom-switch .tcard.mini, .zoom-switch .tcard.official.mini { width:min(86px,26vw); }
+  .hand { flex-wrap:wrap; max-width:100%; }
+  .hand-card { max-width:44vw; overflow-wrap:anywhere; }
+  .phone-top { flex-wrap:wrap; }
+  .main-card img { width:min(280px,86%); }
+  .stage img { width:min(300px,86%); }
+  @media (max-width:430px) {
+    header { padding:12px 6px 6px; }
+    button { padding:12px 14px; font-size:17px; }
+    .die small { font-size:10px; }
+    .stage-plaque { padding:9px 10px 11px; }
+  }
   /* ===== Sair da sala / continuar sala salva ===== */
   button.leave { background:linear-gradient(#555,#222); border-color:#ff8fa3; color:#fff; font-weight:bold; }
   button.close-room { background:linear-gradient(#8f0f27,#4d0015); border-color:#ff8fa3; font-weight:bold; }
@@ -239,14 +299,29 @@
     <h2 style="text-align:center">★ RESPEITÁVEL PÚBLICO ★</h2>
     <div id="resumeBox" class="hidden"></div>
     <p style="text-align:center">O computador do projetor cria a sala. Cada artista entra pelo próprio celular com o código.</p>
+    <label class="intro-label"><input type="checkbox" id="stagePresentation"> 🎤 Apresentação dos artistas antes da partida</label>
     <div style="text-align:center">
       <button class="gold" onclick="createRoom()">🖥️ Criar sala no telão</button>
       <button onclick="playRules()">🔊 Ouvir as regras</button>
     </div>
     <hr style="border-color:#d4af3755">
+    <h3>🤖 Jogar sozinho contra robôs</h3>
+    <p>Pra testar sem depender de ninguém: você joga neste aparelho contra robôs que rolam os dados, entram no picadeiro, sabotam e compram tesouros sozinhos, com pausas pra você acompanhar. Profissão sempre sorteada pra todo mundo.</p>
+    <input id="soloName" placeholder="Seu nome">
+    <label>Robôs: <select id="soloBots">
+      <option value="1">1 robô</option>
+      <option value="2">2 robôs</option>
+      <option value="3" selected>3 robôs</option>
+      <option value="4">4 robôs</option>
+      <option value="5">5 robôs</option>
+    </select></label>
+    <label class="intro-label"><input type="checkbox" id="soloPresentation"> 🎤 Apresentação dos artistas antes da partida</label>
+    <button class="gold" onclick="createSolo()">🤖 Jogar sozinho contra robôs</button>
+    <hr style="border-color:#d4af3755">
     <h3>🌐 Jogar online, cada um em sua casa</h3>
     <p>Sem projetor: você cria a sala do seu celular ou computador, compartilha o código e todo mundo joga do próprio aparelho, vendo o picadeiro, a trupe, os dados e a loja na própria tela. Quem cria também joga como artista.</p>
     <input id="onlineName" placeholder="Seu nome">
+    <label class="intro-label"><input type="checkbox" id="onlinePresentation"> 🎤 Apresentação dos artistas antes da partida</label>
     <button class="gold" onclick="createOnline()">🌐 Criar sala online</button>
     <hr style="border-color:#d4af3755">
     <h3>Entrar com código (celular ou online)</h3>
@@ -271,6 +346,7 @@
 
   <section id="game" class="hidden">
     <div class="banner" id="banner"></div>
+    <div class="card hidden" id="introBox"></div>
     <div class="card stage" id="stageBox"></div>
     <div class="card" id="diceBox">
       <div class="dice" id="dice"></div>
@@ -280,9 +356,9 @@
     <div class="card hidden" id="secretBox"></div>
     <h2>🎭 A trupe</h2>
     <div class="grid" id="players"></div>
-    <h2>🛒 Tesouros na mesa</h2>
+    <h2 id="shopTitle">🛒 Tesouros na mesa</h2>
     <div class="shop" id="shop"></div>
-    <div class="card"><h3>📜 O que aconteceu</h3><div id="log"></div></div>
+    <div class="card" id="logCard"><h3>📜 O que aconteceu</h3><div id="log"></div></div>
     <div style="text-align:center" id="gameHostControls"></div>
   </section>
 
@@ -293,7 +369,8 @@
     <details>
       <summary>📜 Regras</summary>
       <p><button class="gold" onclick="playRules()">🔊 Ouvir as regras</button></p>
-      <p><b>Modos:</b> telão + celulares no mesmo lugar, ou <b>online, cada um em sua casa</b> — quem cria compartilha o código e todos veem o tabuleiro no próprio aparelho.</p>
+      <p><b>Apresentação:</b> quem cria a sala pode ligar a <b>apresentação dos artistas</b>: antes da partida, cada artista é apresentado um por vez no telão, com o bonequinho, a habilidade explicada e narração engraçada do apresentador. Dá pra pular ou avançar; sem apresentação, o jogo começa direto.</p>
+      <p><b>Modos:</b> telão + celulares no mesmo lugar, <b>online, cada um em sua casa</b> — quem cria compartilha o código e todos veem o tabuleiro no próprio aparelho — ou <b>sozinho contra robôs</b>, pra testar sem depender de ninguém.</p>
       <p><b>Objetivo:</b> completar 20 pontos de talento ou ser o último artista saudável no picadeiro. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
       <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
       <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
@@ -323,6 +400,13 @@
 <script src="assets-audios-5.js"></script>
 <script src="assets-audios-6.js"></script>
 <script src="assets-audios-7.js"></script>
+<script src="assets-apresentacao-1.js"></script>
+<script src="assets-apresentacao-2.js"></script>
+<script src="assets-apresentacao-3.js"></script>
+<script src="assets-apresentacao-4.js"></script>
+<script src="assets-apresentacao-5.js"></script>
+<script src="assets-apresentacao-6.js"></script>
+<script src="assets-apresentacao-7.js"></script>
 <script>
 let S = null;
 let session = JSON.parse(localStorage.getItem('circus-session') || 'null');
@@ -578,7 +662,7 @@ function saveSession() { localStorage.setItem('circus-session', JSON.stringify(s
 
 async function createRoom() {
   try {
-    const d = await api({ type:'createRoom' });
+    const d = await api({ type:'createRoom', presentation: $('stagePresentation').checked });
     session = { code: d.code, hostToken: d.hostToken };
     saveSession(); entered = true; S = d.state; render();
   } catch (e) { showErr(e); }
@@ -587,8 +671,18 @@ async function createOnline() {
   try {
     const name = $('onlineName').value.trim();
     if (!name) throw new Error('Escreva seu nome para criar a sala online.');
-    const d = await api({ type:'createRoom', mode:'online', name });
+    const d = await api({ type:'createRoom', mode:'online', name, presentation: $('onlinePresentation').checked });
     session = { code: d.code, hostToken: d.hostToken, playerId: d.playerId, token: d.token, name, online: true };
+    saveSession(); entered = true; S = d.state; render();
+  } catch (e) { showErr(e); }
+}
+async function createSolo() {
+  try {
+    const name = $('soloName').value.trim();
+    if (!name) throw new Error('Escreva seu nome para jogar contra os robôs.');
+    const bots = Number($('soloBots').value) || 3;
+    const d = await api({ type:'createRoom', mode:'solo', name, bots, presentation: $('soloPresentation').checked });
+    session = { code: d.code, hostToken: d.hostToken, playerId: d.playerId, token: d.token, name, solo: true };
     saveSession(); entered = true; S = d.state; render();
   } catch (e) { showErr(e); }
 }
@@ -623,6 +717,7 @@ function renderResume() {
 }
 function continueRoom() { entered = true; renderResume(); poll(); }
 function exitToHome(msg) {
+  stopIntroAudio(); introPlayedSig = '';
   session = null; S = null; entered = false; selectedHand = -1;
   localStorage.removeItem('circus-session');
   closeTreasureZoom();
@@ -658,7 +753,8 @@ setInterval(poll, 1200);
 
 function me() { return S && session && session.playerId ? S.players.find(p => p.id === session.playerId) : null; }
 function isHost() { return !!(session && session.hostToken); }
-function isOnline() { return !!(S && S.mode === 'online'); }
+function isOnline() { return !!(S && (S.mode === 'online' || S.mode === 'solo')); }
+function isSolo() { return !!(S && S.mode === 'solo'); }
 function isOnlineHost() { const m = me(); return isOnline() && m && S.hostPlayerId === m.id; }
 function toggleProjector() {
   document.body.classList.toggle('projector');
@@ -716,18 +812,23 @@ function render() {
     : (S.players.map(playerCard).join('') || '<p>Aguardando artistas…</p>');
   $('hostControls').style.display = (isHost() || isOnlineHost()) ? '' : 'none';
   $('hostControls').innerHTML = '<button class="gold" onclick="act(\'start\')">🎪 Começar o espetáculo</button>' +
-    (isOnline() ? '<button onclick="copyCode()">📋 Copiar código pra compartilhar</button>' : '<button onclick="toggleProjector()">🖥️ Modo projetor</button>');
-  $('waitMsg').textContent = isOnline()
+    '<button onclick="act(\'setPresentation\',{presentation:' + (!S.presentation) + '})">' + (S.presentation ? '🎤 Apresentação: LIGADA' : '🎤 Apresentação: desligada') + '</button>' +
+    (isSolo() ? '' : isOnline() ? '<button onclick="copyCode()">📋 Copiar código pra compartilhar</button>' : '<button onclick="toggleProjector()">🖥️ Modo projetor</button>');
+  $('waitMsg').textContent = isSolo() ? 'Partida solo contra robôs: é só começar!' : isOnline()
     ? (isOnlineHost() ? (S.players.length < 2 ? 'Compartilhe o código e aguarde pelo menos mais 1 artista…' : 'Trupe pronta! Você começa quando quiser.') : 'Você entrou! Aguardando quem criou a sala começar…')
     : (isHost() ? (S.players.length < 2 ? 'Aguardando pelo menos 2 artistas…' : 'Trupe pronta!') : 'Aguardando o telão começar o espetáculo…');
-  if (inLobby) return;
+  if (inLobby) { $('introBox').classList.add('hidden'); stopIntroAudio(); return; }
 
   const cur = S.players[S.turn];
+  if (S.phase === 'intro') { renderIntro(); return; }
+  $('introBox').classList.add('hidden'); stopIntroAudio();
+  $('diceBox').classList.remove('hidden'); $('shopTitle').classList.remove('hidden');
+  $('shop').classList.remove('hidden'); $('logCard').classList.remove('hidden');
   const mine = me();
   const myTurn = mine && cur && mine.id === cur.id;
   $('banner').textContent = S.finished
     ? '🏆 ' + (S.players.find(p => p.id === S.winnerId) || {}).name + ' venceu o espetáculo!'
-    : 'Vez de ' + cur.name + ' — ' + profName(cur.profession) + (myTurn ? ' (você!)' : '');
+    : 'Vez de ' + cur.name + ' — ' + profName(cur.profession) + (myTurn ? ' (você!)' : cur.isBot ? ' (robô jogando…)' : '');
 
   const stagePlayers = S.players.filter(p => p.id === S.stageId || (S.stageIds || []).includes(p.id) || p.inStage || p.onStage);
   renderStage(stagePlayers);
@@ -901,6 +1002,61 @@ function refreshTreasureZoom() { if (zoomTreasure) renderTreasureZoom(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTreasureZoom(); });
 
 function selectHand(i) { selectedHand = selectedHand === i ? -1 : i; render(); }
+/* ===== Apresentação dos artistas: um por vez, com narração engraçada =====
+   A narração toca só no aparelho de quem criou a sala (telão/online/solo);
+   ao terminar, avança sozinha. Arquivos substituíveis:
+   audios/apresentacao-<profissao>.mp3 */
+let introAudio = null, introPlayedSig = '', introTimer = null;
+function stopIntroAudio() {
+  if (introAudio) { introAudio.onended = null; introAudio.pause(); introAudio = null; }
+  clearTimeout(introTimer); introTimer = null;
+}
+function introAdvance(sig) {
+  if (!S || S.phase !== 'intro') return;
+  if (sig !== S.code + ':' + S.introIndex) return;
+  stopIntroAudio(); introPlayedSig = '';
+  act('introNext');
+}
+function playIntroNarration(p, sig) {
+  if (!isHost() || introPlayedSig === sig) return;
+  introPlayedSig = sig;
+  stopIntroAudio();
+  if (!soundOn) { introTimer = setTimeout(() => introAdvance(sig), 9000); return; }
+  introAudio = new Audio(asset('audios/apresentacao-' + p.profession + '.mp3'));
+  introAudio.onended = () => { introTimer = setTimeout(() => introAdvance(sig), 700); };
+  introAudio.onerror = () => { introTimer = setTimeout(() => introAdvance(sig), 9000); };
+  introAudio.play().catch(() => { introTimer = setTimeout(() => introAdvance(sig), 9000); });
+}
+function renderIntro() {
+  const i = Math.min(S.introIndex || 0, S.players.length - 1);
+  const p = S.players[i];
+  const host = isHost() || isOnlineHost();
+  $('banner').textContent = '🎤 Apresentação dos artistas';
+  $('diceBox').classList.add('hidden'); $('secretBox').classList.add('hidden');
+  $('shopTitle').classList.add('hidden'); $('shop').classList.add('hidden'); $('logCard').classList.add('hidden');
+  $('phone').classList.add('hidden'); $('game').classList.remove('hidden');
+  const box = $('introBox'); box.classList.remove('hidden');
+  const sig = S.code + ':' + i;
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.innerHTML = `<div class="intro-kicker">★ Respeitável público ★</div>
+      <div class="intro-title">Jogador ${i + 1}, ${profName(p.profession)}!</div>
+      <div class="intro-name">${p.name}${p.isBot ? ' (robô)' : ''}</div>
+      <div class="intro-ability"><b>${profName(p.profession)}</b> — ${profAbility(p.profession)}</div>
+      <div class="intro-warn">⚠️ Cuidado, pessoal!</div>
+      <div class="intro-dots">${S.players.map((q, qi) => qi === i ? '★' : '☆').join(' ')}</div>
+      ${host ? `<div class="intro-controls">
+        <button class="gold" onclick="stopIntroAudio();introPlayedSig='';act('introNext')">${i >= S.players.length - 1 ? '🎪 Começar o espetáculo' : '⏭ Próximo artista'}</button>
+        <button onclick="stopIntroAudio();introPlayedSig='';act('introSkip')">⏩ Pular apresentação</button></div>`
+        : '<p class="wait-note">Olhe o telão: o apresentador está apresentando a trupe… 🎤</p>'}`;
+    stageSig = null; // cortina abre de novo para cada artista apresentado
+  }
+  renderStage([p]);
+  $('players').innerHTML = S.players.map(playerCard).join('');
+  $('gameHostControls').innerHTML = leaveButtonsHtml();
+  playIntroNarration(p, sig);
+}
+
 function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   if (!combined) $('game').classList.add('hidden');
   const ph = $('phone'); ph.classList.remove('hidden');
@@ -1019,7 +1175,7 @@ function playRules() {
 // Eventos sonoros só no telão (host), detectados pelo histórico/estado
 function soundEvents() {
   if (!S || !isHost()) return;
-  if (S.started && !prevStarted) { enqueueAudio('abertura'); enqueueAudio('publico-aplausos'); profPhrasePlayed = new Set(); }
+  if (S.started && !prevStarted && S.phase !== 'intro') { enqueueAudio('abertura'); enqueueAudio('publico-aplausos'); profPhrasePlayed = new Set(); }
   if (S.finished && !prevFinished) { enqueueAudio('vitoria'); enqueueAudio('publico-aplausos'); }
   if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) enqueueAudio('proximo-jogador');
   const top = S.log && S.log[0];
@@ -1041,7 +1197,7 @@ function soundEvents() {
       enqueueAudio('publico-vaia');
     }
   }
-  prevLogTop = top; prevStarted = S.started; prevFinished = S.finished; prevTurn = S.turn;
+  prevLogTop = top; prevStarted = S.started && S.phase !== 'intro'; prevFinished = S.finished; prevTurn = S.turn;
 }
 updateSoundBtn();
 

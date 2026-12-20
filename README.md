@@ -1,6 +1,6 @@
 # CIRCUS — jogo de circo do Adriano (Drico Canário)
 
-Um jogo só, jogável em qualquer lugar, em dois modos: **telão + celulares** (o computador ligado no projetor cria a sala e cada artista entra pelo celular com o código de 4 letras) e **online, cada um em sua casa** (qualquer pessoa cria a sala do próprio aparelho, compartilha o código e todos veem o tabuleiro público junto da própria mão de cartas, sem projetor). A profissão é sempre sorteada e o segredo fica só no aparelho do dono.
+Um jogo só, jogável em qualquer lugar, em três modos: **telão + celulares** (o computador ligado no projetor cria a sala e cada artista entra pelo celular com o código de 4 letras), **online, cada um em sua casa** (qualquer pessoa cria a sala do próprio aparelho, compartilha o código e todos veem o tabuleiro público junto da própria mão de cartas, sem projetor) e **sozinho contra robôs** (1 a 5 robôs jogam automaticamente no servidor, com pausas, pra testar sem depender de ninguém). A profissão é sempre sorteada e o segredo fica só no aparelho do dono.
 
 ## Publicar (uma vez só, grátis)
 
@@ -18,6 +18,12 @@ Um jogo só, jogável em qualquer lugar, em dois modos: **telão + celulares** (
 2. Cada celular abre o mesmo link, toca em **Entrar com código**, digita código e nome; a profissão é sempre sorteada (2 a 6 artistas).
 3. O telão toca em **Começar o espetáculo** (e em **Modo projetor** para tela cheia).
 4. Se alguém recarregar a página, volta para a sala com o mesmo código e nome.
+
+## Apresentação dos artistas (opcional)
+
+Ao criar a sala (telão, online ou solo) ou no lobby, quem criou pode ligar **🎤 Apresentação dos artistas antes da partida**. Com ela ligada, depois que todos entrarem e o jogo começar, cada artista é apresentado um por vez no telão (e na área pública online/solo): bonequinho pixel art grande, "Jogador 1, a Cigana!", nome do jogador, habilidade explicada por escrito, "cuidado, pessoal" e narração engraçada do apresentador. Botões **Próximo artista** e **Pular apresentação**; se ninguém apertar, avança sozinho ao fim de cada narração. Sem apresentação, o jogo começa direto.
+
+As 13 narrações são fixas e substituíveis depois por vozes melhores: ficam embutidas em `public/assets-apresentacao-1.js` a `-7.js` com os nomes `audios/apresentacao-<profissao>.mp3` (ex.: `audios/apresentacao-cigana.mp3`). Para trocar, basta gerar novos MP3 com os mesmos nomes e reembutir nos assets.
 
 ## Avisos honestos
 
@@ -46,4 +52,4 @@ Baralho com as 20 cartas de segredo oficiais do PDF, embaralhado sem repetir na 
 
 ## Versão texto-puro (GitHub MCP)
 
-Esta cópia não contém binários: cartas de profissão, cartas de segredo, as 51 cartas de tesouro oficiais (arte e custo impresso do baralho completo) e áudios MP3 estão embutidos em base64 em `public/assets-cartas-*.js`, `public/assets-segredos-*.js`, `public/assets-tesouros-*.js` e `public/assets-audios-*.js` (partes menores que 900 KB, carregadas em ordem), referenciados pelo cliente como data URIs. O restante (server.js, render.yaml, package.json) é igual ao pacote original.
+Esta cópia não contém binários: cartas de profissão, cartas de segredo, as 51 cartas de tesouro oficiais (arte e custo impresso do baralho completo) e áudios MP3 estão embutidos em base64 em `public/assets-cartas-*.js`, `public/assets-segredos-*.js`, `public/assets-tesouros-*.js` e `public/assets-audios-*.js` e `public/assets-apresentacao-*.js` (partes menores que 900 KB, carregadas em ordem), referenciados pelo cliente como data URIs. O restante (server.js, render.yaml, package.json) é igual ao pacote original.

@@ -21,7 +21,7 @@ const PROFESSIONS = [
   { id: 'monga', name: 'Monga', ability: 'Transformação: dano recebido no picadeiro é reduzido em 1.' },
   { id: 'mulher-barbada', name: 'Mulher Barbada', ability: 'Dado Emaranhado: uma vez por rodada, obriga um jogador a refazer um dado.' },
   { id: 'cigana', name: 'Cigana', ability: 'Previsão: a primeira vez que chegaria a 0 de saúde, continua viva.' },
-  { id: 'equilibrista', name: 'Equilibrista', ability: 'Corda Bamba: concentração extrema no picadeiro.' },
+  { id: 'equilibrista', name: 'Equilibrista', ability: 'Corda Bamba: se uma jogada fosse reduzir sua saúde a 0 no picadeiro, obriga o jogador a rolar os 6 dados de novo, sem contestação.' },
 ];
 
 // As 20 cartas de segredo oficiais fixas (PDF do Adriano), com arte própria.
@@ -235,14 +235,14 @@ function newCode() {
 }
 function log(room, msg) { room.log.unshift(msg); room.log = room.log.slice(0, 60); }
 
-function createRoom(mode) {
+function createRoom(mode, presentation) {
   const room = {
-    code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : 'stage', hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
-    turn: 0, stageId: null, stageIds: [], complo: null, dice: [], rolls: 0, phase: 'lobby', pending: null,
+    code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage'), presentation: !!presentation, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
+    turn: 0, turnCount: 0, stageId: null, stageIds: [], complo: null, dice: [], rolls: 0, phase: 'lobby', pending: null,
     shop: [], deck: shuffle([...TREASURES]), domadorUsed: false, log: [], secretDeck: shuffle(SECRETS.map(x => x.id)), secretDiscard: [], ctx: {}, cagarTrap: null,
   };
   rooms.set(room.code, room);
-  log(room, room.mode === 'online' ? '🌐 Sala online criada. Compartilhe o código com a galera, cada um em sua casa!' : '🎪 Sala criada. Aguardando artistas entrarem com o código.');
+  log(room, room.mode === 'online' ? '🌐 Sala online criada. Compartilhe o código com a galera, cada um em sua casa!' : room.mode === 'solo' ? '🤖 Partida solo criada: você contra os robôs. Boa sorte!' : '🎪 Sala criada. Aguardando artistas entrarem com o código.');
   return room;
 }
 
@@ -342,6 +342,7 @@ function checkEnd(room) {
 
 function beginTurn(room) {
   if (room.finished) return;
+  room.turnCount = (room.turnCount || 0) + 1;
   let guard = 0;
   while (current(room) && current(room).out && guard++ < 10) room.turn = (room.turn + 1) % room.players.length;
   room.dice = []; room.rolls = 0; room.domadorUsed = false; room.ctx.turnNegGain = 0;
@@ -440,13 +441,13 @@ else { const healAmt = c5 >= 3 ? 5 + (c5 - 3) : c5; heal(room, p, healAmt, 'dice
 
 function publicState(room, viewer) {
   return {
-    code: room.code, mode: room.mode, hostPlayerId: room.hostPlayerId, started: room.started, finished: room.finished, winnerId: room.winnerId,
+    code: room.code, mode: room.mode, presentation: !!room.presentation, introIndex: room.introIndex, hostPlayerId: room.hostPlayerId, started: room.started, finished: room.finished, winnerId: room.winnerId,
     turn: room.turn, stageId: room.stageId, dice: room.dice, rolls: room.rolls, phase: room.phase,
     pending: room.pending, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
     shop: room.shop.map(t => ({ id: t.id, name: t.name, price: t.price, text: t.text, kind: t.kind, only: t.only || null, img: treasureImg(t) })), stageIds: room.stageIds,
     log: room.log, professions: PROFESSIONS,
     players: room.players.map(p => ({
-      id: p.id, name: p.name, profession: p.profession, profession2: p.profession2 || null, hp: p.hp, talent: p.talent,
+      id: p.id, name: p.name, isBot: !!p.isBot, profession: p.profession, profession2: p.profession2 || null, hp: p.hp, talent: p.talent,
       negotiation: p.negotiation, out: p.out, hasSecret: !!p.secret, secretRevealed: p.secretRevealed,
       secret: ((viewer && viewer.id === p.id) || p.secretRevealed) && p.secret ? { ...secretById(p.secret), img: 'segredos/segredo-' + p.secret + '.jpg' } : null,
       treasures: viewer && viewer.id === p.id ? (p.treasures || []) : [], treasureCount: (p.treasures || []).length,
@@ -455,26 +456,286 @@ function publicState(room, viewer) {
 }
 
 
-function joinPlayer(room, nameRaw) {
+function joinPlayer(room, nameRaw, isBot) {
   const name = String(nameRaw || '').trim().slice(0, 24);
   if (!name) throw new Error('Escreva seu nome.');
   const existing = room.players.find(p => p.name.toLowerCase() === name.toLowerCase());
   if (existing) return existing;
+  if (room.mode === 'solo' && !isBot && room.players.length) throw new Error('Esta é uma partida solo contra robôs: ninguém mais entra.');
   if (room.started) throw new Error('A partida já começou nesta sala.');
   if (room.players.length >= 6) throw new Error('Sala cheia: máximo de 6 artistas.');
   const taken = room.players.map(p => p.profession);
   const free = PROFESSIONS.filter(x => !taken.includes(x.id));
   const profession = free[Math.floor(Math.random() * free.length)].id;
-  const player = { id: uid(), token: uid(), name, profession, hp: 10, talent: 0, negotiation: 0, out: false, secret: null, secretRevealed: false, extraSecret: null, ciganaUsed: false, treasures: [], stageTurns: 0, queenResist: 0 };
+  const player = { id: uid(), token: uid(), name, isBot: !!isBot, profession, hp: 10, talent: 0, negotiation: 0, out: false, secret: null, secretRevealed: false, extraSecret: null, ciganaUsed: false, treasures: [], stageTurns: 0, queenResist: 0 };
   room.players.push(player);
-  log(room, `🎭 ${name} entrou na trupe como ${profName(profession)}.`);
+  log(room, `${isBot ? '🤖' : '🎭'} ${name} entrou na trupe como ${profName(profession)}.`);
   return player;
+}
+
+
+function startGame(room) {
+  room.started = true; room.finished = false; room.winnerId = null; room.turn = 0; room.turnCount = 0;
+  room.stageId = null; room.stageIds = []; room.complo = null; room.deck = shuffle([...TREASURES]); room.shop = [];
+  room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null;
+  room._botCtxSeen = ''; room._botShopKey = ''; room._botShopActions = 0;
+  room.players.forEach(p => { p.secret = null; p.secretRevealed = false; p.extraSecret = null; p.ciganaUsed = false;
+    p.treasures = []; p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.stageTurns = 0; p.queenResist = 0; p.profession2 = null; });
+  refillShop(room);
+  if (room.presentation && room.players.length) {
+    room.phase = 'intro'; room.introIndex = 0; room.dice = []; room.rolls = 0; room.pending = null;
+    log(room, '🎤 Apresentação dos artistas! Conheçam a trupe antes do espetáculo.');
+    return;
+  }
+  room.introIndex = null;
+  log(room, '🎪 O espetáculo começou! Quem tirar 6 entra no picadeiro.');
+  beginTurn(room);
+}
+
+function finishIntro(room) {
+  room.introIndex = null;
+  log(room, '🎪 O espetáculo começou! Quem tirar 6 entra no picadeiro.');
+  beginTurn(room);
+}
+
+/* ===== Robôs do modo solo: jogam pelas mesmas ações dos humanos, com pausas ===== */
+const BOT_NAMES = ['🤖 Pipoca', '🤖 Cambalhota', '🤖 Faísca', '🤖 Lona', '🤖 Apito'];
+const BOT_DELAY = Number(process.env.CIRCUS_BOT_DELAY_MS || 1150);
+function actAs(room, bot, type, extra) {
+  return handleAction({ type, code: room.code, playerId: bot.id, token: bot.token, ...(extra || {}) });
+}
+function botCtxSig(room) {
+  const c = room.ctx || {};
+  return JSON.stringify([c.lastDamage, c.lastHeal, c.lastBuy, c.lastBurn, c.lastStageSabotage, c.lastSecretUsed, c.lastEnter]);
+}
+function botNeedsStep(room) {
+  if (!room || room.mode !== 'solo' || !room.started || room.finished || room.phase === 'intro') return false;
+  if (botCtxSig(room) !== room._botCtxSeen && room.players.some(p => p.isBot && !p.out && p.secret)) return true;
+  if (room.pending) { const p = byId(room, room.pending.playerId); return !!(p && p.isBot); }
+  const cur = current(room);
+  return !!(cur && cur.isBot && !cur.out);
+}
+function scheduleBots(room) {
+  if (!botNeedsStep(room) || room._botTimer) return;
+  const delay = BOT_DELAY + (BOT_DELAY > 100 ? Math.floor(Math.random() * 450) : 0);
+  room._botTimer = setTimeout(() => {
+    room._botTimer = null;
+    if (!rooms.has(room.code)) return;
+    try { botStep(room); } catch (e) { log(room, '🤖 Um robô tropeçou no picadeiro e perdeu a vez.'); }
+    scheduleBots(room);
+  }, delay);
+}
+function botLeader(room, bot) {
+  return room.players.filter(q => q.id !== bot.id && !q.out).sort((a, b) => b.talent - a.talent || b.hp - a.hp)[0] || null;
+}
+// Segredo de reação simples: dispara quando o gatilho acabou de acontecer.
+function botSecretReaction(room) {
+  const sig = botCtxSig(room);
+  if (sig === room._botCtxSeen) return false;
+  room._botCtxSeen = sig;
+  const ctx = room.ctx || {};
+  for (const bot of room.players.filter(p => p.isBot && !p.out && p.secret)) {
+    const id = bot.secret;
+    try {
+      if (id === 'a-verdadeira-sabotagem' && ctx.lastDamage && ctx.lastDamage.victimId === bot.id && ctx.lastDamage.attackerId) { actAs(room, bot, 'useSecret'); return true; }
+      if (id === 'masoquista' && ctx.lastDamage && ctx.lastDamage.victimId === bot.id) { actAs(room, bot, 'useSecret'); return true; }
+      if (id === 'esta-tudo-bem' && ctx.lastHeal && ctx.lastHeal.playerId === bot.id && bot.hp < 10) { actAs(room, bot, 'useSecret'); return true; }
+      if (id === 'golpe-traicoeiro' && ctx.lastHeal && ctx.lastHeal.amount === 3 && ctx.lastHeal.playerId !== bot.id) { actAs(room, bot, 'useSecret'); return true; }
+      if (id === 'maldade-reversa' && ctx.lastStageSabotage && ctx.lastStageSabotage.attackerId !== bot.id) { actAs(room, bot, 'useSecret'); return true; }
+      if ((id === 'obrigado-e-volte-sempre' || id === 'pura-desonestidade') && ctx.lastBuy && ctx.lastBuy.buyerId !== bot.id && Math.random() < 0.85) { actAs(room, bot, 'useSecret'); return true; }
+      if (id === 'queima-de-estoque' && ctx.lastBurn && ctx.lastBurn.byId !== bot.id) {
+        const idx = ctx.lastBurn.shop.findIndex(t => bot.negotiation >= Math.ceil(t.price / 2));
+        if (idx >= 0) { actAs(room, bot, 'useSecret', { index: idx }); return true; }
+      }
+      if (id === 'a-usurpadora' && ctx.lastEnter && ctx.lastEnter.playerId !== bot.id && !inStage(room, bot) && bot.hp >= 4 && room.stageId) { actAs(room, bot, 'useSecret'); return true; }
+      if (id === 'oops' && ctx.lastSecretUsed && ctx.lastSecretUsed.playerId !== bot.id) {
+        const other = byId(room, ctx.lastSecretUsed.playerId);
+        if (other && other.secret) { actAs(room, bot, 'useSecret'); return true; }
+      }
+    } catch (e) { /* gatilho já passou: segue o jogo */ }
+  }
+  return false;
+}
+function botKeepDice(room, bot) {
+  const count = v => room.dice.filter(d => d.v === v).length;
+  const stageEmpty = room.stageId === null, mine = inStage(room, bot);
+  return room.dice.map(d => {
+    const c = count(d.v);
+    if (d.v === 6) return true;
+    if (d.v <= 3 && c >= 3) return true;
+    if (d.v === 3 && c === 2) return true;
+    if (d.v === 2 && c === 2 && count(6) < 2) return true;
+    if (d.v === 1 && c === 2 && !stageEmpty && count(6) === 0) return true;
+    if (d.v === 4) return !(count(6) >= 2 && !mine) && (c >= 2 || bot.negotiation < 5);
+    if (d.v === 5) return !mine && bot.hp < 10 && (bot.hp <= 7 || c >= 2);
+    return false;
+  });
+}
+function botRollStep(room, bot) {
+  if (!room.dice.length) { actAs(room, bot, 'roll'); return; }
+  const count = v => room.dice.filter(d => d.v === v).length;
+  const rollsLeft = room.rolls < maxRolls(bot);
+  // Dado Viciado: garante a entrada/sabotagem quando as rolagens acabaram
+  if (!rollsLeft && bot.secret === 'dado-viciado' && count(6) === 0 && (room.stageId === null || inStage(room, bot))) {
+    try { actAs(room, bot, 'useSecret', { value: 6 }); return; } catch (e) {}
+  }
+  // Domador: vira um dado inútil em 6 quando não tem sabotagem
+  if (hasProf(bot, 'domador') && !room.domadorUsed && count(6) === 0 && (!rollsLeft || room.stageId === null)) {
+    const idx = room.dice.findIndex(d => d.v === 5 && inStage(room, bot)) >= 0
+      ? room.dice.findIndex(d => d.v === 5 && inStage(room, bot))
+      : room.dice.findIndex(d => d.v === 1);
+    if (idx >= 0) { actAs(room, bot, 'domador', { index: idx }); return; }
+  }
+  const keep = botKeepDice(room, bot);
+  const strong = count(6) >= 3 || (inStage(room, bot) && count(6) >= 2 && [1,2,3].some(v => count(v) >= 3));
+  if (rollsLeft && !strong && keep.some(k => !k)) actAs(room, bot, 'roll', { keep });
+  else actAs(room, bot, 'confirm');
+}
+function treasureScore(room, bot, t) {
+  if (t.only && !hasProf(bot, t.only)) return -99;
+  const leader = botLeader(room, bot);
+  const behind = leader ? leader.talent - bot.talent : 0;
+  const oppSecret = room.players.some(q => q.id !== bot.id && !q.out && q.secret && !q.secretRevealed);
+  const oppExtra = room.players.some(q => q.id !== bot.id && extraDice(q) > 0);
+  const base = {
+    'treinado-em-soleil': 9, 'dado-na-manga': 9, 'estrela-do-circo': 8, 'multifuncional': 8, 'tudo-eu': 8,
+    'ultra-secreto': 7, 'sentidos-agucados': 7, 'tapa-buraco': 7, 'medo-de-palhaco': 7, 'sugador-de-energia': 8,
+    'boicote': 8, 'a-carta-na-manga': 7, 'usar-gatinhos-como-cobaias': 6, 'arcos-flamejantes': 5,
+    'leia-sua-sorte': 6, 'complo': 5, 'caiu-na-quina': 5, 'banda-de-um-homem-so': 4,
+    'voluntario-combinado': 0, 'familia-chinesa-surreal': 0, 'reviravolta-inesperada': 0,
+    'bola-de-cristal': oppSecret ? 6 : 1, 'camera-escondida': oppSecret ? 6 : 1, 'mudanca-de-planos': oppSecret ? 6 : 1,
+    'nao-me-escondam-nada': oppSecret ? 7 : 2,
+    'demitido': leader && leader.talent >= 8 ? 7 : 3,
+    'justo-e-justo': oppExtra ? 8 : 0,
+    'furo-na-lona': room.stageId && room.stageId !== bot.id ? 6 : 2,
+    'beto-carrero': room.stageId && room.stageId !== bot.id ? 6 : 2,
+    'o-preco-do-segredo': bot.secret ? 2 : 6,
+    'erro-proposital': bot.hp > 6 ? 6 : -2,
+    'o-circo-pegou-fogo': behind >= 8 && bot.talent <= 6 ? 6 : -6,
+    'farra-no-dia-anterior': behind >= 6 && bot.hp >= 8 ? 3 : -5,
+    'trailer-em-falso': bot.hp >= 8 && behind >= 4 ? 5 : -4,
+    'a-muler-golira': -3, 'globo-da-morte': behind >= 6 ? 4 : 0,
+    'troca-troca': behind >= 6 ? 5 : 0, 'remanejando-a-trupe': behind >= 8 ? 5 : -2,
+  }[t.id];
+  const value = base !== undefined ? base : (t.kind === 'manter' ? 6 : 4);
+  const joint = ['voluntario-combinado','familia-chinesa-surreal','reviravolta-inesperada'].includes(t.id)
+    ? (room.stageId && !inStage(room, bot) && bot.hp > 4 ? 8 : 1) : value;
+  return joint - t.price * 0.7;
+}
+function botShopStep(room, bot) {
+  const key = room.turnCount + ':' + bot.id;
+  if (room._botShopKey !== key) { room._botShopKey = key; room._botShopActions = 0; }
+  room._botShopActions += 1;
+  const ctx = room.ctx || {};
+  // Segredos do próprio turno
+  try {
+    if (bot.secret === 'abordagem-agressiva' && inStage(room, bot) && ctx.lastSabotageBy === bot.id) { actAs(room, bot, 'useSecret'); return; }
+    if (bot.secret === 'cifrao' && (ctx.turnNegGain || 0) >= 4) { actAs(room, bot, 'useSecret'); return; }
+    if (bot.secret === 'exibido' && inStage(room, bot) && (bot.stageTurns || 0) >= 2) { actAs(room, bot, 'useSecret'); return; }
+    if (bot.secret === 'se-eu-fosse-voce' && !(bot.treasures || []).length) {
+      const rich = room.players.find(q => q.id !== bot.id && !q.out && (q.treasures || []).filter(x => x.active).length >= 2);
+      if (rich) { actAs(room, bot, 'useSecret', { targetId: rich.id }); return; }
+    }
+  } catch (e) {}
+  // Sair do picadeiro machucado pra poder descansar
+  if (inStage(room, bot) && bot.hp <= 2) {
+    if (bot.secret === 'cagar-no-chao') { try { actAs(room, bot, 'useSecret'); return; } catch (e) {} }
+    actAs(room, bot, 'leaveStage'); return;
+  }
+  // Contorcionista troca negociação por saúde
+  if (hasProf(bot, 'contorcionista') && !inStage(room, bot) && bot.hp <= 5 && bot.negotiation >= 4) { actAs(room, bot, 'contorcionista'); return; }
+  // Cartas acionáveis básicas
+  const cards = bot.treasures || [];
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i]; if (!c.active) continue;
+    try {
+      if (c.id === 'tem-algum-palhaco-aqui' && inStage(room, bot)) { actAs(room, bot, 'useTreasure', { index: i }); return; }
+      if (c.id === 'humanamente-impossivel' && bot.negotiation >= 3) { actAs(room, bot, 'useTreasure', { index: i }); return; }
+      if (c.id === 'conduzindo-o-espetaculo' && bot.negotiation >= 7) { actAs(room, bot, 'useTreasure', { index: i }); return; }
+      if (c.id === 'de-olhos-vendados' && bot.hp >= 8 && bot.talent >= 12) { actAs(room, bot, 'useTreasure', { index: i }); return; }
+      if (c.id === 'disfarce-apropriado' && !bot.secret && bot.negotiation >= 6) { actAs(room, bot, 'useTreasure', { index: i }); return; }
+      if (c.id === 'furo-na-lona' && inStage(room, bot) && bot.hp > 6) { actAs(room, bot, 'useTreasure', { index: i }); return; }
+      if (c.id === 'nao-me-escondam-nada') {
+        const tgt = room.players.find(q => q.id !== bot.id && !q.out && q.secret && !q.secretRevealed);
+        if (tgt && Math.random() < 0.5) { actAs(room, bot, 'useTreasure', { index: i, targetId: tgt.id }); return; }
+      }
+    } catch (e) {}
+  }
+  // Comprar o melhor tesouro que vale a pena
+  if (room._botShopActions <= 6) {
+    let best = -1, bestScore = bot.negotiation >= 8 ? 1.2 : 2.2;
+    room.shop.forEach((t, i) => {
+      if (bot.negotiation < t.price) return;
+      const sc = treasureScore(room, bot, t);
+      if (sc > bestScore) { bestScore = sc; best = i; }
+    });
+    if (best >= 0) {
+      const leader = botLeader(room, bot);
+      actAs(room, bot, 'buy', { index: best, targetId: leader ? leader.id : undefined, keep: bot.hp > 4 ? 'talent' : 'hp' });
+      return;
+    }
+    // Rumbeira compra carta ativa de outro artista se estiver sobrando negociação
+    if (hasProf(bot, 'rumbeira') && bot.negotiation >= 8) {
+      for (const q of room.players.filter(x => x.id !== bot.id && !x.out)) {
+        const idx = (q.treasures || []).findIndex(x => x.active && x.price <= 4);
+        if (idx >= 0 && bot.negotiation >= q.treasures[idx].price * 2 + 2) {
+          try { actAs(room, bot, 'buyFromPlayer', { targetId: q.id, index: idx }); return; } catch (e) {}
+        }
+      }
+    }
+    // Queimar a mesa quando nada presta e sobra negociação (uma vez por turno)
+    const burnCost = hasProf(bot, 'malabarista') ? 1 : 2;
+    if (bot.negotiation >= 7 && bot._burnedTurn !== room.turnCount && Math.random() < 0.6) {
+      bot._burnedTurn = room.turnCount;
+      actAs(room, bot, 'burn'); return;
+    }
+  }
+  actAs(room, bot, 'endTurn');
+}
+function botStep(room) {
+  if (!room.started || room.finished) return;
+  if (botSecretReaction(room)) return;
+  if (room.pending) {
+    const p = byId(room, room.pending.playerId);
+    if (!p || !p.isBot || p.out) return;
+    if (room.pending.type === 'stageChoice') {
+      const wantSecret = !p.secret && p.talent < 15 && Math.random() < 0.65;
+      actAs(room, p, 'stageChoice', { choice: wantSecret ? 'secret' : 'talent' });
+    } else if (room.pending.type === 'victimChoice') {
+      const dmg = room.pending.damage || 1;
+      let choice = 'stay';
+      if (hasProf(p, 'magico') && p.hp <= 5 && p.talent >= dmg + 2) choice = 'magico';
+      else if (p.hp <= 3 || (dmg >= 3 && p.hp <= 5)) choice = 'leave';
+      if (choice !== 'stay' && p.secret === 'cagar-no-chao') {
+        try { actAs(room, p, 'useSecret'); return; } catch (e) {}
+      }
+      actAs(room, p, 'victimChoice', { choice });
+    }
+    return;
+  }
+  const bot = current(room);
+  if (!bot || !bot.isBot || bot.out) return;
+  if (room.phase === 'roll') {
+    if (bot.secret === 'exibido' && inStage(room, bot) && (bot.stageTurns || 0) >= 2) {
+      try { actAs(room, bot, 'useSecret'); return; } catch (e) {}
+    }
+    botRollStep(room, bot);
+  } else if (room.phase === 'shop') botShopStep(room, bot);
 }
 
 function handleAction(body) {
   const { type } = body;
   if (type === 'createRoom') {
-    const room = createRoom(body.mode);
+    const room = createRoom(body.mode, body.presentation);
+    if (room.mode === 'solo') {
+      const human = joinPlayer(room, body.name);
+      room.hostPlayerId = human.id;
+      const bots = Math.min(5, Math.max(1, Number(body.bots) || 3));
+      BOT_NAMES.slice(0, bots).forEach(n => joinPlayer(room, n, true));
+      startGame(room);
+      scheduleBots(room);
+      return { code: room.code, hostToken: room.hostToken, playerId: human.id, token: human.token, state: publicState(room, human) };
+    }
     if (room.mode === 'online') {
       const host = joinPlayer(room, body.name);
       room.hostPlayerId = host.id;
@@ -497,24 +758,40 @@ function handleAction(body) {
 
   if (type === 'closeRoom') {
     if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error('Só quem criou a sala pode encerrar pra todos.');
+    clearTimeout(room._botTimer); room._botTimer = null;
     rooms.delete(room.code);
     return { closed: true };
   }
 
+  if (type === 'setPresentation') {
+    if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error('Só quem criou a sala escolhe a apresentação.');
+    if (room.started) throw new Error('A apresentação é escolhida antes de começar.');
+    room.presentation = !!body.presentation;
+    log(room, room.presentation ? '🎤 Apresentação dos artistas ligada: antes da partida, cada artista será apresentado.' : '🎤 Apresentação dos artistas desligada: o jogo começa direto.');
+    return { state: publicState(room, me) };
+  }
+  if (type === 'introNext' || type === 'introSkip') {
+    if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error('Só quem criou a sala controla a apresentação.');
+    if (room.phase !== 'intro') return { state: publicState(room, me) };
+    if (type === 'introSkip' || room.introIndex >= room.players.length - 1) finishIntro(room);
+    else room.introIndex += 1;
+    scheduleBots(room);
+    return { state: publicState(room, me) };
+  }
   if (type === 'start') {
     if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala inicia a partida.' : 'Só o telão inicia a partida.');
     if (room.players.length < 2) throw new Error('Precisa de pelo menos 2 artistas.');
-    room.started = true; room.finished = false; room.winnerId = null; room.turn = 0; room.stageId = null; room.stageIds = []; room.complo = null; room.deck = shuffle([...TREASURES]); room.shop = []; room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.players.forEach(p => { p.secret = null; p.secretRevealed = false; p.extraSecret = null; p.treasures = []; p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; });
-    refillShop(room);
-    log(room, '🎪 O espetáculo começou! Quem tirar 6 entra no picadeiro.');
-    beginTurn(room);
+    if (typeof body.presentation === 'boolean') room.presentation = body.presentation;
+    startGame(room);
+    scheduleBots(room);
     return { state: publicState(room, me) };
   }
   if (type === 'restart') {
     if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala reinicia.' : 'Só o telão reinicia.');
     room.players.forEach(p => { p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.secret = null; p.secretRevealed = false; p.extraSecret = null; p.ciganaUsed = false; p.treasures = []; p.profession2 = null; });
-    room.started = false; room.finished = false; room.winnerId = null; room.stageId = null; room.stageIds = []; room.complo = null; room.shop = []; room.deck = shuffle([...TREASURES]); room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.phase = 'lobby'; room.pending = null;
-    log(room, room.mode === 'online' ? '🔄 Sala reiniciada. Quem criou pode começar de novo.' : '🔄 Sala reiniciada. O telão pode começar de novo.');
+    room.started = false; room.finished = false; room.winnerId = null; room.introIndex = null; room.stageId = null; room.stageIds = []; room.complo = null; room.shop = []; room.deck = shuffle([...TREASURES]); room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.phase = 'lobby'; room.pending = null;
+    log(room, room.mode === 'online' ? '🔄 Sala reiniciada. Quem criou pode começar de novo.' : room.mode === 'solo' ? '🔄 Nova partida solo contra os robôs!' : '🔄 Sala reiniciada. O telão pode começar de novo.');
+    if (room.mode === 'solo') { startGame(room); scheduleBots(room); }
     return { state: publicState(room, me) };
   }
 
@@ -767,6 +1044,7 @@ function handleAction(body) {
   } else {
     throw new Error('Ação desconhecida.');
   }
+  scheduleBots(room);
   return { state: publicState(room, me) };
 }
 
