@@ -1,6 +1,6 @@
 # CIRCUS — Roteiros das narrações fixas (versão engraçada)
 
-Roteiros reescritos bem mais engraçados, com piadas de circo e do dia a dia, sem ofender ninguém e sem mudar nenhuma regra. Áudios gerados com TTS pt-BR e embutidos em base64 nos assets divididos abaixo de 900 KB, mantendo os nomes substituíveis: para trocar por vozes melhores depois, basta gerar novos MP3 com os mesmos nomes (`audios/<nome>.mp3`) e reembutir.
+Roteiros reescritos bem mais engraçados, com piadas de circo e do dia a dia, sem ofender ninguém e sem mudar nenhuma regra. Áudios gerados com TTS pt-BR na voz do mestre de cerimônia escolhida por Arthur (opção 1, `avocado_v2:casper`) e embutidos em base64 nos assets divididos abaixo de 900 KB, mantendo os nomes substituíveis: para trocar por vozes melhores depois, basta gerar novos MP3 com os mesmos nomes (`audios/<nome>.mp3`) e reembutir.
 
 ## Apresentação dos artistas (13 profissões)
 
@@ -85,3 +85,9 @@ Tesouro comprado! Negociação bem feita, sorriso de quem achou promoção e inv
 ### Vitória — `audios/vitoria.mp3`
 
 Temos um vencedor! A lona treme, a plateia levanta e o artista campeão faz a pose de quem sempre soube que ia ganhar, mesmo tendo suado frio o jogo inteiro! Foram dados, tomates, segredos e muita cara de pau até aqui. Aplausos para a estrela da noite, e para os outros: o camarim tem água, sombra e uma revanche esperando!
+
+## Voz, eco e efeitos sonoros
+
+Todas as narrações (apresentação das 13 profissões, eventos, frases de profissão e regras) estão na voz opção 1 (`avocado_v2:casper`). As falas dentro do jogo têm leve eco de ambiente grande/microfone (`aecho=0.8:0.7:60|120:0.35|0.2`); a abertura começa com batidinha no microfone (pum-pum-pum) e "Alô, alô... testando...". A explicação das regras (`audios/regras.mp3`) é na mesma voz, sem eco.
+
+Efeitos sonoros sintetizados com ffmpeg (sem download), curtos e discretos, respeitando o botão de som e a regra de áudio por modo: `fx-fanfarra` (entrada no picadeiro), `fx-slide-whistle` + `fx-tomate` (sabotagem/tomate estourando, também na reação 🍅), `fx-boing` (dado guardado e trinca), `fx-tambor` (suspense antes da narração de vitória), `fx-prato` + `fx-moeda` (compra de tesouro), `fx-moeda` (queimar tesouros/negociar), `fx-dados` (rolar dados), `fx-confirmar` (confirmar jogada), `fx-curar` (curar/renascer), `fx-segredo` (usar/revelar segredo), `fx-sucesso` (ganhar talento/Domador), `fx-falha` (eliminação), `fx-sair` (sair do picadeiro/dessegurar dado).

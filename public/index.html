@@ -431,6 +431,7 @@
 <script src="assets-apresentacao-5.js"></script>
 <script src="assets-apresentacao-6.js"></script>
 <script src="assets-apresentacao-7.js"></script>
+<script src="assets-efeitos-1.js"></script>
 <script>
 let S = null;
 let session = JSON.parse(localStorage.getItem('circus-session') || 'null');
@@ -816,7 +817,7 @@ function checkTurnAlert() {
 }
 
 /* ===== Reações rápidas da plateia: aparecem pra todos, sem custo ===== */
-const REACTION_SOUNDS = { aplauso: 'publico-aplausos', risada: 'publico-risada', vaia: 'publico-vaia', tomate: 'publico-espanto' };
+const REACTION_SOUNDS = { aplauso: 'publico-aplausos', risada: 'publico-risada', vaia: 'publico-vaia', tomate: 'fx-tomate' };
 let seenReactions = null, seenReactionCode = '', lastReactionSentAt = 0;
 function reactionsHtml() {
   if (!S || !S.started) return '';
@@ -960,7 +961,7 @@ function render() {
   } else if (S.phase === 'roll') {
     if (myTurn) {
       controls = `<button class="gold" onclick="rollDice()" ${S.rolls >= 3 ? 'disabled' : ''}>🎲 Rolar (${S.rolls}/3)</button>
-                  <button onclick="act('confirm')" ${S.dice.length ? '' : 'disabled'}>✔ Confirmar jogada</button>` +
+                  <button onclick="playFx('fx-confirmar');act('confirm')" ${S.dice.length ? '' : 'disabled'}>✔ Confirmar jogada</button>` +
         (mine.profession === 'domador' && S.dice.length && !S.domadorUsed ? '<button onclick="domadorMode()">🦁 Soltar os leões: tocar num dado pra virar 6</button>' : '');
       hint = 'Toque nos dados para guardar antes de rolar de novo. Até 3 rolagens.';
     } else hint = 'Aguardando ' + cur.name + ' rolar…';
@@ -1216,10 +1217,10 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
 
 function domadorMode() { domadorArmed = true; $('hint').textContent = '🦁 Toque no dado que vai virar 6.'; }
 function toggleKeep(i) {
-  if (domadorArmed) { domadorArmed = false; act('domador', { index: i }); return; }
-  keep[i] = !keep[i]; render();
+  if (domadorArmed) { domadorArmed = false; playFx('fx-sucesso'); act('domador', { index: i }); return; }
+  keep[i] = !keep[i]; playFx(keep[i] ? 'fx-boing' : 'fx-sair'); render();
 }
-function rollDice() { act('roll', { keep }); }
+function rollDice() { playFx('fx-dados'); act('roll', { keep }); }
 function endTurn() { keep = [false,false,false,false,false,false]; act('endTurn'); }
 function useSecret() {
   const mine = me(); if (!mine || !mine.secret) return;
@@ -1239,7 +1240,7 @@ function useSecret() {
     if (!pick) return; extra.index = Number(pick) - 1;
   }
   if (!confirm('Usar o segredo "' + mine.secret.name + '" agora? Ele será revelado e descartado.')) return;
-  act('useSecret', extra);
+  playFx('fx-segredo'); act('useSecret', extra);
 }
 function peek(on) { const el = $('secretText'); if (el) el.style.filter = on ? 'none' : 'blur(8px)'; }
 
@@ -1271,6 +1272,12 @@ function toggleSound() {
   }
   updateSoundBtn();
 }
+// Efeitos sonoros curtos de desenho animado/circo: tocam na hora, discretos,
+// respeitando o botão de som e a regra de áudio por modo (audioHere).
+function playFx(name) {
+  if (!soundOn || !audioHere()) return;
+  try { const a = new Audio(asset('audios/' + name + '.mp3')); a.volume = 0.8; a.play().catch(() => {}); } catch (e) {}
+}
 function enqueueAudio(name) {
   if (!soundOn || !audioHere()) return;
   audioQueue.push(asset('audios/' + name + '.mp3'));
@@ -1301,7 +1308,7 @@ function playRules() {
 function soundEvents() {
   if (!S) return;
   if (S.started && !prevStarted && S.phase !== 'intro') { enqueueAudio('abertura'); enqueueAudio('publico-aplausos'); profPhrasePlayed = new Set(); }
-  if (S.finished && !prevFinished) { enqueueAudio('vitoria'); enqueueAudio('publico-aplausos'); }
+  if (S.finished && !prevFinished) { playFx('fx-tambor'); enqueueAudio('vitoria'); enqueueAudio('publico-aplausos'); }
   if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) enqueueAudio('proximo-jogador');
   const top = S.log && S.log[0];
   if (top && top !== prevLogTop && prevLogTop !== null) {
@@ -1311,15 +1318,29 @@ function soundEvents() {
         profPhrasePlayed.add(stage.profession);
         enqueueAudio('prof-' + stage.profession);
       } else enqueueAudio('entrada-picadeiro');
-      enqueueAudio('publico-aplausos');
+      playFx('fx-fanfarra'); enqueueAudio('publico-aplausos');
     } else if (top.includes('sabotou')) {
+      playFx('fx-slide-whistle'); setTimeout(() => playFx('fx-tomate'), 350);
       enqueueAudio('sabotagem'); enqueueAudio('publico-espanto');
-    } else if (top.includes('comprou')) {
+    } else if (top.includes('comprou') && top.includes('🛒')) {
+      playFx('fx-prato'); setTimeout(() => playFx('fx-moeda'), 200);
       enqueueAudio('compra-tesouro');
     } else if (top.includes('trinca') || top.includes('Trinca')) {
-      enqueueAudio('trinca'); enqueueAudio('publico-risada');
+      playFx('fx-boing'); enqueueAudio('trinca'); enqueueAudio('publico-risada');
     } else if (top.includes('saiu do espetáculo')) {
-      enqueueAudio('publico-vaia');
+      playFx('fx-falha'); enqueueAudio('publico-vaia');
+    } else if (top.includes('voltou ao camarim') || top.includes('saiu sob aplausos')) {
+      playFx('fx-sair');
+    } else if (top.includes('trocou 2 negociações por 1 de saúde') || top.includes('renasceu') || top.includes('continua viva')) {
+      playFx('fx-curar');
+    } else if (top.includes('queimou os tesouros')) {
+      playFx('fx-moeda');
+    } else if (top.includes('revelou') && top.includes('segredo') || top.includes('Se Eu Fosse Você') || top.includes('Chega de Gracinhas')) {
+      playFx('fx-segredo');
+    } else if (top.includes('rolou (')) {
+      playFx('fx-dados');
+    } else if (top.includes('ganhou') && top.includes('talento')) {
+      playFx('fx-sucesso');
     }
   }
   prevLogTop = top; prevStarted = S.started && S.phase !== 'intro'; prevFinished = S.finished; prevTurn = S.turn;
