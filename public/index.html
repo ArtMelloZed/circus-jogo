@@ -2301,13 +2301,13 @@ function soundEvents() {
         else enqueueNarration('entrada-picadeiro');
         playFx('fx-fanfarra', d); playCrowd('publico-aplausos', d + 250); spotlightSweep(d + 150);
       } else if (top.includes('sabotou') || top.includes('Trinca de 6')) {
-        // Tomate voa em arco e estoura na vítima: o apito acompanha o voo,
-        // o splat (fx-tomate) e o espanto caem no impacto, a vaia vem depois.
+        // Tomate voa em arco e estoura na vítima (sem apito): o splat
+        // (fx-tomate) e o espanto caem no impacto, a vaia vem depois.
         const m = top.match(/sabotou (.+?) com (\d+) de dano/);
         const victimName = (m && m[1] !== 'todos os outros') ? m[1] : null;
         const tomatoes = m ? Number(m[2]) : (top.includes('Trinca de 6') ? 3 : 1);
         throwTomatoes(tomatoes, d, victimName);
-        playFx('fx-slide-whistle', d); playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
         playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
         playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
         enqueueNarration('sabotagem');
