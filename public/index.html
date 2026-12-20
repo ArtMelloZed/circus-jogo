@@ -212,6 +212,11 @@
   .hand-detail { text-align:center; min-height:54px; }
   .phone-dice .die { width:104px; height:122px; } .phone-dice .die .face{width:74px;height:74px} .phone-dice .die .pips{width:68px;height:68px} .phone-dice .die .pip{width:17px;height:17px} .phone-dice .die .symbol{width:64px;height:64px}
   .wait-note { text-align:center; color:#ffd76a; font-size:19px; }
+  /* ===== Sair da sala / continuar sala salva ===== */
+  button.leave { background:linear-gradient(#555,#222); border-color:#ff8fa3; color:#fff; font-weight:bold; }
+  button.close-room { background:linear-gradient(#8f0f27,#4d0015); border-color:#ff8fa3; font-weight:bold; }
+  #resumeBox { border:3px dashed #ffd76a; border-radius:14px; padding:14px; margin-bottom:16px; text-align:center; background:#3d000f; }
+  #resumeBox .resume-code { font-size:34px; letter-spacing:8px; font-weight:bold; color:#ffd76a; }
 
 </style>
 </head>
@@ -220,13 +225,14 @@
   <div class="lights">★ ★ ★ ★ ★ ★ ★</div>
   <h1>CIRCUS</h1>
   <div class="credit">Jogo criado por Adriano (Drico Canário)</div>
-  <button id="soundBtn" onclick="toggleSound()">🔊 Som ligado</button><button onclick="document.getElementById('rulesCard').scrollIntoView({behavior:'smooth'})">📜 Regras</button>
+  <button id="soundBtn" onclick="toggleSound()">🔊 Som ligado</button><button id="leaveBtn" class="leave hidden" onclick="leaveRoom()">🚪 Sair desta sala</button><button onclick="document.getElementById('rulesCard').scrollIntoView({behavior:'smooth'})">📜 Regras</button>
 </header>
 <main>
   <div class="err" id="err"></div>
 
   <section id="home" class="card">
     <h2 style="text-align:center">★ RESPEITÁVEL PÚBLICO ★</h2>
+    <div id="resumeBox" class="hidden"></div>
     <p style="text-align:center">O computador do projetor cria a sala. Cada artista entra pelo próprio celular com o código.</p>
     <div style="text-align:center">
       <button class="gold" onclick="createRoom()">🖥️ Criar sala no telão</button>
@@ -255,6 +261,7 @@
       <button onclick="toggleProjector()">🖥️ Modo projetor</button>
     </div>
     <p style="text-align:center" id="waitMsg"></p>
+    <div style="text-align:center" id="lobbyLeave"></div>
   </section>
 
   <section id="game" class="hidden">
@@ -310,6 +317,7 @@ let session = JSON.parse(localStorage.getItem('circus-session') || 'null');
 let keep = [false,false,false,false,false,false];
 let domadorArmed = false;
 let selectedHand = -1;
+let entered = false; // só entra na sala salva se a pessoa tocar em Continuar
 const $ = id => document.getElementById(id);
 const asset = path => (window.CIRCUS_ASSETS || {})[path] || path;
 const profImg = id => asset('cartas/carta-' + id + '.jpg');
@@ -559,7 +567,7 @@ async function createRoom() {
   try {
     const d = await api({ type:'createRoom' });
     session = { code: d.code, hostToken: d.hostToken };
-    saveSession(); S = d.state; render();
+    saveSession(); entered = true; S = d.state; render();
   } catch (e) { showErr(e); }
 }
 async function createOnline() {
@@ -568,7 +576,7 @@ async function createOnline() {
     if (!name) throw new Error('Escreva seu nome para criar a sala online.');
     const d = await api({ type:'createRoom', mode:'online', name });
     session = { code: d.code, hostToken: d.hostToken, playerId: d.playerId, token: d.token, name, online: true };
-    saveSession(); S = d.state; render();
+    saveSession(); entered = true; S = d.state; render();
   } catch (e) { showErr(e); }
 }
 function copyCode() {
@@ -581,7 +589,7 @@ async function joinRoom() {
     const name = $('joinName').value.trim();
     const d = await api({ type:'join', code, name });
     session = { code, playerId: d.playerId, token: d.token, name };
-    saveSession(); S = d.state; render();
+    saveSession(); entered = true; S = d.state; render();
   } catch (e) { showErr(e); }
 }
 async function act(type, extra) {
@@ -590,12 +598,48 @@ async function act(type, extra) {
     S = d.state; selectedHand = -1; render();
   } catch (e) { showErr(e); }
 }
+function renderResume() {
+  const box = $('resumeBox');
+  if (session && session.code && !entered) {
+    box.classList.remove('hidden');
+    box.innerHTML = '<p>Este aparelho tem uma sala salva:</p><div class="resume-code">' + session.code + '</div>' +
+      '<button class="gold" onclick="continueRoom()">▶ Continuar na sala ' + session.code + '</button>' +
+      '<button class="leave" onclick="leaveRoom()">🚪 Sair e começar do zero</button>' +
+      '<p>Pra entrar em outro jogo, saia e digite o código novo aqui embaixo.</p>';
+  } else { box.classList.add('hidden'); box.innerHTML = ''; }
+}
+function continueRoom() { entered = true; renderResume(); poll(); }
+function exitToHome(msg) {
+  session = null; S = null; entered = false; selectedHand = -1;
+  localStorage.removeItem('circus-session');
+  closeTreasureZoom();
+  stageSig = null; pendingStage = null; clearTimeout(curtainTimer);
+  $('home').classList.remove('hidden');
+  $('lobby').classList.add('hidden');
+  $('game').classList.add('hidden');
+  $('phone').classList.add('hidden');
+  $('leaveBtn').classList.add('hidden');
+  renderResume();
+  if (msg) showErr(new Error(msg));
+}
+function leaveRoom() { exitToHome('Você saiu da sala. Agora é só criar uma sala nova ou entrar com outro código.'); }
+async function closeRoom() {
+  if (!confirm('Encerrar esta sala para todo mundo? Ninguém mais consegue entrar com este código.')) return;
+  try { await api({ type:'closeRoom', code: session.code, hostToken: session.hostToken, playerId: session.playerId, token: session.token }); } catch (e) {}
+  exitToHome('Sala encerrada para todos. Crie uma sala nova quando quiser jogar de novo.');
+}
+function leaveButtonsHtml() {
+  return '<button class="leave" onclick="leaveRoom()">🚪 Sair desta sala</button>' +
+    ((isHost() || isOnlineHost()) ? '<button class="close-room" onclick="closeRoom()">🛑 Encerrar sala pra todos</button>' : '');
+}
 async function poll() {
-  if (!session || !session.code) return;
+  if (!entered || !session || !session.code) return;
   try {
     const d = await api({ type:'state', code: session.code, hostToken: session.hostToken, playerId: session.playerId, token: session.token });
     S = d.state; render();
-  } catch (e) {}
+  } catch (e) {
+    if (String(e.message || e).includes('Sala não encontrada')) exitToHome('Esta sala foi encerrada ou não existe mais. Entre com um código novo.');
+  }
 }
 setInterval(poll, 1200);
 
@@ -647,6 +691,8 @@ function render() {
   trackDiceRoll();
   refreshTreasureZoom();
   $('home').classList.add('hidden');
+  $('leaveBtn').classList.remove('hidden');
+  $('lobbyLeave').innerHTML = leaveButtonsHtml();
   const inLobby = !S.started;
   $('lobby').classList.toggle('hidden', !inLobby);
   $('game').classList.toggle('hidden', inLobby);
@@ -719,7 +765,7 @@ function render() {
     $('players').innerHTML = S.players.map(playerCard).join('');
     $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
     $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
-    $('gameHostControls').innerHTML = isOnlineHost() ? '<button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '';
+    $('gameHostControls').innerHTML = (isOnlineHost() ? '<button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
     soundEvents(); return;
   }
   $('controls').innerHTML = controls;
@@ -741,8 +787,8 @@ function render() {
   $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
   $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
   soundEvents();
-  $('gameHostControls').innerHTML = isHost()
-    ? '<button onclick="toggleProjector()">🖥️ Modo projetor</button><button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '';
+  $('gameHostControls').innerHTML = (isHost()
+    ? '<button onclick="toggleProjector()">🖥️ Modo projetor</button><button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
 }
 
 /* ===== Cartas de tesouro no visual oficial + ampliação ao clicar ===== */
@@ -834,7 +880,8 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   const top = `<div class="phone-top"><span>⚙️</span><span>
     <button onclick="document.getElementById('rulesCard').scrollIntoView({behavior:'smooth'})">📜 Regras</button>
     <button onclick="playRules()">🔊 Ouvir regras</button>
-    <button onclick="toggleSound()">${soundOn ? '🔊 Som' : '🔇 Som'}</button></span></div>`;
+    <button onclick="toggleSound()">${soundOn ? '🔊 Som' : '🔇 Som'}</button>
+    <button class="leave" onclick="leaveRoom()">🚪 Sair desta sala</button></span></div>`;
   if (diceMode) {
     ph.innerHTML = top + `<div class="card phone-dice" style="text-align:center">
       <h2>🎲 Sua vez de rolar, ${mine.name}!</h2>
@@ -968,7 +1015,7 @@ function soundEvents() {
 }
 updateSoundBtn();
 
-if (session && session.code) poll();
+renderResume();
 </script>
 </body>
 </html>

@@ -294,6 +294,12 @@ function handleAction(body) {
 
   if (type === 'state') return { state: publicState(room, me) };
 
+  if (type === 'closeRoom') {
+    if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error('Só quem criou a sala pode encerrar pra todos.');
+    rooms.delete(room.code);
+    return { closed: true };
+  }
+
   if (type === 'start') {
     if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala inicia a partida.' : 'Só o telão inicia a partida.');
     if (room.players.length < 2) throw new Error('Precisa de pelo menos 2 artistas.');
