@@ -606,6 +606,12 @@
 <script src="assets-falas-6.js"></script>
 <script src="assets-falas-7.js"></script>
 <script src="assets-falas-8.js"></script>
+<script src="assets-falas-9.js"></script>
+<script src="assets-falas-10.js"></script>
+<script src="assets-falas-11.js"></script>
+<script src="assets-falas-12.js"></script>
+<script src="assets-falas-13.js"></script>
+<script src="assets-falas-14.js"></script>
 <script src="assets-icones-1.js"></script>
 <script>
 let S = null;
@@ -1403,7 +1409,7 @@ function enqueueAudio(name) {
 // outras do mesmo evento já tocaram (e a sacola reembaralha sem repetir a
 // última). As sacolas zeram a cada partida nova, então repetir só em outra
 // partida. Quantidades pensadas pra partida inteira com robôs rápidos.
-const NARRATION_COUNTS = { 'abertura': 10, 'proximo-jogador': 30, 'entrada-picadeiro': 20, 'sabotagem': 20, 'trinca': 15, 'compra-tesouro': 15, 'vitoria': 10 };
+const NARRATION_COUNTS = { 'abertura': 20, 'proximo-jogador': 55, 'entrada-picadeiro': 35, 'sabotagem': 35, 'trinca': 30, 'compra-tesouro': 30, 'vitoria': 20 };
 let narrationBags = {}, narrationLast = {}, profEntryCount = {};
 function shuffledBag(count, avoidFirst) {
   const bag = Array.from({ length: count }, (_, i) => i + 1);
@@ -1429,10 +1435,10 @@ function enqueueNarration(event) {
 function enqueueProfPhrase(profession) {
   if (!soundOn || !audioHere()) return;
   const key = 'prof-' + profession;
-  if (!narrationBags[key] || !narrationBags[key].length) narrationBags[key] = shuffledBag(2, narrationLast[key]);
+  if (!narrationBags[key] || !narrationBags[key].length) narrationBags[key] = shuffledBag(3, narrationLast[key]);
   const n = narrationBags[key].pop();
   narrationLast[key] = n;
-  enqueueAudio(n === 1 ? key : key + '-2');
+  enqueueAudio(n === 1 ? key : key + '-' + n);
 }
 function playNextAudio() {
   const item = audioQueue.shift();
