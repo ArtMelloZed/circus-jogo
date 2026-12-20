@@ -105,7 +105,9 @@ Pedido do Arthur: com robôs jogando rápido, o narrador repetia sempre a mesma 
 | Trinca | 30 |
 | Compra de tesouro | 30 |
 | Vitória | 20 |
-| Frase de entrada por profissão | 3 por profissão (39) |
+| Frase de entrada por profissão | 3 por profissão (39); Mestre de Cerimônia 9 |
+| Próximo jogador é o Mestre (meta) | 10 |
+| Apresentação do Mestre (meta) | 5 |
 
 ### Abertura — variações novas
 
@@ -402,3 +404,41 @@ Arthur pediu ainda mais falas curtas e engraçadas, na mesma voz com eco leve e 
 - `prof-palhaco-3`: O Palhaço voltou ao centro! A plateia já está rindo!
 - `prof-rumbeira-3`: A Rumbeira chegou dançando! Segurem os tesouros!
 - `prof-trapezista-3`: A Trapezista chegou voando! Quem piscou, perdeu!
+
+
+## Piadas meta do Mestre de Cerimônia (2026-12-20)
+
+Pedido do Arthur: quando um jogador tira a profissão Mestre de Cerimônia, o narrador (que também é mestre de cerimônia) brinca que agora são dois mestres disputando o microfone. São 20 falas novas curtas na mesma voz (`avocado_v2:casper`) com eco leve, embutidas em `public/assets-falas-15.js` e `assets-falas-16.js`, todas na sacola sem repetir dentro da partida:
+
+- **Apresentação dele**: sorteia entre 5 variações (a original + 4 meta novas abaixo), todas explicando a habilidade.
+- **Entrada no picadeiro dele**: sempre usa frase da profissão dele (não alterna com a genérica), agora com 9 variações (3 antigas + 6 meta novas).
+- **Próximo jogador quando é ele**: evento novo `proximo-mestre` com 10 falas de rival de microfone, no lugar das falas genéricas de próximo jogador.
+
+### Apresentação do Mestre — variações meta novas
+
+- `apresentacao-mestre-de-cerimonia-2`: Senhoras e senhores... espera. Temos um problema de microfone: agora são DOIS Mestres de Cerimônia neste circo! Um anuncia, o outro joga. Dividindo o picadeiro, ele escolhe: sabota todo mundo do camarim ou dobra o dano em quem está com ele no palco. E eu aqui, narrando a concorrência. Cuidado, pessoal!
+- `apresentacao-mestre-de-cerimonia-3`: Respeitável público, apresento meu colega de profissão: o Mestre de Cerimônia! Ele também tem microfone, também tem lábia, e ainda por cima joga. No palco dividido, ele decide: sabotagem em todo o camarim ou dano dobrado no parceiro de cena. Só não deixem ele narrar a própria vitória. Cuidado, pessoal!
+- `apresentacao-mestre-de-cerimonia-4`: E agora, o artista que me faz pensar em aposentadoria: o Mestre de Cerimônia! Dois apresentadores, um microfone só... quem manda aqui? Dividindo o picadeiro, ele escolhe entre sabotar todo mundo ou dobrar o dano em quem estiver com ele. Se ele pegar meu lugar, eu viro plateia. Cuidado, pessoal!
+- `apresentacao-mestre-de-cerimonia-5`: Atenção, plateia: entrou meu rival direto, o Mestre de Cerimônia! Ele anuncia, ele joga, ele sabota. Compartilhando o palco, ele decide: dano em todo o camarim ou dano dobrado no colega de picadeiro. Eu narro, ele apronta. Cuidado, pessoal!
+
+### Entrada no picadeiro do Mestre — frases meta novas
+
+- `prof-mestre-de-cerimonia-4`: O outro Mestre entrou no picadeiro! Dois microfones, um palco só!
+- `prof-mestre-de-cerimonia-5`: Meu colega assumiu o centro! Quem anuncia quem agora, hein?
+- `prof-mestre-de-cerimonia-6`: O Mestre de Cerimônia no picadeiro! Eu narro, ele manda no show!
+- `prof-mestre-de-cerimonia-7`: Entrou meu rival de microfone! Plateia, escolham seu apresentador favorito!
+- `prof-mestre-de-cerimonia-8`: O Mestre pegou o centro! Se ele narrar a si mesmo, eu peço demissão!
+- `prof-mestre-de-cerimonia-9`: Dois mestres, um picadeiro! Isso vai dar briga de microfone!
+
+### Próximo jogador é o Mestre — falas meta
+
+- `proximo-mestre`: É a vez do outro Mestre! Segura esse microfone, colega!
+- `proximo-mestre-2`: Vez do Mestre de Cerimônia! Ele joga, eu só narro... por enquanto!
+- `proximo-mestre-3`: Olha ele de novo, meu rival de apresentação! Vai, colega, capricha!
+- `proximo-mestre-4`: Turno do outro apresentador! Se narrar o próprio lance, perde ponto comigo!
+- `proximo-mestre-5`: É ele, o Mestre! Dois mestres no circo e só um pode brilhar!
+- `proximo-mestre-6`: Vez do meu colega de microfone! Plateia, comparem os apresentadores!
+- `proximo-mestre-7`: O Mestre de Cerimônia joga agora! Eu deixo, mas o microfone é meu!
+- `proximo-mestre-8`: Lá vem ele, o outro dono da voz! Quero ver anunciar esse dado!
+- `proximo-mestre-9`: Turno do Mestre! Se ele ganhar, eu narro chorando, prometo!
+- `proximo-mestre-10`: É a vez do apresentador jogador! Respeitável público, atenção redobrada!
