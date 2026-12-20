@@ -562,7 +562,7 @@
       <p><b>Objetivo:</b> completar 20 pontos de talento ou ser o último artista saudável no picadeiro. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
       <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
       <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
-      <p><b>Picadeiro:</b> o primeiro a tirar 6 entra e ganha 1 talento; toda entrada dá 1 talento. No picadeiro, você sabota todos os outros com os 6s (1 de dano cada), mas também pode ser sabotado por todos. Após ser sabotado, pode voltar ao camarim dando lugar a quem sabotou. Quem está no camarim e tira <b>trinca de 6</b> obriga quem está no picadeiro a se retirar e entra no lugar.</p>
+      <p><b>Picadeiro:</b> o primeiro a tirar 6 entra e ganha 1 talento; toda entrada dá 1 talento. <b>Sempre tem alguém no picadeiro</b> e ninguém sai por vontade própria. No picadeiro, você sabota todos os outros com os 6s (1 de dano cada), mas também pode ser sabotado por todos. Se quem está no camarim tirar 6 e o artista do picadeiro <b>perder saúde</b>, a opção de sair só aparece <b>quando terminar o turno de quem sabotou</b>: aí o artista decide ficar ou voltar ao camarim — e, se sair, <b>quem sabotou entra obrigatoriamente no lugar dele</b>. Quem está no camarim e tira <b>trinca de 6</b> obriga quem está no picadeiro a se retirar e entra no lugar.</p>
       <p><b>Começar o turno no picadeiro:</b> escolha 2 talentos, ou 1 talento e uma carta de segredo. Só 1 segredo por jogador; já tendo um, pode trocar por outro. O segredo fica só no seu celular, como carta na sua mão: segure para espiar e toque em Usar segredo quando o gatilho da carta acontecer. São as 20 cartas oficiais, embaralhadas sem repetir; depois de usadas vão para o descarte.</p>
       <p><b>Tesouros:</b> são as <b>51 cartas oficiais</b> do baralho completo, cada uma com o <b>custo impresso na carta</b> (moeda dourada no canto, em pontos de negociação). Pontos de negociação compram as cartas da mesa; carta <b>DESCARTAR</b> aplica o efeito na compra e carta <b>MANTER</b> fica ativa na sua mão. Toque numa carta para ampliar e ler tudo. Por 2 negociações (Malabarista paga 1), você queima as 4 cartas e repõe com as próximas. <b>0 de saúde:</b> o artista sai do jogo, salvo carta que contrarie.</p>
       <h3><img class="px-icon" data-icon="moeda" alt="">As 51 cartas de tesouro oficiais</h3>
@@ -960,12 +960,13 @@ function render() {
     } else hint = cur.name + ' está escolhendo a recompensa do picadeiro…';
   } else if (S.phase === 'victimChoice') {
     const victim = S.players.find(p => p.id === (S.pending || {}).playerId);
+    const attacker = S.players.find(p => p.id === (S.pending || {}).attackerId);
     if (mine && S.pending && S.pending.playerId === mine.id) {
       controls = `<button class="gold" onclick="act('victimChoice',{choice:'stay'})">💪 Ficar no picadeiro</button>
-                  <button onclick="act('victimChoice',{choice:'leave'})">👋 Voltar ao camarim</button>` +
+                  <button onclick="act('victimChoice',{choice:'leave'})">👋 Voltar ao camarim (${attacker ? attacker.name : 'quem sabotou'} entra no meu lugar)</button>` +
         (mine.profession === 'magico' ? `<button onclick="act('victimChoice',{choice:'magico'})">🎩 Desaparecer (pagar em talento)</button>` : '');
-      hint = 'Você foi sabotado! Fica no picadeiro ou volta ao camarim dando lugar a quem sabotou?';
-    } else hint = (victim ? victim.name : 'O artista') + ' foi sabotado e está decidindo…';
+      hint = 'Quem sabotou você terminou o turno. Fica no picadeiro ou volta ao camarim? Se sair, ' + (attacker ? attacker.name : 'quem sabotou') + ' entra obrigatoriamente no seu lugar.';
+    } else hint = (victim ? victim.name : 'O artista') + ' foi sabotado e está decidindo se fica no picadeiro…';
   } else if (S.phase === 'roll') {
     if (myTurn) {
       controls = `<button class="gold" onclick="rollDice()" ${S.rolls >= 3 ? 'disabled' : ''}>🎲 Rolar (${S.rolls}/3)</button>
@@ -977,10 +978,11 @@ function render() {
     if (myTurn) {
       controls = `<button onclick="act('burn')">🔥 Queimar os 4 tesouros (${mine.profession === 'malabarista' ? 1 : 2} negociações)</button>` +
         (mine.profession === 'contorcionista' && S.stageId !== mine.id ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
-        (S.stageId === mine.id ? '<button onclick="act(\'leaveStage\')">👋 Sair do picadeiro</button>' : '') +
         '<button class="gold" onclick="endTurn()">⏭ Encerrar turno</button>';
-      hint = 'Compre tesouros com suas negociações ou encerre o turno.';
-    } else hint = cur.name + ' está negociando…';
+      hint = S.pendingStageExit
+        ? 'Você sabotou ' + ((S.players.find(p => p.id === S.pendingStageExit.playerId) || {}).name || 'o artista') + '! Compre tesouros e, ao encerrar seu turno, ele decide se sai do picadeiro — se sair, você entra obrigatoriamente no lugar.'
+        : 'Compre tesouros com suas negociações ou encerre o turno.';
+    } else hint = S.pendingStageExit && mine && S.pendingStageExit.playerId === mine.id ? 'Você foi sabotado! Quando ' + cur.name + ' terminar o turno, você decide se fica no picadeiro ou volta ao camarim.' : cur.name + ' está negociando…';
   }
   if (isOnline() && mine) {
     $('controls').innerHTML = '';
@@ -1338,7 +1340,7 @@ function renderTips(force) {
 
 /* ===== Volumes separados: narração x efeitos/público ===== */
 let narrationVol = Math.min(1, Math.max(0, Number(localStorage.getItem('circus-vol-narration') ?? 100) / 100));
-let fxVol = Math.min(1, Math.max(0, Number(localStorage.getItem('circus-vol-fx') ?? 80) / 100));
+let fxVol = Math.min(1, Math.max(0, Number(localStorage.getItem('circus-vol-fx') ?? 100) / 100));
 function toggleSoundPanel() { $('soundPanel').classList.toggle('hidden'); syncVolumeUI(); }
 function syncVolumeUI() {
   const n = $('narrationVol'), f = $('fxVol'); if (!n || !f) return;
@@ -1382,14 +1384,15 @@ function toggleSound() {
 }
 // Efeitos sonoros curtos de desenho animado/circo: tocam na hora, discretos,
 // respeitando o botão de som e a regra de áudio por modo (audioHere).
-function playFx(name, delay) {
+function playFx(name, delay, boost) {
   if (!soundOn || !audioHere()) return;
-  const go = () => { try { const a = new Audio(asset('audios/' + name + '.mp3')); a.volume = fxVol; a.play().catch(() => {}); } catch (e) {} };
+  const go = () => { try { const a = new Audio(asset('audios/' + name + '.mp3')); a.volume = Math.min(1, fxVol * (boost || 1)); a.play().catch(() => {}); } catch (e) {} };
   if (delay) setTimeout(go, delay); else go();
 }
 // Sons da plateia tocam na hora, junto com a narração (sem entrar na fila,
-// senão o aplauso chegava minutos depois do lance e ninguém ouvia).
-function playCrowd(name, delay) { playFx(name, delay || 0); }
+// senão o aplauso chegava minutos depois do lance e ninguém ouvia), e com
+// reforço de volume pra plateia não sumir embaixo da voz do narrador.
+function playCrowd(name, delay) { playFx(name, delay || 0, 1.35); }
 function enqueueAudio(name) {
   if (!soundOn || !audioHere()) return;
   audioQueue.push({ src: asset('audios/' + name + '.mp3'), kind: name.startsWith('publico-') ? 'fx' : 'narration' });
@@ -1487,8 +1490,16 @@ function soundEvents() {
         enqueueNarration('trinca');
       } else if (top.includes('saiu do espetáculo')) {
         playFx('fx-falha', d); playCrowd('publico-vaia', d + 200); playCrowd('publico-espanto', d + 600);
-      } else if (top.includes('voltou ao camarim') || top.includes('saiu sob aplausos') || top.includes('deixou o picadeiro')) {
-        playFx('fx-sair', d); if (top.includes('saiu sob aplausos')) playCrowd('publico-aplausos', d + 200);
+      } else if (top.includes('aguentou a sabotagem') || top.includes('continua no picadeiro: o espetáculo')) {
+        playFx('fx-sucesso', d); playCrowd('publico-aplausos', d + 200);
+      } else if (top.includes('terminou o turno') && top.includes('decide')) {
+        playCrowd('publico-espanto', d + 150);
+      } else if (top.includes('não perdeu saúde com a sabotagem')) {
+        playCrowd('publico-risada', d + 200); playCrowd('publico-aplausos', d + 700);
+      } else if (top.includes('brilhou no palco') || top.includes('pegou +1 talento e uma carta de segredo')) {
+        playFx('fx-sucesso', d); playCrowd('publico-aplausos', d + 200);
+      } else if (top.includes('voltou ao camarim') || top.includes('saiu sob aplausos') || top.includes('desapareceu')) {
+        playFx('fx-sair', d); playCrowd('publico-aplausos', d + 250);
       } else if (top.includes('descansou e curou') || top.includes('trocou 2 negociações por 1 de saúde') || top.includes('renasceu') || top.includes('continua viva')) {
         playFx('fx-curar', d); playCrowd('publico-aplausos', d + 300);
       } else if (top.includes('queimou os tesouros')) {
