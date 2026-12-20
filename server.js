@@ -203,7 +203,7 @@ function applyTreasure(room, p, t, body) {
         log(room, `🧛 Sugador de Energia! ${p.name} sugou talento e saúde de ${pick.name}.`); } break;
     case 'demitido': if (pick) { pick.profession = null; pick.profession2 = null;
         (pick.treasures || []).forEach(x => { if (['estrela-do-circo','multifuncional','tudo-eu'].includes(x.id)) x.active = false; });
-        if (inStage(room, pick)) leaveStage(room, pick);
+        if (inStage(room, pick)) { leaveStage(room, pick); ensureStageOccupied(room, p); }
         log(room, `📋 Demitido! ${pick.name} perdeu a profissão e virou mero aspirante a artista.`); } break;
     case 'remanejando-a-trupe': { const profs = shuffle(PROFESSIONS.map(x => x.id));
         room.players.forEach((q, i) => { q.profession = profs[i]; q.profession2 = null; });
@@ -240,7 +240,7 @@ function log(room, msg) { room.log.unshift(msg); room.log = room.log.slice(0, 60
 function createRoom(mode, presentation) {
   const room = {
     code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage'), presentation: presentation !== false, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
-    turn: 0, turnCount: 0, stageId: null, stageIds: [], complo: null, dice: [], rolls: 0, phase: 'lobby', pending: null,
+    turn: 0, turnCount: 0, stageId: null, stageIds: [], complo: null, dice: [], rolls: 0, phase: 'lobby', pending: null, pendingStageExit: null,
     shop: [], deck: shuffle([...TREASURES]), domadorUsed: false, log: [], secretDeck: shuffle(SECRETS.map(x => x.id)), secretDiscard: [], ctx: {}, cagarTrap: null,
     reactions: [], reactionSeq: 0,
   };
@@ -289,18 +289,25 @@ function heal(room, p, amount, source) {
   room.ctx.lastHeal = { playerId: p.id, amount, source };
 }
 
+function ensureStageOccupied(room, preferred) {
+  if (!room.started || room.finished || room.stageIds.length) return;
+  const alive = room.players.filter(q => !q.out);
+  if (alive.length < 2) return;
+  const next = (preferred && !preferred.out && !inStage(room, preferred)) ? preferred : alive[0];
+  if (next) enterStage(room, next);
+}
 function damage(room, p, amount, source, attackerId) {
-  if (p.out || amount <= 0) return;
+  if (p.out || amount <= 0) return 0;
   const attacker = attackerId ? byId(room, attackerId) : null;
   if (source === 'sabotage') {
-    if (hasTreasure(p, 'sentidos-agucados') && amount === 1) { log(room, `👁️ Sentidos Aguçados: ${p.name} ignorou a sabotagem de 1 ponto.`); return; }
+    if (hasTreasure(p, 'sentidos-agucados') && amount === 1) { log(room, `👁️ Sentidos Aguçados: ${p.name} ignorou a sabotagem de 1 ponto.`); return 0; }
     if (hasTreasure(p, 'medo-de-palhaco') && (hasProf(p, 'palhaco') || (attacker && hasProf(attacker, 'palhaco')))) {
-      log(room, `🤡 Medo de Palhaço: ${p.name} não foi sabotado.`); return;
+      log(room, `🤡 Medo de Palhaço: ${p.name} não foi sabotado.`); return 0;
     }
     if (inStage(room, p) && hasProf(p, 'monga')) amount = Math.max(0, amount - 1 - (hasTreasure(p, 'queen-kong') ? (p.queenResist || 0) : 0));
   }
   if (hasTreasure(p, 'tapa-buraco')) amount = Math.max(0, amount - 1);
-  if (amount <= 0) return;
+  if (amount <= 0) return 0;
   p.hp -= amount;
   st(p).damageTaken += amount;
   if (source === 'sabotage') { st(p).tomatoesTaken += amount; if (attacker) { st(attacker).sabotageDamage += amount; st(attacker).sabotageHits += 1; } }
@@ -309,12 +316,12 @@ function damage(room, p, amount, source, attackerId) {
     if (p.secret === 'a-fenix') {
       discardSecret(room, p); p.hp = 10; p.talent = Math.max(0, p.talent - 5);
       log(room, `🔥 A Fênix! ${p.name} renasceu com a saúde cheia e perdeu 5 talentos.`);
-      return;
+      return amount;
     }
     if (hasProf(p, 'cigana') && !p.ciganaUsed) {
       p.ciganaUsed = true; p.hp = 1;
       log(room, `🔮 A Cigana ${p.name} previu a morte e continua viva com 1 de saúde!`);
-      return;
+      return amount;
     }
     p.hp = 0; p.out = true;
     log(room, `💀 ${p.name} chegou a 0 de saúde e saiu do espetáculo.`);
@@ -324,8 +331,13 @@ function damage(room, p, amount, source, attackerId) {
         (q.treasures || []).forEach(x => { if (x.id === 'complo') x.active = false; }); });
       log(room, `🗡️ O Complô se cumpriu: todos ganharam 1 talento.`);
     }
-    if (inStage(room, p)) leaveStage(room, p);
+    if (inStage(room, p)) {
+      leaveStage(room, p);
+      // Sempre tem alguém no picadeiro: quem eliminou o artista entra no lugar.
+      ensureStageOccupied(room, attacker);
+    }
   }
+  return amount;
 }
 
 function checkEnd(room) {
@@ -367,7 +379,8 @@ function beginTurn(room) {
 function profName(id) { const p = PROFESSIONS.find(x => x.id === id); return p ? p.name : id; }
 
 function enterStage(room, p) {
-  if (!room.stageIds.includes(p.id)) room.stageIds.push(p.id);
+  if (inStage(room, p) || p.out) return;
+  room.stageIds.push(p.id);
   room.stageId = room.stageIds[0]; p.talent += 1; p.stageTurns = 0; p.queenResist = 0; st(p).stageEntries += 1;
   room.ctx.lastEnter = { playerId: p.id };
   log(room, `🎪 ${p.name} entrou no picadeiro: +1 talento.`);
@@ -432,12 +445,17 @@ else { const healAmt = c5 >= 3 ? 5 + (c5 - 3) : c5; heal(room, p, healAmt, 'dice
         leaveStage(room, victim);
         if (!p.out) enterStage(room, p);
       } else {
-        damage(room, victim, sab, 'sabotage', p.id); room.ctx.lastSabotageBy = p.id;
+        const dealt = damage(room, victim, sab, 'sabotage', p.id); room.ctx.lastSabotageBy = p.id;
         log(room, `💥 ${p.name} sabotou ${victim.name} com ${sab} de dano!`);
         if (victim.out) { if (!p.out) enterStage(room, p); }
-        else {
-          room.phase = 'victimChoice';
-          room.pending = { type: 'victimChoice', playerId: victim.id, attackerId: p.id, damage: sab };
+        else if (dealt > 0) {
+          // Regra do Adriano: a opção de sair só aparece quando terminar o
+          // turno de quem sabotou. Até lá, o artista continua no picadeiro
+          // e quem sabotou negocia normalmente.
+          room.pendingStageExit = { playerId: victim.id, attackerId: p.id, damage: dealt };
+          log(room, `⏳ ${victim.name} perdeu ${dealt} de saúde. Quando ${p.name} terminar o turno, ${victim.name} decide: fica no picadeiro ou volta ao camarim, e aí ${p.name} entra obrigatoriamente no lugar.`);
+        } else {
+          log(room, `🛡️ ${victim.name} não perdeu saúde com a sabotagem, então continua no picadeiro sem opção de sair.`);
         }
       }
     }
@@ -450,7 +468,7 @@ function publicState(room, viewer) {
     code: room.code, mode: room.mode, presentation: !!room.presentation, introIndex: room.introIndex, hostPlayerId: room.hostPlayerId, started: room.started, finished: room.finished, winnerId: room.winnerId,
     turn: room.turn, turnCount: room.turnCount || 0, stageId: room.stageId, dice: room.dice, rolls: room.rolls, phase: room.phase,
     reactions: room.reactions || [],
-    pending: room.pending, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
+    pending: room.pending, pendingStageExit: room.pendingStageExit || null, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
     shop: room.shop.map(t => ({ id: t.id, name: t.name, price: t.price, text: t.text, kind: t.kind, only: t.only || null, img: treasureImg(t) })), stageIds: room.stageIds,
     log: room.log, logSeq: room.logSeq || 0, professions: PROFESSIONS,
     players: room.players.map(p => ({
@@ -483,7 +501,7 @@ function joinPlayer(room, nameRaw, isBot) {
 
 function startGame(room) {
   room.started = true; room.finished = false; room.winnerId = null; room.turn = 0; room.turnCount = 0;
-  room.stageId = null; room.stageIds = []; room.complo = null; room.deck = shuffle([...TREASURES]); room.shop = [];
+  room.stageId = null; room.stageIds = []; room.complo = null; room.pendingStageExit = null; room.deck = shuffle([...TREASURES]); room.shop = [];
   room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null;
   room.reactions = [];
   room._botCtxSeen = ''; room._botShopKey = ''; room._botShopActions = 0;
@@ -645,11 +663,8 @@ function botShopStep(room, bot) {
       if (rich) { actAs(room, bot, 'useSecret', { targetId: rich.id }); return; }
     }
   } catch (e) {}
-  // Sair do picadeiro machucado pra poder descansar
-  if (inStage(room, bot) && bot.hp <= 2) {
-    if (bot.secret === 'cagar-no-chao') { try { actAs(room, bot, 'useSecret'); return; } catch (e) {} }
-    actAs(room, bot, 'leaveStage'); return;
-  }
+  // Ninguém sai do picadeiro por vontade própria: só após ser sabotado por
+  // quem está no camarim, quando terminar o turno de quem sabotou.
   // Contorcionista troca negociação por saúde
   if (hasProf(bot, 'contorcionista') && !inStage(room, bot) && bot.hp <= 5 && bot.negotiation >= 4) { actAs(room, bot, 'contorcionista'); return; }
   // Cartas acionáveis básicas
@@ -797,7 +812,7 @@ function handleAction(body) {
   if (type === 'restart') {
     if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala reinicia.' : 'Só o telão reinicia.');
     room.players.forEach(p => { p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.secret = null; p.secretRevealed = false; p.extraSecret = null; p.ciganaUsed = false; p.treasures = []; p.profession2 = null; });
-    room.started = false; room.finished = false; room.winnerId = null; room.introIndex = null; room.stageId = null; room.stageIds = []; room.complo = null; room.shop = []; room.deck = shuffle([...TREASURES]); room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.phase = 'lobby'; room.pending = null;
+    room.started = false; room.finished = false; room.winnerId = null; room.introIndex = null; room.stageId = null; room.stageIds = []; room.complo = null; room.pendingStageExit = null; room.shop = []; room.deck = shuffle([...TREASURES]); room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.phase = 'lobby'; room.pending = null;
     log(room, room.mode === 'online' ? '🔄 Sala reiniciada. Quem criou pode começar de novo.' : room.mode === 'solo' ? '🔄 Nova partida solo contra os robôs!' : '🔄 Sala reiniciada. O telão pode começar de novo.');
     if (room.mode === 'solo') { startGame(room); scheduleBots(room); }
     return { state: publicState(room, me) };
@@ -875,15 +890,24 @@ function handleAction(body) {
       else { const half = Math.ceil(dmg / 2); me.hp -= half; log(room, `🎩 ${me.name} desapareceu: sem talento suficiente, perdeu ${half} de saúde e voltou ao camarim.`); }
       leaveStage(room, me);
       if (attacker && !attacker.out) enterStage(room, attacker);
+      else if (!room.stageIds.length) { room.stageIds = [me.id]; room.stageId = me.id; }
     } else if (body.choice === 'leave') {
       log(room, `👋 ${me.name} voltou ao camarim.`);
       leaveStage(room, me);
+      // Quem sabotou entra obrigatoriamente no lugar: o picadeiro nunca fica vazio.
       if (attacker && !attacker.out) enterStage(room, attacker);
+      else if (!room.stageIds.length) { room.stageIds = [me.id]; room.stageId = me.id; log(room, `🎪 ${me.name} continua no picadeiro: o espetáculo não pode ficar sem artista!`); }
     } else {
       log(room, `💪 ${me.name} aguentou a sabotagem e ficou no picadeiro!`);
     }
-    room.pending = null; room.phase = 'shop';
+    room.pending = null; room.pendingStageExit = null;
     checkEnd(room);
+    if (!room.finished) {
+      // A decisão acontece depois do turno de quem sabotou: agora sim passa a vez.
+      const atkIdx = attacker ? room.players.indexOf(attacker) : room.turn;
+      room.turn = (atkIdx + 1) % room.players.length;
+      beginTurn(room);
+    }
   } else if (type === 'buy') {
     if (!myTurn || room.phase !== 'shop') throw new Error('Compras só na sua fase de negociação.');
     const t = room.shop[Number(body.index)];
@@ -908,9 +932,7 @@ function handleAction(body) {
     me.negotiation -= 2; heal(room, me, 1, 'profession');
     log(room, `🤸 ${me.name} trocou 2 negociações por 1 de saúde.`);
   } else if (type === 'leaveStage') {
-    if (!myTurn || !inStage(room, me)) throw new Error('Você não está no picadeiro.');
-    log(room, `👋 ${me.name} deixou o picadeiro.`);
-    leaveStage(room, me);
+    throw new Error('Ninguém sai do picadeiro por vontade própria: só após ser sabotado por quem está no camarim, quando terminar o turno de quem sabotou.');
   } else if (type === 'revealSecret') {
     if (!me.secret) throw new Error('Você não tem segredo.');
     me.secretRevealed = true;
@@ -1072,8 +1094,17 @@ function handleAction(body) {
     checkEnd(room);
   } else if (type === 'endTurn') {
     if (!myTurn || room.phase !== 'shop') throw new Error('Confirme sua jogada antes de encerrar.');
-    room.turn = (room.turn + 1) % room.players.length;
-    beginTurn(room);
+    const exit = room.pendingStageExit;
+    const victim = exit ? byId(room, exit.playerId) : null;
+    if (exit && exit.attackerId === me.id && victim && !victim.out && inStage(room, victim) && !room.finished) {
+      room.phase = 'victimChoice';
+      room.pending = { type: 'victimChoice', playerId: victim.id, attackerId: me.id, damage: exit.damage };
+      log(room, `🎤 ${me.name} terminou o turno. ${victim.name}, você foi sabotado: fica no picadeiro ou volta ao camarim? Se sair, ${me.name} entra obrigatoriamente no seu lugar!`);
+    } else {
+      room.pendingStageExit = null;
+      room.turn = (room.turn + 1) % room.players.length;
+      beginTurn(room);
+    }
   } else {
     throw new Error('Ação desconhecida.');
   }
