@@ -46,4 +46,4 @@ Baralho com as 20 cartas de segredo oficiais do PDF, embaralhado sem repetir na 
 
 ## Versão texto-puro (GitHub MCP)
 
-Esta cópia não contém binários: cartas de profissão, cartas de segredo e áudios MP3 estão embutidos em base64 em `public/assets-cartas-*.js`, `public/assets-segredos-*.js` e `public/assets-audios-*.js` (partes menores que 900 KB, carregadas em ordem), referenciados pelo cliente como data URIs. O restante (server.js, render.yaml, package.json) é igual ao pacote original.
+Esta cópia não contém binários: cartas de profissão, cartas de segredo, as 51 cartas de tesouro oficiais (arte e custo impresso do baralho completo) e áudios MP3 estão embutidos em base64 em `public/assets-cartas-*.js`, `public/assets-segredos-*.js`, `public/assets-tesouros-*.js` e `public/assets-audios-*.js` (partes menores que 900 KB, carregadas em ordem), referenciados pelo cliente como data URIs. O restante (server.js, render.yaml, package.json) é igual ao pacote original.

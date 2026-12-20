@@ -164,6 +164,11 @@
   body.projector .tcard-art { height:170px; }
   body.projector .tcard-emoji { font-size:88px; }
   body.projector .tcard-text { font-size:19px; }
+  .tcard.official { padding:6px; background:#10251d; }
+  .tcard.official img { width:100%; display:block; border-radius:12px; }
+  .tcard.official.mini { width:124px; }
+  .tcard.official.big { width:min(430px,92vw); }
+  .zoom-switch .tcard.official.mini { width:86px; }
   /* ===== Carta ampliada (clique/toque) ===== */
   #cardZoom { position:fixed; inset:0; background:#12000ad9; z-index:60; display:flex; flex-direction:column;
     align-items:center; gap:12px; padding:16px; overflow-y:auto; }
@@ -294,7 +299,9 @@
       <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
       <p><b>Picadeiro:</b> o primeiro a tirar 6 entra e ganha 1 talento; toda entrada dá 1 talento. No picadeiro, você sabota todos os outros com os 6s (1 de dano cada), mas também pode ser sabotado por todos. Após ser sabotado, pode voltar ao camarim dando lugar a quem sabotou. Quem está no camarim e tira <b>trinca de 6</b> obriga quem está no picadeiro a se retirar e entra no lugar.</p>
       <p><b>Começar o turno no picadeiro:</b> escolha 2 talentos, ou 1 talento e uma carta de segredo. Só 1 segredo por jogador; já tendo um, pode trocar por outro. O segredo fica só no seu celular, como carta na sua mão: segure para espiar e toque em Usar segredo quando o gatilho da carta acontecer. São as 20 cartas oficiais, embaralhadas sem repetir; depois de usadas vão para o descarte.</p>
-      <p><b>Tesouros:</b> pontos de negociação compram as cartas da mesa. Por 2 negociações (Malabarista paga 1), você queima as 4 cartas e repõe com as próximas. <b>0 de saúde:</b> o artista sai do jogo, salvo carta que contrarie.</p>
+      <p><b>Tesouros:</b> são as <b>51 cartas oficiais</b> do baralho completo, cada uma com o <b>custo impresso na carta</b> (moeda dourada no canto, em pontos de negociação). Pontos de negociação compram as cartas da mesa; carta <b>DESCARTAR</b> aplica o efeito na compra e carta <b>MANTER</b> fica ativa na sua mão. Toque numa carta para ampliar e ler tudo. Por 2 negociações (Malabarista paga 1), você queima as 4 cartas e repõe com as próximas. <b>0 de saúde:</b> o artista sai do jogo, salvo carta que contrarie.</p>
+      <h3>💎 As 51 cartas de tesouro oficiais</h3>
+      <div class="profgrid" id="rulesTreasures"></div>
       <div class="profgrid" id="rulesProfs"></div>
     </details>
   </section>
@@ -304,6 +311,11 @@
 <script src="assets-segredos-1.js"></script>
 <script src="assets-segredos-2.js"></script>
 <script src="assets-segredos-3.js"></script>
+<script src="assets-tesouros-1.js"></script>
+<script src="assets-tesouros-2.js"></script>
+<script src="assets-tesouros-3.js"></script>
+<script src="assets-tesouros-4.js"></script>
+<script src="assets-tesouros-5.js"></script>
 <script src="assets-audios-1.js"></script>
 <script src="assets-audios-2.js"></script>
 <script src="assets-audios-3.js"></script>
@@ -321,7 +333,8 @@ let entered = false; // só entra na sala salva se a pessoa tocar em Continuar
 const $ = id => document.getElementById(id);
 const asset = path => (window.CIRCUS_ASSETS || {})[path] || path;
 const profImg = id => asset('cartas/carta-' + id + '.jpg');
-const profName = id => (S ? (S.professions.find(p => p.id === id) || {}).name : id) || id;
+const profName = id => id ? ((S ? (S.professions.find(p => p.id === id) || {}).name : id) || id) : 'Aspirante a artista';
+const profLabel = p => profName(p.profession) + (p.profession2 ? ' + ' + profName(p.profession2) : '');
 const profAbility = id => (S ? (S.professions.find(p => p.id === id) || {}).ability : '') || '';
 
 /* ===== Bonequinhos pixel art das 13 profissões (SVG gerado no código, sem imagens externas) =====
@@ -657,8 +670,8 @@ function playerCard(p, i) {
   const turn = S.started && !S.finished && S.turn === i;
   const inRing = S.stageId === p.id || (S.stageIds || []).includes(p.id);
   return `<div class="player ${turn ? 'turn' : ''} ${p.out ? 'out' : ''}">
-    ${inRing ? pixelArt(p.profession) : `<img src="${profImg(p.profession)}" alt="${profName(p.profession)}">`}
-    <h3>${turn ? '▶ ' : ''}${p.name}</h3><div>${profName(p.profession)}${S.stageId === p.id ? ' • 🎪 NO PICADEIRO' : ' • camarim'}</div>
+    ${inRing || !p.profession ? pixelArt(p.profession || 'ajudante-de-picadeiro') : `<img src="${profImg(p.profession)}" alt="${profName(p.profession)}">`}
+    <h3>${turn ? '▶ ' : ''}${p.name}</h3><div>${profLabel(p)}${inRing ? ' • 🎪 NO PICADEIRO' : ' • camarim'}</div>
     <div>❤️ Saúde ${p.hp}/10</div><div class="bar"><i style="width:${p.hp * 10}%"></i></div>
     <div>⭐ Talento ${p.talent}/20 • 🤝 Negociação ${p.negotiation}</div><div class="bar t"><i style="width:${Math.min(100, p.talent * 5)}%"></i></div>
     <div>${p.hasSecret ? (p.secretRevealed ? '🤫 Segredo revelado: ' + (p.secret ? p.secret.name : '') : '🤫 Tem um segredo') : ''}</div>
@@ -791,37 +804,20 @@ function render() {
     ? '<button onclick="toggleProjector()">🖥️ Modo projetor</button><button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
 }
 
-/* ===== Cartas de tesouro no visual oficial + ampliação ao clicar ===== */
-const TREASURE_ART = {
-  'Arcos Flamejantes': { icon:'⭕', sub:'🔥🔥', bg:'linear-gradient(160deg,#7b1e00,#c33d00 55%,#5c0018)' },
-  'A Carta na Manga': { icon:'🃏', sub:'✨', bg:'linear-gradient(160deg,#2b0a4a,#6d28a8 55%,#3d000f)' },
-  'Usar Gatinhos como Cobaias': { icon:'🐱', sub:'🧪', bg:'linear-gradient(160deg,#0b3d2e,#12805c 55%,#2b000d)' },
-  'Erro Proposital': { icon:'🍌', sub:'⭐💫', bg:'linear-gradient(160deg,#4a2b00,#a86d00 55%,#5c0018)' },
-  'Bola de Cristal': { icon:'🔮', sub:'✨', bg:'linear-gradient(160deg,#160a4a,#4a28a8 55%,#2b000d)' },
-  'Globo da Morte': { icon:'🏍️', sub:'💀', bg:'linear-gradient(160deg,#1a1a2e,#3d3d5c 55%,#5c0018)' },
-  'Sentidos Aguçados': { icon:'👁️', sub:'👂👃', bg:'linear-gradient(160deg,#0b2e4a,#1280a8 55%,#2b000d)' },
-  'Treinado em Soleil': { icon:'🤸', sub:'☀️', bg:'linear-gradient(160deg,#7b4a00,#d4a017 55%,#7b001f)' },
-  'Estrela do Circo': { icon:'⭐', sub:'🎪', bg:'linear-gradient(160deg,#4a0a2e,#a8286d 55%,#3d000f)' },
-  'O Circo Pegou Fogo!': { icon:'🎪', sub:'🔥🔥', bg:'linear-gradient(160deg,#5c0a00,#c4003a 55%,#2b000d)' },
-};
-const TREASURE_PRICE = { 'Arcos Flamejantes':2, 'A Carta na Manga':2, 'Usar Gatinhos como Cobaias':2,
-  'Erro Proposital':3, 'Bola de Cristal':3, 'Globo da Morte':3, 'Sentidos Aguçados':3,
-  'Treinado em Soleil':4, 'Estrela do Circo':5, 'O Circo Pegou Fogo!':5 };
-function treasurePrice(t) { return t.price != null ? t.price : TREASURE_PRICE[t.name]; }
+/* ===== Cartas de tesouro oficiais (arte do baralho completo) + ampliação ao clicar ===== */
+const TREASURE_IDS = ['voluntario-combinado','familia-chinesa-surreal','reviravolta-inesperada','bola-de-cristal','mudanca-de-planos','complo','banda-de-um-homem-so','a-muler-golira','globo-da-morte','arcos-flamejantes','usar-gatinhos-como-cobaias','erro-proposital','a-carta-na-manga','boicote','treinado-em-soleil','dado-na-manga','justo-e-justo','caiu-na-quina','furo-na-lona','o-circo-pegou-fogo','leia-sua-sorte','trailer-em-falso','sentidos-agucados','tem-algum-palhaco-aqui','o-coelho-na-cartola','dados-para-o-ar','rede-de-seguranca','lap-dance','inveja-mata','queen-kong','amigo-da-onca','clarividencia-conveniente','camera-escondida','beto-carrero','estrela-do-circo','multifuncional','tudo-eu','farra-no-dia-anterior','sugador-de-energia','tapa-buraco','demitido','remanejando-a-trupe','humanamente-impossivel','conduzindo-o-espetaculo','disfarce-apropriado','de-olhos-vendados','medo-de-palhaco','ultra-secreto','nao-me-escondam-nada','troca-troca','o-preco-do-segredo'];
+function treasurePrice(t) { return t.price; }
 function treasureCard(t, source, i, size) {
-  const art = TREASURE_ART[t.name] || { icon:'💎', sub:'✨', bg:'linear-gradient(160deg,#2b0a4a,#6d28a8 55%,#3d000f)' };
-  const price = treasurePrice(t);
   const click = size === 'big' ? '' : ` onclick="openTreasureZoom('${source}',${i})" role="button" title="Toque para ampliar"`;
+  const img = t.img || (t.id ? 'tesouros/tesouro-' + t.id + '.jpg' : null);
+  if (img) return `<div class="tcard official ${size || ''}"${click} aria-label="Carta de tesouro ${t.name}, custo ${t.price} negociações">
+    <img src="${asset(img)}" alt="Carta de tesouro ${t.name} (custo ${t.price})">
+    ${size === 'big' ? '' : '<div class="tcard-hint">🔍 toque para ampliar</div>'}
+  </div>`;
   return `<div class="tcard ${size || ''}"${click} aria-label="Carta de tesouro ${t.name}">
-    <div class="tcard-lights">● ● ● ● ● ● ●</div>
     <div class="tcard-title">${t.name}</div>
-    <div class="tcard-art" style="background:${art.bg}">
-      <span class="tcard-ring"></span><span class="tcard-emoji">${art.icon}</span><span class="tcard-sub">${art.sub}</span>
-      ${price != null ? `<span class="tcard-price" title="Preço em negociações">${price} 🤝</span>` : ''}
-    </div>
-    <div class="tcard-text"><div><span class="tcard-fx-label-wrap"><b class="tcard-fx-label">Efeito</b><br></span>${t.text}</div></div>
+    <div class="tcard-text">${t.text || ''}</div>
     <div class="tcard-foot">CIRCUS</div>
-    <div class="tcard-hint">🔍 toque para ampliar</div>
   </div>`;
 }
 let zoomTreasure = null, zoomSig = '';
@@ -855,18 +851,51 @@ function renderTreasureZoom() {
     : '';
   box.innerHTML = treasureCard(t, zoomTreasure.source, zoomTreasure.index, 'big') + strip +
     `<div class="zoom-actions">${zoomTreasure.source === 'hand'
-      ? '<span class="zoom-note">✔ Efeito já aplicado quando você comprou esta carta</span>' : ''}${canBuy
+      ? (t.active
+          ? '<span class="zoom-note">🃏 Carta MANTER ativa na sua mão</span>' +
+            (['banda-de-um-homem-so','furo-na-lona','humanamente-impossivel','conduzindo-o-espetaculo','de-olhos-vendados','disfarce-apropriado','clarividencia-conveniente','nao-me-escondam-nada','caiu-na-quina','tem-algum-palhaco-aqui'].includes(t.id)
+              ? `<button class="gold" onclick="useTreasureZoom()">▶ Usar carta</button>` : '')
+          : '<span class="zoom-note">✔ Carta DESCARTAR: efeito já aplicado quando você comprou</span>')
+      : ''}${canBuy
       ? `<button class="gold" ${afford ? '' : 'disabled'} onclick="buyTreasureZoom()">${afford
           ? '🛒 Comprar por ' + price + ' negociações'
           : '🤝 Faltam ' + (price - mine.negotiation) + ' negociações'}</button>` : ''}
       <button onclick="closeTreasureZoom()">✖ Fechar</button></div>`;
   box.classList.remove('hidden');
 }
+const TREASURE_TARGET = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','nao-me-escondam-nada'];
+function pickTarget(title) {
+  const mine = me();
+  const others = (S ? S.players : []).filter(p => !mine || p.id !== mine.id);
+  if (!others.length) return null;
+  const list = others.map((p, i) => (i + 1) + ' - ' + p.name).join('\n');
+  const pick = prompt(title + '\n' + list, '1');
+  const n = parseInt(pick, 10);
+  return others[n - 1] ? others[n - 1].id : others[0].id;
+}
 function buyTreasureZoom() {
   if (!zoomTreasure) return;
   const i = zoomTreasure.index;
+  const t = (S.shop || [])[i];
+  const extra = {};
+  if (t && TREASURE_TARGET.includes(t.id)) extra.targetId = pickTarget('Em quem usar ' + t.name + '?');
+  if (t && t.id === 'boicote') extra.keep = confirm('Boicote: ficar com o TALENTO roubado? (Cancelar = ficar com a saúde)') ? 'talent' : 'hp';
   closeTreasureZoom();
-  act('buy', { index: i });
+  act('buy', { index: i, ...extra });
+}
+function useTreasureZoom() {
+  if (!zoomTreasure) return;
+  const i = zoomTreasure.index;
+  const mine = me();
+  const t = mine ? (mine.treasures || [])[i] : null;
+  const extra = {};
+  if (t && t.id === 'nao-me-escondam-nada') extra.targetId = pickTarget('Revelar o segredo de quem?');
+  if (t && t.id === 'caiu-na-quina') {
+    const pick = prompt('Qual dado rolar de novo? (1 a ' + ((S.dice || []).length || 6) + ')', '1');
+    extra.dieIndex = Math.max(0, (parseInt(pick, 10) || 1) - 1);
+  }
+  closeTreasureZoom();
+  act('useTreasure', { index: i, ...extra });
 }
 function refreshTreasureZoom() { if (zoomTreasure) renderTreasureZoom(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTreasureZoom(); });
@@ -952,6 +981,7 @@ function peek(on) { const el = $('secretText'); if (el) el.style.filter = on ? '
 
 const PROFS = ['magico','malabarista','domador','rumbeira','contorcionista','palhaco','mestre-de-cerimonia','trapezista','ajudante-de-picadeiro','monga','mulher-barbada','cigana','equilibrista'];
 $('rulesProfs').innerHTML = PROFS.map(id => `<img src="${profImg(id)}" alt="${id}">`).join('');
+$('rulesTreasures').innerHTML = TREASURE_IDS.map(id => `<img src="${asset('tesouros/tesouro-' + id + '.jpg')}" alt="Tesouro ${id}">`).join('');
 
 
 // ===== Áudios fixos (narração + público), sem custo por partida =====
