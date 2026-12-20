@@ -88,13 +88,13 @@ Temos um vencedor! A lona treme, a plateia levanta e o artista campeão faz a po
 
 ## Voz, eco e efeitos sonoros
 
-Todas as narrações (apresentação das 13 profissões, eventos, frases de profissão e regras) estão na voz opção 1 (`avocado_v2:casper`). As falas dentro do jogo têm leve eco de ambiente grande/microfone (`aecho=0.8:0.7:60|120:0.35|0.2`); a abertura começa com batidinha no microfone (pum-pum-pum) e "Alô, alô... testando...". A explicação das regras (`audios/regras.mp3`) é na mesma voz, sem eco.
+Todas as narrações (apresentação das 13 profissões, eventos, frases de profissão e regras) estão na voz opção 1 (`avocado_v2:casper`). As falas dentro do jogo têm leve eco de ambiente grande/microfone (`aecho=0.8:0.7:60|120:0.35|0.2`); a abertura começa direto na voz, sem batidinha no microfone (removida a pedido do Arthur em 2026-12-20). A explicação das regras (`audios/regras.mp3`) é na mesma voz, sem eco.
 
 Efeitos sonoros sintetizados com ffmpeg (sem download), curtos e discretos, respeitando o botão de som e a regra de áudio por modo: `fx-fanfarra` (entrada no picadeiro), `fx-slide-whistle` + `fx-tomate` (sabotagem/tomate estourando, também na reação 🍅), `fx-boing` (dado guardado e trinca), `fx-tambor` (suspense antes da narração de vitória), `fx-prato` + `fx-moeda` (compra de tesouro), `fx-moeda` (queimar tesouros/negociar), `fx-dados` (rolar dados), `fx-confirmar` (confirmar jogada), `fx-curar` (curar/renascer), `fx-segredo` (usar/revelar segredo), `fx-sucesso` (ganhar talento/Domador), `fx-falha` (eliminação), `fx-sair` (sair do picadeiro/dessegurar dado).
 
 ## Variações sem repetição dentro da partida (2026-12-20)
 
-Pedido do Arthur: com robôs jogando rápido, o narrador repetia sempre a mesma fala. Agora cada evento tem várias falas na mesma voz (`avocado_v2:casper`), com eco leve de salão e batidinha no microfone só nas aberturas. O jogo usa sacola embaralhada por evento: dentro de uma partida nenhuma fala repete; só quando o estoque do evento acaba a sacola reembaralha (sem repetir a última), e as sacolas zeram a cada partida nova, então repetir só em outra partida. Se a fila de narração encher com robôs rápidos, a fala de próximo jogador é pulada pra narração não atrasar. Entradas no picadeiro alternam frase da profissão (3 variações por profissão) e fala genérica de entrada.
+Pedido do Arthur: com robôs jogando rápido, o narrador repetia sempre a mesma fala. Agora cada evento tem várias falas na mesma voz (`avocado_v2:casper`), com eco leve de salão e sem batidinha no microfone. O jogo usa sacola embaralhada por evento: dentro de uma partida nenhuma fala repete; só quando o estoque do evento acaba a sacola reembaralha (sem repetir a última), e as sacolas zeram a cada partida nova, então repetir só em outra partida. Se a fila de narração encher com robôs rápidos, a fala de próximo jogador é pulada pra narração não atrasar. Entradas no picadeiro alternam frase da profissão (3 variações por profissão) e fala genérica de entrada.
 
 | Evento | Falas |
 |---|---|
@@ -261,7 +261,7 @@ Pedido do Arthur: com robôs jogando rápido, o narrador repetia sempre a mesma 
 
 ## Expansão extra sem repetição (2026-12-20, rodada 2)
 
-Arthur pediu ainda mais falas curtas e engraçadas, na mesma voz com eco leve e batidinha no microfone nas aberturas, para nenhuma repetir nem em partida longa: +25 próximo jogador, +15 sabotagem, +15 entrada, +15 trinca, +15 compra, +10 abertura, +10 vitória e +1 frase por profissão (118 falas novas). Totais finais: abertura 20, próximo jogador 55, entrada 35, sabotagem 35, trinca 30, compra 30, vitória 20, profissão 3 por profissão. A sacola embaralhada por evento/partida continua valendo.
+Arthur pediu ainda mais falas curtas e engraçadas, na mesma voz com eco leve e sem batidinha no microfone, para nenhuma repetir nem em partida longa: +25 próximo jogador, +15 sabotagem, +15 entrada, +15 trinca, +15 compra, +10 abertura, +10 vitória e +1 frase por profissão (118 falas novas). Totais finais: abertura 20, próximo jogador 55, entrada 35, sabotagem 35, trinca 30, compra 30, vitória 20, profissão 3 por profissão. A sacola embaralhada por evento/partida continua valendo.
 
 ### Abertura — rodada 2
 
