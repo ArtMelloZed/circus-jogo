@@ -1,6 +1,6 @@
 # CIRCUS — jogo de circo do Adriano (Drico Canário)
 
-Um jogo só, jogável em qualquer lugar: o computador ligado no projetor abre o link e cria a sala; cada artista entra pelo próprio celular com o código de 4 letras, o nome e a profissão. O telão mostra o espetáculo, o segredo fica só no celular do dono.
+Um jogo só, jogável em qualquer lugar, em dois modos: **telão + celulares** (o computador ligado no projetor cria a sala e cada artista entra pelo celular com o código de 4 letras) e **online, cada um em sua casa** (qualquer pessoa cria a sala do próprio aparelho, compartilha o código e todos veem o tabuleiro público junto da própria mão de cartas, sem projetor). A profissão é sempre sorteada e o segredo fica só no aparelho do dono.
 
 ## Publicar (uma vez só, grátis)
 

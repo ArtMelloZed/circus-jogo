@@ -83,7 +83,12 @@
       <button onclick="playRules()">🔊 Ouvir as regras</button>
     </div>
     <hr style="border-color:#d4af3755">
-    <h3>Entrar com código (celular)</h3>
+    <h3>🌐 Jogar online, cada um em sua casa</h3>
+    <p>Sem projetor: você cria a sala do seu celular ou computador, compartilha o código e todo mundo joga do próprio aparelho, vendo o picadeiro, a trupe, os dados e a loja na própria tela. Quem cria também joga como artista.</p>
+    <input id="onlineName" placeholder="Seu nome">
+    <button class="gold" onclick="createOnline()">🌐 Criar sala online</button>
+    <hr style="border-color:#d4af3755">
+    <h3>Entrar com código (celular ou online)</h3>
     <input id="joinCode" placeholder="CÓDIGO" maxlength="4" style="text-transform:uppercase;width:130px">
     <input id="joinName" placeholder="Seu nome">
     <p>Sua profissão é <b>sempre sorteada</b> ao entrar — a carta aparece revelada no seu celular.</p>
@@ -125,6 +130,7 @@
     <details>
       <summary>📜 Regras</summary>
       <p><button class="gold" onclick="playRules()">🔊 Ouvir as regras</button></p>
+      <p><b>Modos:</b> telão + celulares no mesmo lugar, ou <b>online, cada um em sua casa</b> — quem cria compartilha o código e todos veem o tabuleiro no próprio aparelho.</p>
       <p><b>Objetivo:</b> completar 20 pontos de talento ou ser o último artista saudável no picadeiro. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
       <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
       <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
@@ -174,6 +180,19 @@ async function createRoom() {
     saveSession(); S = d.state; render();
   } catch (e) { showErr(e); }
 }
+async function createOnline() {
+  try {
+    const name = $('onlineName').value.trim();
+    if (!name) throw new Error('Escreva seu nome para criar a sala online.');
+    const d = await api({ type:'createRoom', mode:'online', name });
+    session = { code: d.code, hostToken: d.hostToken, playerId: d.playerId, token: d.token, name, online: true };
+    saveSession(); S = d.state; render();
+  } catch (e) { showErr(e); }
+}
+function copyCode() {
+  const txt = '🎪 Vem jogar CIRCUS online comigo! Abra ' + location.origin + ' e entre com o código ' + S.code;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showErr(new Error('Código copiado! Cole no WhatsApp da galera.')));
+}
 async function joinRoom() {
   try {
     const code = $('joinCode').value.trim().toUpperCase();
@@ -200,6 +219,8 @@ setInterval(poll, 1200);
 
 function me() { return S && session && session.playerId ? S.players.find(p => p.id === session.playerId) : null; }
 function isHost() { return !!(session && session.hostToken); }
+function isOnline() { return !!(S && S.mode === 'online'); }
+function isOnlineHost() { const m = me(); return isOnline() && m && S.hostPlayerId === m.id; }
 function toggleProjector() {
   document.body.classList.toggle('projector');
   if (document.body.classList.contains('projector') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
@@ -225,11 +246,15 @@ function render() {
   $('game').classList.toggle('hidden', inLobby);
   $('roomCode').textContent = S.code;
   const mineLobby = me();
-  $('lobbyPlayers').innerHTML = (mineLobby && !isHost())
+  $('lobbyPlayers').innerHTML = (mineLobby && !isHost() && !isOnline())
     ? playerCard(mineLobby, S.players.indexOf(mineLobby)) + '<p class="wait-note">Você entrou! Aguardando o telão começar…</p>'
     : (S.players.map(playerCard).join('') || '<p>Aguardando artistas…</p>');
-  $('hostControls').style.display = isHost() ? '' : 'none';
-  $('waitMsg').textContent = isHost() ? (S.players.length < 2 ? 'Aguardando pelo menos 2 artistas…' : 'Trupe pronta!') : 'Aguardando o telão começar o espetáculo…';
+  $('hostControls').style.display = (isHost() || isOnlineHost()) ? '' : 'none';
+  $('hostControls').innerHTML = '<button class="gold" onclick="act(\'start\')">🎪 Começar o espetáculo</button>' +
+    (isOnline() ? '<button onclick="copyCode()">📋 Copiar código pra compartilhar</button>' : '<button onclick="toggleProjector()">🖥️ Modo projetor</button>');
+  $('waitMsg').textContent = isOnline()
+    ? (isOnlineHost() ? (S.players.length < 2 ? 'Compartilhe o código e aguarde pelo menos mais 1 artista…' : 'Trupe pronta! Você começa quando quiser.') : 'Você entrou! Aguardando quem criou a sala começar…')
+    : (isHost() ? (S.players.length < 2 ? 'Aguardando pelo menos 2 artistas…' : 'Trupe pronta!') : 'Aguardando o telão começar o espetáculo…');
   if (inLobby) return;
 
   const cur = S.players[S.turn];
@@ -282,6 +307,17 @@ function render() {
       hint = 'Compre tesouros com suas negociações ou encerre o turno.';
     } else hint = cur.name + ' está negociando…';
   }
+  if (isOnline() && mine) {
+    $('controls').innerHTML = '';
+    $('hint').textContent = S.finished ? '' : (myTurn ? 'Sua vez! Jogue pela sua mão de cartas aqui embaixo.' : 'Aguardando ' + cur.name + '…');
+    renderPhone(mine, cur, myTurn, controls, hint, true);
+    $('secretBox').classList.add('hidden');
+    $('players').innerHTML = S.players.map(playerCard).join('');
+    $('shop').innerHTML = S.shop.map(t => `<div class="treasure"><b>${t.name}</b> — ${t.price} negociações<br>${t.text}</div>`).join('');
+    $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
+    $('gameHostControls').innerHTML = isOnlineHost() ? '<button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '';
+    soundEvents(); return;
+  }
   $('controls').innerHTML = controls;
   $('hint').textContent = hint;
   if (mine && !isHost()) { renderPhone(mine, cur, myTurn, controls, hint); soundEvents(); return; }
@@ -307,8 +343,8 @@ function render() {
 }
 
 function selectHand(i) { selectedHand = selectedHand === i ? -1 : i; render(); }
-function renderPhone(mine, cur, myTurn, controls, hint) {
-  $('game').classList.add('hidden');
+function renderPhone(mine, cur, myTurn, controls, hint, combined) {
+  if (!combined) $('game').classList.add('hidden');
   const ph = $('phone'); ph.classList.remove('hidden');
   const diceMode = myTurn && S.phase === 'roll' && !S.finished;
   const labels = ['', 'pontuar', 'pontuar', 'pontuar', 'negociar', 'descansar', 'sabotar'];
@@ -338,7 +374,7 @@ function renderPhone(mine, cur, myTurn, controls, hint) {
         ? `<div class="hand-detail"><b>${S.shop[selectedHand - 100].name}</b> — ${S.shop[selectedHand - 100].text}<br><button class="gold" onclick="act('buy',{index:${selectedHand - 100}})">Comprar por ${S.shop[selectedHand - 100].price} negociações</button></div>` : '');
   }
   ph.innerHTML = top + `
-    <div class="banner">${S.finished ? '🏆 Fim do espetáculo!' : (myTurn ? '▶ Sua vez, ' + mine.name + '!' : 'Vez de ' + cur.name + ' — olhe o telão 📺')}</div>
+    <div class="banner">${S.finished ? '🏆 Fim do espetáculo!' : (myTurn ? '▶ Sua vez, ' + mine.name + '!' : (isOnline() ? 'Vez de ' + cur.name + ' — acompanhe pelo tabuleiro aqui em cima 🌐' : 'Vez de ' + cur.name + ' — olhe o telão 📺'))}</div>
     <div class="main-card">
       <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}">
       <h2>${mine.name} • ${profName(mine.profession)}</h2>

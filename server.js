@@ -76,14 +76,14 @@ function newCode() {
 }
 function log(room, msg) { room.log.unshift(msg); room.log = room.log.slice(0, 60); }
 
-function createRoom() {
+function createRoom(mode) {
   const room = {
-    code: newCode(), hostToken: uid(), players: [], started: false, finished: false, winnerId: null,
+    code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : 'stage', hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
     turn: 0, stageId: null, dice: [], rolls: 0, phase: 'lobby', pending: null,
     shop: [], deck: shuffle([...TREASURES]), domadorUsed: false, log: [], secretDeck: shuffle(SECRETS.map(x => x.id)), secretDiscard: [], ctx: {}, cagarTrap: null,
   };
   rooms.set(room.code, room);
-  log(room, '🎪 Sala criada. Aguardando artistas entrarem com o código.');
+  log(room, room.mode === 'online' ? '🌐 Sala online criada. Compartilhe o código com a galera, cada um em sua casa!' : '🎪 Sala criada. Aguardando artistas entrarem com o código.');
   return room;
 }
 
@@ -239,7 +239,7 @@ function resolveDice(room) {
 
 function publicState(room, viewer) {
   return {
-    code: room.code, started: room.started, finished: room.finished, winnerId: room.winnerId,
+    code: room.code, mode: room.mode, hostPlayerId: room.hostPlayerId, started: room.started, finished: room.finished, winnerId: room.winnerId,
     turn: room.turn, stageId: room.stageId, dice: room.dice, rolls: room.rolls, phase: room.phase,
     pending: room.pending, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
     shop: room.shop.map(t => ({ name: t.name, price: t.price, text: t.text })),
@@ -253,10 +253,33 @@ function publicState(room, viewer) {
   };
 }
 
+
+function joinPlayer(room, nameRaw) {
+  const name = String(nameRaw || '').trim().slice(0, 24);
+  if (!name) throw new Error('Escreva seu nome.');
+  const existing = room.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (existing) return existing;
+  if (room.started) throw new Error('A partida já começou nesta sala.');
+  if (room.players.length >= 6) throw new Error('Sala cheia: máximo de 6 artistas.');
+  const taken = room.players.map(p => p.profession);
+  const free = PROFESSIONS.filter(x => !taken.includes(x.id));
+  const profession = free[Math.floor(Math.random() * free.length)].id;
+  const player = { id: uid(), token: uid(), name, profession, hp: 10, talent: 0, negotiation: 0, out: false, secret: null, secretRevealed: false, ciganaUsed: false, treasures: [], stageTurns: 0 };
+  room.players.push(player);
+  log(room, `🎭 ${name} entrou na trupe como ${profName(profession)}.`);
+  return player;
+}
+
 function handleAction(body) {
   const { type } = body;
   if (type === 'createRoom') {
-    const room = createRoom();
+    const room = createRoom(body.mode);
+    if (room.mode === 'online') {
+      const host = joinPlayer(room, body.name);
+      room.hostPlayerId = host.id;
+      log(room, `🌐 ${host.name} criou a sala online e também joga como artista. Compartilhe o código ${room.code}!`);
+      return { code: room.code, hostToken: room.hostToken, playerId: host.id, token: host.token, state: publicState(room, host) };
+    }
     return { code: room.code, hostToken: room.hostToken, state: publicState(room, null) };
   }
   const room = rooms.get(String(body.code || '').toUpperCase());
@@ -265,25 +288,14 @@ function handleAction(body) {
   const me = body.playerId ? room.players.find(p => p.id === body.playerId && p.token === body.token) : null;
 
   if (type === 'join') {
-    const name = String(body.name || '').trim().slice(0, 24);
-    if (!name) throw new Error('Escreva seu nome.');
-    const existing = room.players.find(p => p.name.toLowerCase() === name.toLowerCase());
-    if (existing) return { playerId: existing.id, token: existing.token, state: publicState(room, existing) };
-    if (room.started) throw new Error('A partida já começou nesta sala.');
-    if (room.players.length >= 6) throw new Error('Sala cheia: máximo de 6 artistas.');
-    const taken = room.players.map(p => p.profession);
-    const free = PROFESSIONS.filter(x => !taken.includes(x.id));
-    const profession = free[Math.floor(Math.random() * free.length)].id;
-    const player = { id: uid(), token: uid(), name, profession, hp: 10, talent: 0, negotiation: 0, out: false, secret: null, secretRevealed: false, ciganaUsed: false, treasures: [], stageTurns: 0 };
-    room.players.push(player);
-    log(room, `🎭 ${name} entrou na trupe como ${profName(profession)}.`);
+    const player = joinPlayer(room, body.name);
     return { playerId: player.id, token: player.token, state: publicState(room, player) };
   }
 
   if (type === 'state') return { state: publicState(room, me) };
 
   if (type === 'start') {
-    if (!isHost) throw new Error('Só o telão inicia a partida.');
+    if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala inicia a partida.' : 'Só o telão inicia a partida.');
     if (room.players.length < 2) throw new Error('Precisa de pelo menos 2 artistas.');
     room.started = true; room.finished = false; room.winnerId = null; room.turn = 0; room.stageId = null; room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.players.forEach(p => { p.secret = null; p.secretRevealed = false; });
     refillShop(room);
@@ -292,10 +304,10 @@ function handleAction(body) {
     return { state: publicState(room, me) };
   }
   if (type === 'restart') {
-    if (!isHost) throw new Error('Só o telão reinicia.');
+    if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala reinicia.' : 'Só o telão reinicia.');
     room.players.forEach(p => { p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.secret = null; p.secretRevealed = false; p.ciganaUsed = false; p.treasures = []; });
     room.started = false; room.finished = false; room.winnerId = null; room.stageId = null; room.shop = []; room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.phase = 'lobby'; room.pending = null;
-    log(room, '🔄 Sala reiniciada. O telão pode começar de novo.');
+    log(room, room.mode === 'online' ? '🔄 Sala reiniciada. Quem criou pode começar de novo.' : '🔄 Sala reiniciada. O telão pode começar de novo.');
     return { state: publicState(room, me) };
   }
 
