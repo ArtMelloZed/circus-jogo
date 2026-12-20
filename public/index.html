@@ -727,7 +727,7 @@
       <p><button class="gold" onclick="playRules()"><img class="px-icon" data-icon="som" alt="">Ouvir as regras</button></p>
       <p><b>Apresentação:</b> a <b>apresentação dos artistas</b> vem <b>ligada por padrão</b> ao criar a sala (dá pra desligar): antes da partida, cada artista é apresentado um por vez, com o bonequinho, a habilidade explicada e narração engraçada do apresentador. Dá pra pular ou avançar; sem apresentação, o jogo começa direto.</p>
       <p><b>Modos:</b> telão + celulares no mesmo lugar, <b>online, cada um em sua casa</b> — quem cria compartilha o código e todos veem o tabuleiro no próprio aparelho — ou <b>sozinho contra robôs</b>, pra testar sem depender de ninguém.</p>
-      <p><b>Som:</b> no modo <b>telão/projetor</b>, a narração e os sons do público saem <b>só no telão</b>, nunca nos celulares dos jogadores. No <b>online</b> e no <b>sozinho contra robôs</b>, a narração e os sons saem <b>no aparelho de cada jogador</b>. Em todos os modos, o botão de som de cada aparelho manda no som dele.</p>
+      <p><b>Som:</b> no modo <b>telão/projetor</b>, a narração e os sons do público saem <b>só no telão</b>; o barulho dos dados sai no telão e também no celular de quem está girando. No <b>online</b> e no <b>sozinho contra robôs</b>, a narração e os sons saem <b>no aparelho de cada jogador</b>. Em todos os modos, o botão de som de cada aparelho manda no som dele.</p>
       <p><b>Plateia e sua vez:</b> quando chega a sua vez, o celular mostra um aviso bem grande e vibra. A qualquer momento, toque nos botões de reação da plateia para reagir como plateia: a reação aparece flutuando na tela de todo mundo, sem custo. No fim, <b>Jogar de novo</b> começa a revanche na hora com a mesma trupe.</p>
       <p><b>Objetivo:</b> completar 20 pontos de talento ou ser o último artista saudável no picadeiro. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
       <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
@@ -1081,10 +1081,16 @@ function trackDiceRoll() {
   const sig = S ? (S.turn + ':' + S.rolls + ':' + S.dice.map(d=>d.v).join(',')) : '';
   diceRolling = !!S && S.dice.length > 0 && sig !== lastDiceSig && lastDiceSig !== '';
   if (sig !== lastDiceSig) lastDiceSig = sig;
-  // Barulho de dado batendo na mesa junto com a animação, no aparelho
-  // certo: playFx já respeita audioHere() (telão só no telão; online e
-  // solo em cada aparelho), o botão de som e o volume de efeitos.
-  if (diceRolling) playFx('fx-dados');
+  // Barulho dos dados junto com a animação. Regra especial do dado:
+  // - telão: toca no telão (pra todo mundo saber que rolou) E também no
+  //   celular de quem está girando; nos outros celulares, não.
+  // - online e solo: toca no aparelho de cada jogador (audioHere()).
+  // Narração e plateia mantêm a regra atual de audioHere().
+  if (diceRolling) {
+    const mine = me();
+    const rollerHere = !isOnline() && mine && S.players[S.turn] && mine.id === S.players[S.turn].id;
+    playFx('fx-dados', 0, 1, rollerHere);
+  }
 }
 
 function render() {
@@ -1585,8 +1591,8 @@ function toggleSound() {
 }
 // Efeitos sonoros curtos de desenho animado/circo: tocam na hora, discretos,
 // respeitando o botão de som e a regra de áudio por modo (audioHere).
-function playFx(name, delay, boost) {
-  if (!soundOn || !audioHere()) return;
+function playFx(name, delay, boost, forceHere) {
+  if (!soundOn || (!forceHere && !audioHere())) return;
   const go = () => { try { const a = new Audio(asset('audios/' + name + '.mp3')); a.volume = Math.min(1, fxVol * (boost || 1)); a.play().catch(() => {}); } catch (e) {} };
   if (delay) setTimeout(go, delay); else go();
 }
