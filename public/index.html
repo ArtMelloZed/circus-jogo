@@ -296,17 +296,9 @@
   <div class="err" id="err"></div>
 
   <section id="home" class="card">
-    <h2 style="text-align:center">★ RESPEITÁVEL PÚBLICO ★</h2>
-    <div id="resumeBox" class="hidden"></div>
-    <p style="text-align:center">O computador do projetor cria a sala. Cada artista entra pelo próprio celular com o código.</p>
-    <label class="intro-label"><input type="checkbox" id="stagePresentation"> 🎤 Apresentação dos artistas antes da partida</label>
-    <div style="text-align:center">
-      <button class="gold" onclick="createRoom()">🖥️ Criar sala no telão</button>
-      <button onclick="playRules()">🔊 Ouvir as regras</button>
-    </div>
-    <hr style="border-color:#d4af3755">
-    <h3>🤖 Jogar sozinho contra robôs</h3>
-    <p>Pra testar sem depender de ninguém: você joga neste aparelho contra robôs que rolam os dados, entram no picadeiro, sabotam e compram tesouros sozinhos, com pausas pra você acompanhar. Profissão sempre sorteada pra todo mundo.</p>
+    <div style="border:3px solid #ffd76a;border-radius:14px;padding:12px;margin-bottom:14px;background:#3d000f;text-align:center">
+    <h3 style="margin:4px 0">🤖 Jogar sozinho contra robôs</h3>
+    <p style="margin:6px 0">Teste neste aparelho, sem depender de ninguém. Profissão sempre sorteada.</p>
     <input id="soloName" placeholder="Seu nome">
     <label>Robôs: <select id="soloBots">
       <option value="1">1 robô</option>
@@ -317,6 +309,15 @@
     </select></label>
     <label class="intro-label"><input type="checkbox" id="soloPresentation"> 🎤 Apresentação dos artistas antes da partida</label>
     <button class="gold" onclick="createSolo()">🤖 Jogar sozinho contra robôs</button>
+    </div>
+    <h2 style="text-align:center">★ RESPEITÁVEL PÚBLICO ★</h2>
+    <div id="resumeBox" class="hidden"></div>
+    <p style="text-align:center">O computador do projetor cria a sala. Cada artista entra pelo próprio celular com o código.</p>
+    <label class="intro-label"><input type="checkbox" id="stagePresentation"> 🎤 Apresentação dos artistas antes da partida</label>
+    <div style="text-align:center">
+      <button class="gold" onclick="createRoom()">🖥️ Criar sala no telão</button>
+      <button onclick="playRules()">🔊 Ouvir as regras</button>
+    </div>
     <hr style="border-color:#d4af3755">
     <h3>🌐 Jogar online, cada um em sua casa</h3>
     <p>Sem projetor: você cria a sala do seu celular ou computador, compartilha o código e todo mundo joga do próprio aparelho, vendo o picadeiro, a trupe, os dados e a loja na própria tela. Quem cria também joga como artista.</p>
