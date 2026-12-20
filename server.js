@@ -371,7 +371,7 @@ function handleAction(body) {
     me.negotiation -= t.price;
     log(room, `🛒 ${me.name} comprou ${t.name} (${t.text}).`); room.ctx.lastBuy = { buyerId: me.id, name: t.name, text: t.text, price: t.price };
     t.fx(me, room);
-    (me.treasures = me.treasures || []).push({ name: t.name, text: t.text });
+    (me.treasures = me.treasures || []).push({ name: t.name, text: t.text, price: t.price });
     room.shop.splice(Number(body.index), 1); refillShop(room);
     checkEnd(room);
   } else if (type === 'burn') {
@@ -461,7 +461,7 @@ function handleAction(body) {
       if (!t) throw new Error('Tesouro inválido.');
       const half = Math.ceil(t.price / 2);
       if (me.negotiation < half) throw new Error('Negociação insuficiente para metade do preço.');
-      me.negotiation -= half; (me.treasures = me.treasures || []).push({ name: t.name, text: t.text });
+      me.negotiation -= half; (me.treasures = me.treasures || []).push({ name: t.name, text: t.text, price: t.price });
       const real = TREASURES.find(x => x.name === t.name); if (real) real.fx(me, room);
       consume(`🔥 Queima de Estoque! ${me.name} comprou ${t.name} pela metade (${half} negociações).`);
     } else if (id === 'maldade-reversa') {

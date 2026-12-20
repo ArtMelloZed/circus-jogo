@@ -29,18 +29,30 @@
   .stage { text-align:center; }
   .stage img { width:min(300px,70vw); border-radius:16px; border:4px solid #d4af37; }
   /* ===== Personagens pixel art do picadeiro (SVG desenhado no código) ===== */
-  .ring-scene { position:relative; overflow:hidden; border:4px solid #d4af37; border-radius:20px; padding:26px 12px 18px;
-    background:
-      radial-gradient(ellipse 72% 24% at 50% 92%, #e0aa62 0 58%, #9a652f 59% 72%, transparent 73%),
-      radial-gradient(ellipse 58% 78% at 50% 38%, #fff3d655, transparent 68%),
-      repeating-linear-gradient(90deg,#6d001d 0 34px,#8f0028 34px 58px,#4d0015 58px 82px);
-    box-shadow:inset 0 0 70px #000c,0 10px 34px #000a; }
-  .ring-scene::before { content:'★ ★ ★ ★ ★'; position:absolute; top:6px; left:0; right:0; color:#ffd76a; letter-spacing:14px; font-size:18px; text-shadow:0 0 12px #ffd76a; }
-  .stage-artists { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-items:flex-end; }
+  .ring-scene { position:relative; overflow:hidden; border:4px solid #d4af37; border-radius:20px; padding:34px 12px 46px;
+    background:#2a0210; box-shadow:inset 0 0 70px #000c,0 10px 34px #000a; }
+  .ring-bg { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; shape-rendering:crispEdges; }
+  .stage-artists { position:relative; z-index:2; display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-items:flex-end; }
   .stage-artist { min-width:min(300px,76vw); }
   .stage-artist h3 { margin:2px 0 0; font-size:clamp(24px,4vw,38px); color:#fff7e6; text-shadow:0 3px 8px #000; }
   .stage-artist .stage-prof { color:#ffd76a; font-size:clamp(18px,3vw,26px); font-style:italic; text-shadow:0 2px 6px #000; }
   .stage-artist .stage-stats { font-size:20px; margin-top:4px; text-shadow:0 2px 6px #000; }
+  .stage-plaque { position:relative; z-index:2; max-width:640px; margin:8px auto 0; background:#1a0208d9; border:2px solid #d4af37;
+    border-radius:14px; padding:10px 16px 12px; box-shadow:0 8px 24px #000a; }
+  .stage-plaque h3 { margin:0; font-size:clamp(24px,4vw,38px); color:#fff7e6; }
+  .stage-plaque .stage-prof { color:#ffd76a; font-size:clamp(18px,3vw,26px); font-style:italic; }
+  .stage-plaque .stage-ability { margin-top:4px; font-size:clamp(15px,2.2vw,19px); line-height:1.35; color:#fff3d6; }
+  .stage-plaque .stage-stats { font-size:clamp(18px,2.6vw,23px); margin-top:6px; font-weight:bold; }
+  .ring-empty { position:relative; z-index:2; font-size:22px; text-shadow:0 2px 6px #000; padding:70px 10px 30px; }
+  /* Cortinas que fecham e abrem quando muda quem está no picadeiro */
+  .curtain { position:absolute; top:0; bottom:0; width:53%; z-index:5; pointer-events:none;
+    background:repeating-linear-gradient(90deg,#4d0015 0 16px,#8f0028 16px 34px,#c4003a 34px 44px,#6d001d 44px 62px);
+    box-shadow:inset 0 -26px 34px #000a; transition:transform .52s ease-in-out; }
+  .curtain::after { content:''; position:absolute; left:0; right:0; bottom:0; height:16px;
+    background:radial-gradient(circle at 10px 0,#ffd76a 7px,transparent 8px); background-size:22px 16px; background-repeat:repeat-x; }
+  .curtain.left { left:0; transform:translateX(-104%); border-right:5px solid #d4af37; border-radius:0 0 60px 0; }
+  .curtain.right { right:0; transform:translateX(104%); border-left:5px solid #d4af37; border-radius:0 0 0 60px; }
+  .ring-scene.curtains-closed .curtain.left, .ring-scene.curtains-closed .curtain.right { transform:translateX(0); }
   .pixel-char { width:min(330px,72vw); height:auto; image-rendering:pixelated; shape-rendering:crispEdges;
     filter:drop-shadow(0 14px 8px #0009); transform-origin:50% 92%; animation:charBob 1.6s ease-in-out infinite; }
   .player .pixel-char { width:min(170px,60vw); }
@@ -53,7 +65,37 @@
   .px-trapezista { animation:charSwing 2.2s ease-in-out infinite; transform-origin:50% 4%; }
   .px-equilibrista,.px-contorcionista { animation:charSway 2s ease-in-out infinite; }
   .px-rumbeira,.px-palhaco,.px-malabarista { animation:charDance 1.35s ease-in-out infinite; }
-  @media (prefers-reduced-motion: reduce) { .pixel-char { animation:none; } }
+  /* Movimentos básicos da atração de cada profissão (partes internas do bonequinho) */
+  .pixel-char g { transform-box:fill-box; transform-origin:center; }
+  @keyframes pxBall { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3.4px)} }
+  @keyframes pxSpark { 0%,100%{opacity:.25; transform:scale(.7) rotate(0deg)} 50%{opacity:1; transform:scale(1.25) rotate(25deg)} }
+  @keyframes pxWhip { 0%,100%{transform:rotate(-9deg)} 50%{transform:rotate(13deg)} }
+  @keyframes pxFan { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(14deg)} }
+  @keyframes pxMic { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-1.2px) rotate(6deg)} }
+  @keyframes pxSweep { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(8deg)} }
+  @keyframes pxBeatL { 0%,100%{transform:translate(0,0) rotate(0deg)} 50%{transform:translate(2.6px,-3.4px) rotate(-16deg)} }
+  @keyframes pxBeatR { 0%,100%{transform:translate(0,0) rotate(0deg)} 50%{transform:translate(-2.6px,-3.4px) rotate(16deg)} }
+  @keyframes pxBeard { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+  @keyframes pxCrystal { 0%,100%{opacity:.75; transform:scale(1)} 50%{opacity:1; transform:scale(1.09)} }
+  @keyframes pxPole { 0%,100%{transform:rotate(-2.6deg)} 50%{transform:rotate(2.6deg)} }
+  @keyframes pxLegs { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(7deg)} }
+  @keyframes pxNose { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+  .px-ball { animation:pxBall .9s ease-in-out infinite; }
+  .px-ball.b2 { animation-delay:.18s; } .px-ball.b3 { animation-delay:.36s; }
+  .px-ball.b4 { animation-delay:.54s; } .px-ball.b5 { animation-delay:.72s; }
+  .px-spark { animation:pxSpark .8s ease-in-out infinite; }
+  .px-whip { animation:pxWhip 1.1s ease-in-out infinite; transform-origin:0% 100%; }
+  .px-fan { animation:pxFan .95s ease-in-out infinite; transform-origin:0% 100%; }
+  .px-mic { animation:pxMic 1.2s ease-in-out infinite; }
+  .px-broom { animation:pxSweep 1.25s ease-in-out infinite; transform-origin:50% 0%; }
+  .px-monga-l { animation:pxBeatL .85s ease-in-out infinite; transform-origin:100% 0%; }
+  .px-monga-r { animation:pxBeatR .85s ease-in-out infinite; transform-origin:0% 0%; }
+  .px-beard { animation:pxBeard 1.8s ease-in-out infinite; transform-origin:50% 0%; }
+  .px-crystal { animation:pxCrystal 1.6s ease-in-out infinite; }
+  .px-pole { animation:pxPole 2s ease-in-out infinite; }
+  .px-legs { animation:pxLegs 1.4s ease-in-out infinite; transform-origin:0% 50%; }
+  .px-nose { animation:pxNose 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .pixel-char, .pixel-char g { animation:none; } .curtain { transition:none; } }
   .dice { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:16px 0; }
   .die { width:96px; height:112px; background:linear-gradient(145deg,#1faa59,#0b6e35 60%,#084d26); color:#fff; border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:4px solid #063d1e; cursor:pointer; box-shadow:inset 0 3px 8px #ffffff55,inset 0 -6px 12px #00000055,0 6px 14px #000a; position:relative; }
   .die .face { width:66px; height:66px; display:grid; place-items:center; }
@@ -69,6 +111,80 @@
   .die.keep.rolling { animation:none; }
   .shop { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
   .treasure { background:#fff3cd; color:#3d2b00; border-radius:14px; padding:14px; border:2px solid #d4af37; }
+  /* ===== Cartas de tesouro: mesmo visual das cartas oficiais ===== */
+  .shop { align-items:start; }
+  .tcard { position:relative; background:linear-gradient(#5c0018,#2b000d); border:3px solid #d4af37; border-radius:16px;
+    padding:10px 10px 8px; color:#fff7e6; cursor:pointer; text-align:center;
+    box-shadow:0 8px 22px #000a,inset 0 0 0 2px #7b001f; transition:transform .15s,box-shadow .15s; }
+  .tcard:hover { transform:translateY(-4px) scale(1.02); box-shadow:0 0 24px #ffd76a88,0 12px 26px #000a,inset 0 0 0 2px #7b001f; }
+  .tcard-lights { color:#ffd76a; letter-spacing:6px; font-size:11px; line-height:1; text-shadow:0 0 8px #ffd76a; }
+  .tcard-title { font-size:20px; font-weight:bold; color:#fff3d6; margin:5px 0 8px; line-height:1.15;
+    min-height:46px; display:flex; align-items:center; justify-content:center; text-shadow:0 2px 6px #000; }
+  .tcard-art { position:relative; height:134px; border-radius:12px; border:2px solid #d4af37; overflow:hidden;
+    display:grid; place-items:center; box-shadow:inset 0 0 34px #0009; }
+  .tcard-art::before { content:''; position:absolute; inset:0; opacity:.55;
+    background-image:radial-gradient(circle,#ffe9a8 1.6px,transparent 2.1px),radial-gradient(circle,#fff 1.2px,transparent 1.8px);
+    background-size:34px 34px,22px 22px; background-position:0 0,11px 9px; }
+  .tcard-ring { position:absolute; width:106px; height:106px; border:5px dashed #ffd76a99; border-radius:50%; }
+  .tcard-emoji { position:relative; font-size:68px; line-height:1; filter:drop-shadow(0 6px 6px #000a); }
+  .tcard-sub { position:absolute; bottom:5px; right:10px; font-size:30px; line-height:1; filter:drop-shadow(0 3px 3px #000a); }
+  .tcard-price { position:absolute; top:6px; left:6px; z-index:2; background:linear-gradient(#ffd76a,#d4af37); color:#3d000f;
+    font-weight:bold; border:2px solid #8a5a00; border-radius:99px; padding:3px 11px; font-size:16px; box-shadow:0 3px 8px #0008; }
+  .tcard-text { background:#fff7e6; color:#3d000f; border-radius:10px; padding:9px 11px; margin-top:9px;
+    font-size:16px; line-height:1.35; min-height:58px; display:flex; align-items:center; justify-content:center; }
+  .tcard-fx-label { color:#c4003a; letter-spacing:2px; font-size:.78em; text-transform:uppercase; }
+  .tcard-foot { letter-spacing:5px; color:#ffd76a; font-size:12px; font-weight:bold; margin-top:7px; }
+  .tcard-hint { color:#ffd76a99; font-size:11px; margin-top:2px; }
+  .tcard.mini { width:124px; flex:0 0 auto; padding:7px 7px 6px; border-radius:13px; }
+  .tcard.mini .tcard-lights { font-size:8px; letter-spacing:4px; }
+  .tcard.mini .tcard-title { font-size:13px; min-height:32px; margin:3px 0 5px; }
+  .tcard.mini .tcard-art { height:80px; border-radius:9px; }
+  .tcard.mini .tcard-ring { width:64px; height:64px; border-width:4px; }
+  .tcard.mini .tcard-emoji { font-size:42px; }
+  .tcard.mini .tcard-sub { font-size:20px; bottom:3px; right:6px; }
+  .tcard.mini .tcard-price { font-size:12px; padding:1px 8px; top:4px; left:4px; }
+  .tcard.mini .tcard-text { font-size:12px; min-height:46px; padding:6px 7px; margin-top:6px; }
+  .tcard.mini .tcard-fx-label-wrap, .tcard.mini .tcard-hint { display:none; }
+  .tcard.mini .tcard-foot { font-size:9px; letter-spacing:4px; margin-top:5px; }
+  .tcard.big { width:min(430px,92vw); cursor:default; padding:14px 14px 11px; border-width:4px; border-radius:20px;
+    max-height:calc(100vh - 280px); max-height:calc(100dvh - 280px); overflow:auto; animation:zoomPop .22s ease; }
+  .tcard.big:hover { transform:none; }
+  .tcard.big .tcard-lights { font-size:14px; letter-spacing:8px; }
+  .tcard.big .tcard-title { font-size:31px; min-height:0; margin:7px 0 11px; }
+  .tcard.big .tcard-art { height:min(252px,34vh); border-radius:14px; }
+  .tcard.big .tcard-ring { width:192px; height:192px; border-width:8px; }
+  .tcard.big .tcard-emoji { font-size:128px; }
+  .tcard.big .tcard-sub { font-size:54px; bottom:8px; right:14px; }
+  .tcard.big .tcard-price { font-size:20px; padding:5px 15px; top:9px; left:9px; }
+  .tcard.big .tcard-text { font-size:21px; min-height:86px; padding:13px 15px; margin-top:12px; }
+  .tcard.big .tcard-foot { font-size:15px; margin-top:9px; }
+  .tcard.big .tcard-hint { display:none; }
+  body.projector .shop { grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+  body.projector .tcard-title { font-size:25px; }
+  body.projector .tcard-art { height:170px; }
+  body.projector .tcard-emoji { font-size:88px; }
+  body.projector .tcard-text { font-size:19px; }
+  /* ===== Carta ampliada (clique/toque) ===== */
+  #cardZoom { position:fixed; inset:0; background:#12000ad9; z-index:60; display:flex; flex-direction:column;
+    align-items:center; gap:12px; padding:16px; overflow-y:auto; }
+  #cardZoom > * { flex:0 0 auto; }
+  #cardZoom > *:first-child { margin-top:auto; }
+  #cardZoom > *:last-child { margin-bottom:auto; }
+  #cardZoom .zoom-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  #cardZoom .zoom-actions button { font-size:20px; padding:14px 24px; }
+  #cardZoom .zoom-note { background:#fff7e6; color:#3d000f; border-radius:99px; padding:8px 16px; font-weight:bold; }
+  .zoom-switch { display:flex; gap:8px; overflow-x:auto; max-width:96vw; padding:8px 6px 4px; }
+  .zoom-switch .tcard.mini { width:86px; }
+  .zoom-switch .tcard.mini .tcard-title { font-size:11px; min-height:26px; }
+  .zoom-switch .tcard.mini .tcard-art { height:52px; }
+  .zoom-switch .tcard.mini .tcard-ring { width:44px; height:44px; }
+  .zoom-switch .tcard.mini .tcard-emoji { font-size:30px; }
+  .zoom-switch .tcard.mini .tcard-sub { font-size:15px; }
+  .zoom-switch .tcard.mini .tcard-text, .zoom-switch .tcard.mini .tcard-foot { display:none; }
+  .tcard.selected { outline:3px solid #ffd76a; outline-offset:2px; transform:translateY(-6px);
+    box-shadow:0 0 24px #ffd76a99,0 12px 26px #000a; }
+  @keyframes zoomPop { from { transform:scale(.82); opacity:0; } to { transform:scale(1); opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { .tcard, .tcard.big { animation:none; transition:none; } }
   #log { max-height:260px; overflow:auto; line-height:1.55; font-size:16px; }
   .banner { text-align:center; font-size:clamp(22px,4.5vw,36px); color:#ffd76a; margin:10px 0; }
   .hidden { display:none !important; }
@@ -160,6 +276,7 @@
 
 
   <section id="phone" class="hidden"></section>
+  <div id="cardZoom" class="hidden" onclick="if (event.target === this) closeTreasureZoom()"></div>
   <section class="card" id="rulesCard">
     <details>
       <summary>📜 Regras</summary>
@@ -197,12 +314,14 @@ const $ = id => document.getElementById(id);
 const asset = path => (window.CIRCUS_ASSETS || {})[path] || path;
 const profImg = id => asset('cartas/carta-' + id + '.jpg');
 const profName = id => (S ? (S.professions.find(p => p.id === id) || {}).name : id) || id;
+const profAbility = id => (S ? (S.professions.find(p => p.id === id) || {}).ability : '') || '';
 
 /* ===== Bonequinhos pixel art das 13 profissões (SVG gerado no código, sem imagens externas) =====
    Cada personagem é desenhado numa grade 24x24 com retângulos = pixels. */
 function pixelArt(id) {
   const R = [];
   const r = (x,y,w,h,c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+  const g = (cls, draw) => { R.push(`<g class="${cls}">`); draw(); R.push('</g>'); };
   const SKIN='#f2b183', SKIN2='#c97e4f', DARK='#20131f', GOLD='#f6c945', RED='#d90429', WHITE='#fff7e6';
   // Corpo humanoide básico: cabeça, tronco, braços (pose), pernas e sapatos.
   const person = (o={}) => {
@@ -238,16 +357,16 @@ function pixelArt(id) {
     person({shirt:'#3b1163',pants:DARK,cape:'#5b21b6',arm:'rightUp',hairStyle:'none',buttons:true});
     r(10,0,4,3,DARK); r(8,3,8,1,DARK); r(10,2,4,1,RED);          // cartola
     r(17,3,1,1,WHITE); r(18,2,1,1,WHITE); r(19,1,1,1,WHITE);     // varinha
-    r(19,0,1,1,GOLD); r(20,1,1,1,GOLD); r(18,1,1,1,GOLD);        // faísca
+    g('px-spark', () => { r(19,0,1,1,GOLD); r(20,1,1,1,GOLD); r(18,1,1,1,GOLD); r(19,2,1,1,WHITE); }); // faísca
     r(11,8,2,1,WHITE);                                            // camisa
   } else if (id==='malabarista') {
     person({shirt:'#0e9594',pants:'#7b2d8b',arm:'up',hair:'#20131f',belt:GOLD});
-    const ball=(x,y,c)=>{r(x,y,2,2,c);r(x,y,1,1,WHITE);};
-    ball(1,2,RED); ball(11,0,GOLD); ball(21,2,'#4361ee'); ball(4,6,'#2ec4b6'); ball(18,6,'#ff70a6');
+    const ball=(n,x,y,c)=>g('px-ball b'+n,()=>{r(x,y,2,2,c);r(x,y,1,1,WHITE);});
+    ball(1,1,3,RED); ball(2,11,1,GOLD); ball(3,21,3,'#4361ee'); ball(4,4,6,'#2ec4b6'); ball(5,18,6,'#ff70a6');
   } else if (id==='domador') {
     person({shirt:'#8a3324',pants:'#3d2b00',arm:'rightUp',hairStyle:'none',belt:GOLD,buttons:true});
     r(9,2,6,1,'#5c3d11'); r(10,1,4,1,'#5c3d11');                 // chapéu
-    r(17,3,1,1,DARK); r(18,2,1,1,DARK); r(19,2,1,1,DARK); r(20,3,1,1,DARK); r(21,4,1,1,DARK); // chicote
+    g('px-whip', () => { r(17,3,1,1,DARK); r(18,2,1,1,DARK); r(19,2,1,1,DARK); r(20,3,1,1,DARK); r(21,4,1,1,DARK); }); // chicote
     // leãozinho sentado à esquerda
     r(0,15,5,5,'#7c4a12'); r(1,16,3,3,'#e8a33d');                // juba e rosto
     r(1,17,1,1,DARK); r(3,17,1,1,DARK); r(2,18,1,1,RED);
@@ -257,28 +376,27 @@ function pixelArt(id) {
     person({shirt:RED,skirt:'#ff70a6',arm:'dance',hairStyle:'long',hair:DARK,legs:'split'});
     r(15,3,1,1,RED); r(16,3,1,1,GOLD);                           // flor no cabelo
     // leque aberto na mão direita
-    r(20,5,1,4,GOLD); r(21,4,1,5,'#ff70a6'); r(22,5,1,4,RED); r(20,9,2,1,'#8a5a00');
+    g('px-fan', () => { r(20,5,1,4,GOLD); r(21,4,1,5,'#ff70a6'); r(22,5,1,4,RED); r(20,9,2,1,'#8a5a00'); });
     r(11,8,2,1,GOLD);
   } else if (id==='contorcionista') {
     // corpo dobrado em arco: cabeça baixa, tronco curvo, pernas por cima
     r(4,16,4,4,SKIN); r(4,15,4,1,DARK); r(3,14,2,2,DARK);        // cabeça no chão, com coque
     r(5,18,1,1,DARK); r(7,18,1,1,DARK); r(5,19,2,1,'#a34a3a');
     r(7,15,4,3,'#ff70a6'); r(9,12,4,3,'#ff70a6'); r(11,9,4,3,'#ff70a6'); r(10,12,1,1,GOLD); // arco do tronco
-    r(15,8,2,2,'#7b2d8b'); r(17,7,2,2,'#7b2d8b'); r(19,8,2,3,'#7b2d8b'); // pernas dobradas
-    r(19,11,2,1,SKIN);                                            // pé
+    g('px-legs', () => { r(15,8,2,2,'#7b2d8b'); r(17,7,2,2,'#7b2d8b'); r(19,8,2,3,'#7b2d8b'); r(19,11,2,1,SKIN); }); // pernas dobradas balançando
     r(7,20,5,2,'#ff70a6'); r(7,22,2,1,SKIN);                      // braço apoiado
     r(3,22,18,1,'#9a652f');                                       // chão
   } else if (id==='palhaco') {
     person({shirt:GOLD,pants:'#4361ee',arm:'out',skin:WHITE,hairStyle:'none'});
     r(8,3,2,3,RED); r(14,3,2,3,'#4361ee'); r(10,2,4,1,'#2ec4b6'); // cabelo colorido
-    r(11,6,2,1,RED);                                             // nariz vermelho
+    g('px-nose', () => r(11,6,2,1,RED));                          // nariz vermelho
     r(10,5,1,1,DARK); r(13,5,1,1,DARK);
     r(10,8,2,1,RED); r(12,8,2,1,RED);                            // gravata borboleta
     r(7,21,4,2,RED); r(13,21,4,2,RED);                           // sapatões
   } else if (id==='mestre-de-cerimonia') {
     person({shirt:DARK,pants:DARK,cape:'#3d000f',arm:'rightUp',hair:'#111111',buttons:true});
     r(11,8,2,3,WHITE); r(10,8,1,1,RED); r(13,8,1,1,RED);         // camisa e gravata borboleta
-    r(16,1,2,2,'#555555'); r(16,1,1,1,WHITE); r(17,3,1,2,DARK);   // microfone
+    g('px-mic', () => { r(16,1,2,2,'#555555'); r(16,1,1,1,WHITE); r(17,3,1,2,DARK); }); // microfone
   } else if (id==='trapezista') {
     r(2,1,20,1,GOLD); r(3,0,1,2,DARK); r(20,0,1,2,DARK);          // barra e cordas do trapézio
     person({shirt:'#4361ee',pants:'#90e0ef',arm:'up',hairStyle:'long',hair:'#7c4a12',legs:'bent'});
@@ -288,22 +406,22 @@ function pixelArt(id) {
     person({shirt:'#4361ee',pants:'#2b2d42',arm:'down',hairStyle:'none',belt:'#8a5a00'});
     r(10,2,4,1,RED); r(13,3,3,1,RED);                             // boné
     r(11,8,2,5,'#2b2d42');                                        // macacão
-    // vassoura encostada à direita
-    r(18,6,1,1,'#8a5a00'); r(18,7,1,1,'#8a5a00'); r(19,8,1,1,'#8a5a00'); r(19,9,1,1,'#8a5a00');
-    r(19,10,1,4,'#8a5a00'); r(18,14,3,1,'#5c3d11'); r(17,15,5,3,'#d9a441'); r(17,18,5,3,'#c98f2e'); r(18,15,1,6,'#8a5a00'); r(20,15,1,6,'#8a5a00');
+    // vassoura varrendo à direita
+    g('px-broom', () => { r(18,6,1,1,'#8a5a00'); r(18,7,1,1,'#8a5a00'); r(19,8,1,1,'#8a5a00'); r(19,9,1,1,'#8a5a00');
+      r(19,10,1,4,'#8a5a00'); r(18,14,3,1,'#5c3d11'); r(17,15,5,3,'#d9a441'); r(17,18,5,3,'#c98f2e'); r(18,15,1,6,'#8a5a00'); r(20,15,1,6,'#8a5a00'); });
   } else if (id==='monga') {
     // gorila enorme
     r(8,3,8,6,'#2b2d42'); r(10,5,4,3,'#8d6e63');                 // cabeça e rosto
     r(10,6,1,1,DARK); r(13,6,1,1,DARK); r(11,7,2,1,DARK);
     r(7,4,1,2,'#2b2d42'); r(16,4,1,2,'#2b2d42');                  // orelhas
     r(6,9,12,8,'#2b2d42'); r(9,10,6,5,'#4a4e69');                 // tronco e peito
-    r(3,9,3,10,'#2b2d42'); r(18,9,3,10,'#2b2d42');                // braços longos
-    r(3,19,3,2,'#8d6e63'); r(18,19,3,2,'#8d6e63');                // mãos
+    g('px-monga-l', () => { r(3,9,3,10,'#2b2d42'); r(3,19,3,2,'#8d6e63'); });   // braço batendo no peito
+    g('px-monga-r', () => { r(18,9,3,10,'#2b2d42'); r(18,19,3,2,'#8d6e63'); });
     r(7,17,4,5,'#2b2d42'); r(13,17,4,5,'#2b2d42');                // pernas
     r(6,22,5,1,DARK); r(13,22,5,1,DARK);                          // pés
   } else if (id==='mulher-barbada') {
     person({shirt:'#7b2d8b',skirt:'#5b21b6',arm:'out',hairStyle:'long',hair:'#5c3d11'});
-    r(10,7,4,6,'#5c3d11'); r(11,13,2,3,'#5c3d11');                // barba longa
+    g('px-beard', () => { r(10,7,4,6,'#5c3d11'); r(11,13,2,3,'#5c3d11'); });    // barba longa balançando
     r(10,6,1,1,DARK); r(13,6,1,1,DARK);                           // olhos sobre a barba
     r(9,3,1,1,GOLD); r(14,3,1,1,GOLD);                            // enfeites no cabelo
   } else if (id==='cigana') {
@@ -311,11 +429,11 @@ function pixelArt(id) {
     r(9,2,6,2,'#7b2d8b'); r(9,4,1,3,'#7b2d8b'); r(14,4,1,3,'#7b2d8b'); // lenço
     r(10,4,1,1,GOLD); r(12,4,1,1,GOLD); r(14,4,1,1,GOLD);         // moedinhas
     // bola de cristal à frente, sobre suporte
-    r(11,15,2,1,'#90e0ef'); r(10,16,4,3,'#90e0ef'); r(11,19,2,1,'#90e0ef'); r(10,16,1,1,WHITE); r(12,17,1,1,'#4361ee'); r(15,14,1,1,GOLD);
+    g('px-crystal', () => { r(11,15,2,1,'#90e0ef'); r(10,16,4,3,'#90e0ef'); r(11,19,2,1,'#90e0ef'); r(10,16,1,1,WHITE); r(12,17,1,1,'#4361ee'); r(15,14,1,1,GOLD); });
     r(9,20,6,1,'#8a5a00'); r(11,21,2,1,'#8a5a00');
   } else if (id==='equilibrista') {
     r(0,22,24,1,WHITE);                                           // corda bamba
-    r(1,10,22,1,'#8a5a00'); r(0,9,2,3,DARK); r(22,9,2,3,DARK);    // vara de equilíbrio com pesos
+    g('px-pole', () => { r(1,10,22,1,'#8a5a00'); r(0,9,2,3,DARK); r(22,9,2,3,DARK); }); // vara de equilíbrio com pesos
     person({shirt:'#ff70a6',skirt:'#ffd6e8',arm:'out',hairStyle:'long',hair:'#7c4a12'});
     r(11,1,2,2,GOLD);                                             // coque/enfeite
     r(9,18,2,3,SKIN); r(13,18,2,2,SKIN);                          // pernas: uma na corda
@@ -324,6 +442,108 @@ function pixelArt(id) {
     person({});
   }
   return `<svg class="pixel-char px-${id}" viewBox="0 0 24 24" role="img" aria-label="${profName(id)}" shape-rendering="crispEdges">${R.join('')}</svg>`;
+}
+
+/* ===== Cenário pixel art do picadeiro: cortinas de fundo, luzes de festa,
+   chão de serragem em círculo e plateia em silhueta na frente (SVG no código) ===== */
+function ringBackdrop() {
+  const R = [];
+  const r = (x,y,w,h,c,o) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"${o ? ` opacity="${o}"` : ''}/>`);
+  r(0,0,120,68,'#2a0210');
+  // parede de cortina ao fundo, em dobras verticais
+  for (let x = 0; x < 120; x += 6) r(x,0,6,68, (x/6) % 2 ? '#5c0018' : '#7b001f');
+  for (let x = 3; x < 120; x += 12) r(x,0,1,68,'#3d000f');
+  // bandô no topo com franja dourada
+  r(0,0,120,5,'#4d0015');
+  for (let x = 0; x < 120; x += 8) { r(x,5,8,2,'#6d001d'); r(x+3,7,2,2,'#d4af37'); }
+  // luzes de festa em dois festões
+  const bulbs = ['#ffd76a','#ff70a6','#2ec4b6','#fff3d6'];
+  [[2,10,58,20],[62,20,118,10],[8,4,60,12],[60,12,112,4]].forEach((seg,si) => {
+    for (let i = 0; i <= 10; i++) {
+      const t = i/10, x = seg[0] + (seg[2]-seg[0])*t;
+      const y = seg[1] + (seg[3]-seg[1])*t + Math.sin(t*Math.PI)*3.2;
+      r(x-1,y-1,2.6,2.6,bulbs[(i+si)%4],.35); r(x-.5,y-.5,1.6,1.6,bulbs[(i+si)%4]);
+    }
+  });
+  // feixes de luz dos refletores
+  R.push('<polygon points="6,0 16,0 66,50 38,50" fill="#fff3d6" opacity=".09"/>');
+  R.push('<polygon points="104,0 114,0 82,50 54,50" fill="#fff3d6" opacity=".09"/>');
+  R.push('<polygon points="55,0 65,0 76,50 44,50" fill="#ffd76a" opacity=".07"/>');
+  // chão de serragem em círculo (elipse em degraus, jeito pixel)
+  const ellipse = (cx,cy,rx,ry,c) => {
+    for (let y = -ry; y <= ry; y++) {
+      const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y*y)/(ry*ry))));
+      r(cx-w, cy+y, w*2, 1, c);
+    }
+  };
+  ellipse(60,49,37,6,'#8a5a00');
+  ellipse(60,49,35,5,'#c98f2e');
+  ellipse(60,49,32,4,'#e0aa62');
+  ellipse(60,49,24,3,'#eec27f');
+  // pontinhos de serragem
+  for (let i = 0; i < 46; i++) {
+    const x = 30 + ((i*37) % 60), y = 46 + ((i*13) % 7);
+    r(x,y,1.4,1, i%2 ? '#9a652f' : '#fff0b3');
+  }
+  // plateia em silhueta na frente (duas fileiras de cabeças e ombros)
+  const crowd = (y, off, c) => {
+    for (let x = -4 + off; x < 122; x += 9) {
+      const bob = ((x*7) % 3) - 1;
+      r(x+2,y+bob,4,4,c);            // cabeça
+      r(x,y+4+bob,8,6,c);            // ombros
+      if ((x + off) % 27 === 0) { r(x-1,y-3+bob,1.6,5,c); r(x+8,y-3+bob,1.6,5,c); } // braços levantados
+    }
+  };
+  crowd(60,4,'#2b0a18');
+  crowd(63,0,'#12040c');
+  return `<svg class="ring-bg" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true" shape-rendering="crispEdges">${R.join('')}</svg>`;
+}
+
+function stageSceneHtml(stagePlayers, closed) {
+  const inner = stagePlayers.length
+    ? `<div class="stage-artists">${stagePlayers.map(p => `
+         <div class="stage-artist">${pixelArt(p.profession)}
+           <div class="stage-plaque" data-player="${p.id}">
+             <h3>${p.name}</h3>
+             <div class="stage-prof">${profName(p.profession)}</div>
+             <div class="stage-ability">${profAbility(p.profession)}</div>
+             <div class="stage-stats">❤️ Saúde ${p.hp}/10 &nbsp;•&nbsp; ⭐ Talento ${p.talent}/20</div>
+           </div>
+         </div>`).join('')}</div>`
+    : '<p class="ring-empty">🎪 Picadeiro vazio<br>Quem tirar 6 entra e ganha 1 talento.</p>';
+  return `<div class="ring-scene${closed ? ' curtains-closed' : ''}">${ringBackdrop()}${inner}<div class="curtain left"></div><div class="curtain right"></div></div>`;
+}
+
+/* Cortina fecha e abre sempre que muda quem está no picadeiro.
+   Sem mudança de ocupante, a cena não é remontada (animações seguem contínuas
+   entre as atualizações); só saúde/talento da plaquinha são atualizados. */
+let stageSig = null, stageStatsSig = '', curtainTimer = null, pendingStage = null;
+function renderStage(stagePlayers) {
+  const box = $('stageBox');
+  const sig = stagePlayers.map(p => p.id + ':' + p.profession).join('|') || 'empty';
+  const statsSig = stagePlayers.map(p => p.id + ':' + p.hp + ':' + p.talent).join('|');
+  const heading = `<h2>🎪 ${stagePlayers.length > 1 ? 'No picadeiro' : stagePlayers.length ? 'No picadeiro: ' + stagePlayers[0].name : 'Picadeiro'}</h2>`;
+  const mount = closed => {
+    box.innerHTML = heading + stageSceneHtml(stagePlayers, closed);
+    stageSig = sig; stageStatsSig = statsSig; pendingStage = null;
+    if (closed) setTimeout(() => { const sc = box.querySelector('.ring-scene'); if (sc) sc.classList.remove('curtains-closed'); }, 90);
+  };
+  if (sig === stageSig && box.querySelector('.ring-scene')) {
+    if (statsSig !== stageStatsSig) {
+      stageStatsSig = statsSig;
+      stagePlayers.forEach(p => {
+        const el = box.querySelector(`.stage-plaque[data-player="${p.id}"] .stage-stats`);
+        if (el) el.innerHTML = `❤️ Saúde ${p.hp}/10 &nbsp;•&nbsp; ⭐ Talento ${p.talent}/20`;
+      });
+    }
+    return;
+  }
+  if (stageSig === null || !box.querySelector('.ring-scene')) { mount(true); return; }
+  if (pendingStage === sig) return;
+  pendingStage = sig;
+  box.querySelector('.ring-scene').classList.add('curtains-closed');
+  clearTimeout(curtainTimer);
+  curtainTimer = setTimeout(() => { if (pendingStage === sig) mount(true); }, 560);
 }
 
 async function api(body) {
@@ -425,6 +645,7 @@ function trackDiceRoll() {
 function render() {
   if (!S) return;
   trackDiceRoll();
+  refreshTreasureZoom();
   $('home').classList.add('hidden');
   const inLobby = !S.started;
   $('lobby').classList.toggle('hidden', !inLobby);
@@ -450,14 +671,7 @@ function render() {
     : 'Vez de ' + cur.name + ' — ' + profName(cur.profession) + (myTurn ? ' (você!)' : '');
 
   const stagePlayers = S.players.filter(p => p.id === S.stageId || (S.stageIds || []).includes(p.id) || p.inStage || p.onStage);
-  $('stageBox').innerHTML = stagePlayers.length
-    ? `<h2>🎪 ${stagePlayers.length > 1 ? 'No picadeiro' : 'No picadeiro: ' + stagePlayers[0].name}</h2>
-       <div class="ring-scene"><div class="stage-artists">${stagePlayers.map(p => `
-         <div class="stage-artist">${pixelArt(p.profession)}
-           <h3>${p.name}</h3><div class="stage-prof">${profName(p.profession)}</div>
-           <div class="stage-stats">❤️ ${p.hp} • ⭐ ${p.talent}</div>
-         </div>`).join('')}</div></div>`
-    : '<h2>🎪 Picadeiro vazio</h2><div class="ring-scene"><p style="font-size:22px;text-shadow:0 2px 6px #000">Quem tirar 6 entra e ganha 1 talento.</p></div>';
+  renderStage(stagePlayers);
 
   const labels = ['', 'pontuar', 'pontuar', 'pontuar', 'negociar', 'descansar', 'sabotar'];
   $('dice').innerHTML = S.dice.length
@@ -503,7 +717,7 @@ function render() {
     renderPhone(mine, cur, myTurn, controls, hint, true);
     $('secretBox').classList.add('hidden');
     $('players').innerHTML = S.players.map(playerCard).join('');
-    $('shop').innerHTML = S.shop.map(t => `<div class="treasure"><b>${t.name}</b> — ${t.price} negociações<br>${t.text}</div>`).join('');
+    $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
     $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
     $('gameHostControls').innerHTML = isOnlineHost() ? '<button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '';
     soundEvents(); return;
@@ -524,13 +738,92 @@ function render() {
   } else sb.classList.add('hidden');
 
   $('players').innerHTML = S.players.map(playerCard).join('');
-  $('shop').innerHTML = S.shop.map((t, i) => `<div class="treasure"><b>${t.name}</b> — ${t.price} negociações<br>${t.text}<br>
-    ${myTurn && S.phase === 'shop' ? `<button onclick="act('buy',{index:${i}})">Comprar</button>` : ''}</div>`).join('');
+  $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
   $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
   soundEvents();
   $('gameHostControls').innerHTML = isHost()
     ? '<button onclick="toggleProjector()">🖥️ Modo projetor</button><button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '';
 }
+
+/* ===== Cartas de tesouro no visual oficial + ampliação ao clicar ===== */
+const TREASURE_ART = {
+  'Arcos Flamejantes': { icon:'⭕', sub:'🔥🔥', bg:'linear-gradient(160deg,#7b1e00,#c33d00 55%,#5c0018)' },
+  'A Carta na Manga': { icon:'🃏', sub:'✨', bg:'linear-gradient(160deg,#2b0a4a,#6d28a8 55%,#3d000f)' },
+  'Usar Gatinhos como Cobaias': { icon:'🐱', sub:'🧪', bg:'linear-gradient(160deg,#0b3d2e,#12805c 55%,#2b000d)' },
+  'Erro Proposital': { icon:'🍌', sub:'⭐💫', bg:'linear-gradient(160deg,#4a2b00,#a86d00 55%,#5c0018)' },
+  'Bola de Cristal': { icon:'🔮', sub:'✨', bg:'linear-gradient(160deg,#160a4a,#4a28a8 55%,#2b000d)' },
+  'Globo da Morte': { icon:'🏍️', sub:'💀', bg:'linear-gradient(160deg,#1a1a2e,#3d3d5c 55%,#5c0018)' },
+  'Sentidos Aguçados': { icon:'👁️', sub:'👂👃', bg:'linear-gradient(160deg,#0b2e4a,#1280a8 55%,#2b000d)' },
+  'Treinado em Soleil': { icon:'🤸', sub:'☀️', bg:'linear-gradient(160deg,#7b4a00,#d4a017 55%,#7b001f)' },
+  'Estrela do Circo': { icon:'⭐', sub:'🎪', bg:'linear-gradient(160deg,#4a0a2e,#a8286d 55%,#3d000f)' },
+  'O Circo Pegou Fogo!': { icon:'🎪', sub:'🔥🔥', bg:'linear-gradient(160deg,#5c0a00,#c4003a 55%,#2b000d)' },
+};
+const TREASURE_PRICE = { 'Arcos Flamejantes':2, 'A Carta na Manga':2, 'Usar Gatinhos como Cobaias':2,
+  'Erro Proposital':3, 'Bola de Cristal':3, 'Globo da Morte':3, 'Sentidos Aguçados':3,
+  'Treinado em Soleil':4, 'Estrela do Circo':5, 'O Circo Pegou Fogo!':5 };
+function treasurePrice(t) { return t.price != null ? t.price : TREASURE_PRICE[t.name]; }
+function treasureCard(t, source, i, size) {
+  const art = TREASURE_ART[t.name] || { icon:'💎', sub:'✨', bg:'linear-gradient(160deg,#2b0a4a,#6d28a8 55%,#3d000f)' };
+  const price = treasurePrice(t);
+  const click = size === 'big' ? '' : ` onclick="openTreasureZoom('${source}',${i})" role="button" title="Toque para ampliar"`;
+  return `<div class="tcard ${size || ''}"${click} aria-label="Carta de tesouro ${t.name}">
+    <div class="tcard-lights">● ● ● ● ● ● ●</div>
+    <div class="tcard-title">${t.name}</div>
+    <div class="tcard-art" style="background:${art.bg}">
+      <span class="tcard-ring"></span><span class="tcard-emoji">${art.icon}</span><span class="tcard-sub">${art.sub}</span>
+      ${price != null ? `<span class="tcard-price" title="Preço em negociações">${price} 🤝</span>` : ''}
+    </div>
+    <div class="tcard-text"><div><span class="tcard-fx-label-wrap"><b class="tcard-fx-label">Efeito</b><br></span>${t.text}</div></div>
+    <div class="tcard-foot">CIRCUS</div>
+    <div class="tcard-hint">🔍 toque para ampliar</div>
+  </div>`;
+}
+let zoomTreasure = null, zoomSig = '';
+function openTreasureZoom(source, i) { zoomTreasure = { source, index: i }; zoomSig = ''; renderTreasureZoom(); }
+function closeTreasureZoom() {
+  zoomTreasure = null; zoomSig = '';
+  const box = $('cardZoom'); if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+}
+function zoomCardData() {
+  if (!zoomTreasure || !S) return null;
+  if (zoomTreasure.source === 'shop') return (S.shop || [])[zoomTreasure.index] || null;
+  const mine = me();
+  return mine ? ((mine.treasures || [])[zoomTreasure.index] || null) : null;
+}
+function renderTreasureZoom() {
+  const box = $('cardZoom'); if (!box) return;
+  const t = zoomCardData();
+  if (!t) { closeTreasureZoom(); return; }
+  const mine = me(), cur = S.players[S.turn];
+  const price = treasurePrice(t);
+  const canBuy = zoomTreasure.source === 'shop' && mine && cur && mine.id === cur.id && S.phase === 'shop' && !S.finished;
+  const afford = !!(mine && price != null && mine.negotiation >= price);
+  const list = zoomTreasure.source === 'shop' ? (S.shop || []) : (mine ? (mine.treasures || []) : []);
+  const sig = [zoomTreasure.source, zoomTreasure.index, t.name, canBuy, afford, mine ? mine.negotiation : '',
+    list.map(x => x.name).join(',')].join('|');
+  if (sig === zoomSig && !box.classList.contains('hidden')) return;
+  zoomSig = sig;
+  const strip = list.length > 1
+    ? '<div class="zoom-switch">' + list.map((x, xi) =>
+        treasureCard(x, zoomTreasure.source, xi, 'mini' + (xi === zoomTreasure.index ? ' selected' : ''))).join('') + '</div>'
+    : '';
+  box.innerHTML = treasureCard(t, zoomTreasure.source, zoomTreasure.index, 'big') + strip +
+    `<div class="zoom-actions">${zoomTreasure.source === 'hand'
+      ? '<span class="zoom-note">✔ Efeito já aplicado quando você comprou esta carta</span>' : ''}${canBuy
+      ? `<button class="gold" ${afford ? '' : 'disabled'} onclick="buyTreasureZoom()">${afford
+          ? '🛒 Comprar por ' + price + ' negociações'
+          : '🤝 Faltam ' + (price - mine.negotiation) + ' negociações'}</button>` : ''}
+      <button onclick="closeTreasureZoom()">✖ Fechar</button></div>`;
+  box.classList.remove('hidden');
+}
+function buyTreasureZoom() {
+  if (!zoomTreasure) return;
+  const i = zoomTreasure.index;
+  closeTreasureZoom();
+  act('buy', { index: i });
+}
+function refreshTreasureZoom() { if (zoomTreasure) renderTreasureZoom(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTreasureZoom(); });
 
 function selectHand(i) { selectedHand = selectedHand === i ? -1 : i; render(); }
 function renderPhone(mine, cur, myTurn, controls, hint, combined) {
@@ -554,14 +847,12 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   // Mão de cartas: segredo + tesouros que possui (+ loja na fase de negociação)
   const hand = [];
   if (mine.secret) hand.push({ icon:'🤫', title:'Segredo', detail:'<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
-  (mine.treasures || []).forEach(t => hand.push({ icon:'💎', title:t.name, detail:'<b>' + t.name + '</b><br>' + t.text }));
+  (mine.treasures || []).forEach((t, ti) => hand.push({ treasure:t, treasureIndex:ti }));
   const shopMode = myTurn && S.phase === 'shop' && !S.finished;
   let shopHtml = '';
   if (shopMode) {
-    shopHtml = '<h3 style="text-align:center">🛒 Tesouros na mesa — toque para selecionar</h3><div class="hand">' +
-      S.shop.map((t, i) => `<div class="hand-card ${selectedHand === 100 + i ? 'sel' : ''}" onclick="selectHand(${100 + i})"><span class="icon">💎</span>${t.name}<br><b>${t.price} 🤝</b></div>`).join('') + '</div>' +
-      (selectedHand >= 100 && S.shop[selectedHand - 100]
-        ? `<div class="hand-detail"><b>${S.shop[selectedHand - 100].name}</b> — ${S.shop[selectedHand - 100].text}<br><button class="gold" onclick="act('buy',{index:${selectedHand - 100}})">Comprar por ${S.shop[selectedHand - 100].price} negociações</button></div>` : '');
+    shopHtml = '<h3 style="text-align:center">🛒 Tesouros na mesa — toque numa carta para ampliar e comprar</h3><div class="hand" style="flex-wrap:wrap">' +
+      S.shop.map((t, i) => treasureCard(t, 'shop', i, 'mini')).join('') + '</div>';
   }
   ph.innerHTML = top + `
     <div class="banner">${S.finished ? '🏆 Fim do espetáculo!' : (myTurn ? '▶ Sua vez, ' + mine.name + '!' : (isOnline() ? 'Vez de ' + cur.name + ' — acompanhe pelo tabuleiro aqui em cima 🌐' : 'Vez de ' + cur.name + ' — olhe o telão 📺'))}</div>
@@ -575,8 +866,9 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     ${controls ? '<div style="text-align:center">' + controls + '</div>' : ''}
     ${hint ? '<p class="wait-note">' + hint + '</p>' : ''}
     <h3 style="text-align:center">🃏 Sua mão</h3>
-    <div class="hand">${hand.length
-      ? hand.map((c, i) => `<div class="hand-card ${selectedHand === i ? 'sel' : ''}" onclick="selectHand(${i})"><span class="icon">${c.icon}</span>${c.title}</div>`).join('')
+    <div class="hand" style="flex-wrap:wrap">${hand.length
+      ? hand.map((c, i) => c.treasure ? treasureCard(c.treasure, 'hand', c.treasureIndex, 'mini')
+          : `<div class="hand-card ${selectedHand === i ? 'sel' : ''}" onclick="selectHand(${i})"><span class="icon">${c.icon}</span>${c.title}</div>`).join('')
       : '<p class="wait-note">Nenhuma carta ainda. Comece um turno no picadeiro para ganhar um segredo!</p>'}</div>
     <div class="hand-detail">${selectedHand >= 0 && selectedHand < 100 && hand[selectedHand] ? hand[selectedHand].detail : ''}</div>
     ${shopHtml}`;
