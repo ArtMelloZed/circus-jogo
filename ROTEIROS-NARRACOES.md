@@ -91,3 +91,168 @@ Temos um vencedor! A lona treme, a plateia levanta e o artista campeão faz a po
 Todas as narrações (apresentação das 13 profissões, eventos, frases de profissão e regras) estão na voz opção 1 (`avocado_v2:casper`). As falas dentro do jogo têm leve eco de ambiente grande/microfone (`aecho=0.8:0.7:60|120:0.35|0.2`); a abertura começa com batidinha no microfone (pum-pum-pum) e "Alô, alô... testando...". A explicação das regras (`audios/regras.mp3`) é na mesma voz, sem eco.
 
 Efeitos sonoros sintetizados com ffmpeg (sem download), curtos e discretos, respeitando o botão de som e a regra de áudio por modo: `fx-fanfarra` (entrada no picadeiro), `fx-slide-whistle` + `fx-tomate` (sabotagem/tomate estourando, também na reação 🍅), `fx-boing` (dado guardado e trinca), `fx-tambor` (suspense antes da narração de vitória), `fx-prato` + `fx-moeda` (compra de tesouro), `fx-moeda` (queimar tesouros/negociar), `fx-dados` (rolar dados), `fx-confirmar` (confirmar jogada), `fx-curar` (curar/renascer), `fx-segredo` (usar/revelar segredo), `fx-sucesso` (ganhar talento/Domador), `fx-falha` (eliminação), `fx-sair` (sair do picadeiro/dessegurar dado).
+
+## Variações sem repetição dentro da partida (2026-12-20)
+
+Pedido do Arthur: com robôs jogando rápido, o narrador repetia sempre a mesma fala. Agora cada evento tem várias falas na mesma voz (`avocado_v2:casper`), com eco leve de salão e batidinha no microfone só nas aberturas. O jogo usa sacola embaralhada por evento: dentro de uma partida nenhuma fala repete; só quando o estoque do evento acaba a sacola reembaralha (sem repetir a última), e as sacolas zeram a cada partida nova, então repetir só em outra partida. Se a fila de narração encher com robôs rápidos, a fala de próximo jogador é pulada pra narração não atrasar. Entradas no picadeiro alternam frase da profissão (2 variações por profissão) e fala genérica de entrada.
+
+| Evento | Falas |
+|---|---|
+| Abertura | 10 |
+| Próximo jogador | 30 |
+| Entrada no picadeiro | 20 |
+| Sabotagem | 20 |
+| Trinca | 15 |
+| Compra de tesouro | 15 |
+| Vitória | 10 |
+| Frase de entrada por profissão | 2 por profissão (26) |
+
+### Abertura — variações novas
+
+- `abertura-2`: Alô, alô, testando! Respeitável público, a lona subiu, os dados acordaram e os tomates já estão fazendo alongamento. Que comece o espetáculo!
+- `abertura-3`: Respeitável público, boa noite! Hoje tem artista confiante, dado traiçoeiro e amizade sendo testada em público. Segurem a pipoca!
+- `abertura-4`: Senhoras e senhores, o picadeiro está pronto! Vinte talentos para a glória, dez de saúde para não virar lenda do camarim. Vamos nessa!
+- `abertura-5`: Alô, alô! Respeitável público, preparem os aplausos e escondam os tomates, porque aqui ninguém é inocente por muito tempo!
+- `abertura-6`: Respeitável público, a cortina vai abrir! Tem moeda, coração, trinca e sabotagem esperando. Quem piscar primeiro perde o holofote!
+- `abertura-7`: Boa noite, plateia linda! Os artistas entraram sorrindo, mas a gente sabe: daqui a pouco alguém vai sair abraçado com um tomate!
+- `abertura-8`: Senhoras e senhores, comecem os jogos do circo! Dado verde na mão, coragem no peito e vergonha nenhuma na cara!
+- `abertura-9`: Respeitável público, o espetáculo vai começar! Prometemos talento, emoção e pelo menos uma traição bem ensaiada!
+- `abertura-10`: Alô, alô, testando! A lona está cheia, o camarim está nervoso e o picadeiro está chamando. Que vença o mais cara de pau!
+
+### Próximo jogador — variações novas
+
+- `proximo-jogador-2`: E vem aí o próximo artista, fingindo calma enquanto os dados já estão conspirando!
+- `proximo-jogador-3`: Próximo da fila! A plateia quer talento, mas aceita uma vergonha bem feita também!
+- `proximo-jogador-4`: Lá vem ele, com coragem de sobra e plano nenhum. O picadeiro adora esse tipo!
+- `proximo-jogador-5`: Segura essa entrada! O próximo artista chegou e o tomate da plateia já levantou a sobrancelha!
+- `proximo-jogador-6`: É a vez dele! Respirem fundo, porque confiança assim geralmente vem antes do desastre!
+- `proximo-jogador-7`: Próximo jogador em cena! Se der certo, é gênio. Se der errado, é entretenimento!
+- `proximo-jogador-8`: E lá vai o artista, andando como estrela e torcendo como quem esqueceu a lição de casa!
+- `proximo-jogador-9`: Vem, estrela! Os dados estão na mão, a sorte está de folga e a plateia está de olho!
+- `proximo-jogador-10`: Próxima apresentação! Aplausos agora, porque depois a gente decide se merece vaia!
+- `proximo-jogador-11`: Ih, é ele novamente! A plateia já conhece essa cara de quem vai aprontar!
+- `proximo-jogador-12`: Olha quem voltou! O próximo artista chegou com a confiança renovada e o juízo em falta!
+- `proximo-jogador-13`: É ele de novo, senhoras e senhores! A lona já decorou o nome e o tomate já decorou o caminho!
+- `proximo-jogador-14`: Próximo! Entra sorrindo, sai a gente descobre. Boa sorte, estrela!
+- `proximo-jogador-15`: Lá vem mais um! A coragem é grande, o plano é segredo até pra ele!
+- `proximo-jogador-16`: Vez dele! Os dados tremem, a plateia prende o riso e o camarim prepara a vaia carinhosa!
+- `proximo-jogador-17`: E o próximo artista assume! Se a sorte ajudar, vira lenda. Se não, vira história engraçada!
+- `proximo-jogador-18`: Chegou a vez! Aplausos adiantados, porque coragem de entrar já merece!
+- `proximo-jogador-19`: Olha ele aí de novo! Persistência é talento, e esse aí tem de sobra!
+- `proximo-jogador-20`: Próximo jogador! A plateia quer espetáculo e ele prometeu, sem saber, entregar!
+- `proximo-jogador-21`: Vai lá, artista! O holofote é seu, a vergonha é coletiva!
+- `proximo-jogador-22`: É a vez dele outra vez! A lona já está íntima desse sorriso nervoso!
+- `proximo-jogador-23`: Entra o próximo! Dados na mão, tomate no pensamento e amizade em risco!
+- `proximo-jogador-24`: Lá vem ele, andando como campeão e torcendo como torcedor!
+- `proximo-jogador-25`: Próxima estrela em cena! Que os dados sejam gentis, porque a plateia não vai ser!
+- `proximo-jogador-26`: Vez dele! Respirem fundo, porque confiança assim costuma render cena boa!
+- `proximo-jogador-27`: Olha quem apareceu de novo! O picadeiro sente saudade e a sabotagem também!
+- `proximo-jogador-28`: Próximo! A plateia aplaude, o camarim observa e a sorte decide se entra!
+- `proximo-jogador-29`: E lá vai o artista! Se der trinca, festa. Se der tomate, festa também, só que dos outros!
+- `proximo-jogador-30`: Última chamada pra esse turno! Entra, brilha e tenta não virar alvo favorito!
+
+### Entrada no picadeiro — variações novas
+
+- `entrada-picadeiro-2`: Entrou no picadeiro! O holofote achou o dono, pelo menos até o próximo tomate!
+- `entrada-picadeiro-3`: Cortina aberta e artista no centro! A estrela chegou, o aluguel do palco é temporário!
+- `entrada-picadeiro-4`: Ele tomou o picadeiro! Agora todo mundo virou plateia e possível sabotador!
+- `entrada-picadeiro-5`: Olha quem mandou no centro da lona! Confiança alta, saúde nem tanto, mas a pose está perfeita!
+- `entrada-picadeiro-6`: Picadeiro ocupado! Quem quiser esse lugar vai ter que negociar com a sorte e com o tomate!
+- `entrada-picadeiro-7`: Entrou bonito! A plateia aplaude, o camarim anota o nome na lista da vingança!
+- `entrada-picadeiro-8`: Tem novo dono do holofote! Aproveita, artista, porque fama aqui dura um turno!
+- `entrada-picadeiro-9`: Ele entrou! O chão de serragem tremeu e a inveja do camarim fez barulho!
+- `entrada-picadeiro-10`: Centro do picadeiro conquistado! Agora é talento pra um lado e sabotagem pro outro!
+- `entrada-picadeiro-11`: Entrou de novo no picadeiro! O holofote já chamou pelo nome!
+- `entrada-picadeiro-12`: Olha ele no centro outra vez! A estrela voltou e o camarim suspirou!
+- `entrada-picadeiro-13`: Picadeiro tomado de novo! A pose é de rei, o risco é de alvo!
+- `entrada-picadeiro-14`: Voltou pro centro! Quem gosta de holofote não fica muito tempo no camarim!
+- `entrada-picadeiro-15`: Entrou bonito outra vez! A cortina já abre sozinha de tanto costume!
+- `entrada-picadeiro-16`: Novo dono do centro! Aproveita rápido, que a fila da sabotagem anda!
+- `entrada-picadeiro-17`: Ele assumiu o picadeiro! A plateia aplaude e os rivais afiam o tomate!
+- `entrada-picadeiro-18`: Centro conquistado de novo! Confiança alta, amizade em observação!
+- `entrada-picadeiro-19`: Lá está ele, no meio da lona! Estrela por um turno, lenda se sobreviver!
+- `entrada-picadeiro-20`: Entrou! O chão de serragem reconheceu o passo e a inveja reconheceu o nome!
+
+### Sabotagem — variações novas
+
+- `sabotagem-2`: Sabotagem! O tomate voou com endereço certo e a amizade pediu licença pra sair!
+- `sabotagem-3`: Que maldade elegante! Isso foi sabotagem com figurino, aplauso e zero arrependimento!
+- `sabotagem-4`: O tomate acertou! A plateia gritou, o artista sentiu e a vingança já marcou horário!
+- `sabotagem-5`: Sabotagem na veia! Alguém aqui estudou traição e passou com louvor!
+- `sabotagem-6`: Voou tomate! No circo, carinho é isso: um impacto vermelho bem no meio da confiança!
+- `sabotagem-7`: Que golpe! O sabotador sorri, a vítima respira fundo e o camarim finge surpresa!
+- `sabotagem-8`: Sabotagem feita! A amizade não acabou, só entrou em manutenção até a revanche!
+- `sabotagem-9`: O tomate fez turismo e pousou no artista! Plateia, podem gritar, foi merecido!
+- `sabotagem-10`: Traição de alto nível! Se isso fosse esporte, já tinha troféu e câmera lenta!
+- `sabotagem-11`: Sabotagem de novo! Esse tomate já tem carteirinha do circo!
+- `sabotagem-12`: Ih, sabotou outra vez! A amizade está oficialmente em modo avião!
+- `sabotagem-13`: Tomate voando de novo! Alguém aqui não aprendeu a lição, e a plateia agradece!
+- `sabotagem-14`: Que sabotagem repetida e maravilhosa! A vingança virou rotina do espetáculo!
+- `sabotagem-15`: Acertou de novo! O alvo já pode pedir música no picadeiro!
+- `sabotagem-16`: Sabotagem! A plateia grita, o artista sente e o sabotador faz pose de inocente!
+- `sabotagem-17`: Outro tomate certeiro! Isso já é assinatura artística!
+- `sabotagem-18`: Maldade renovada! O circo agradece a dedicação à traição bem feita!
+- `sabotagem-19`: Sabotou! Se amizade fosse saúde, alguém tinha perdido um ponto agora!
+- `sabotagem-20`: Tomate na cara da confiança! A lona inteira fez ooh junto!
+
+### Trinca — variações novas
+
+- `trinca-2`: Trinca! Três dados iguais e uma sorte que nem a família acredita!
+- `trinca-3`: Olha essa trinca! Os dados resolveram colaborar e a plateia foi à loucura!
+- `trinca-4`: Trinca bonita! Isso não é sorte, é os dados pedindo autógrafo pro artista!
+- `trinca-5`: Três iguais! O camarim fez cara de quem não ligou, mas ligou sim!
+- `trinca-6`: Que trinca, senhoras e senhores! Até o tomate parou pra aplaudir!
+- `trinca-7`: Trinca na mesa! A sorte entrou sem pagar ingresso e sentou na primeira fila!
+- `trinca-8`: Dados combinando, artista brilhando! Essa trinca merece moldura na lona!
+- `trinca-9`: Trinca! Se repetir isso, a gente vai ter que conferir se os dados são parentes!
+- `trinca-10`: Três dados em coro! A plateia canta, o artista posa e o azar pede demissão!
+- `trinca-11`: Trinca de novo! Esses dados estão apaixonados pelo artista!
+- `trinca-12`: Outra trinca! A sorte resolveu morar no camarim dele!
+- `trinca-13`: Três iguais outra vez! A plateia já pede replay e o azar pede férias!
+- `trinca-14`: Trinca repetida! Se continuar assim, os dados vão cobrar cachê!
+- `trinca-15`: Olha a trinca aí de novo! Talento ou amizade com os dados, a gente não julga!
+
+### Compra de tesouro — variações novas
+
+- `compra-tesouro-2`: Tesouro comprado! Negociação fina, sorriso largo e inveja instalada no camarim!
+- `compra-tesouro-3`: Comprou! Essa carta promete virar o jogo ou virar desculpa oficial depois!
+- `compra-tesouro-4`: Tesouro novo na mão! O artista saiu da loja igual quem achou promoção relâmpago!
+- `compra-tesouro-5`: Negócio fechado! Guardem bem, porque tesouro bonito atrai olho grande e tomate!
+- `compra-tesouro-6`: Compra feita! A plateia aplaude o investimento e o camarim já calcula o perigo!
+- `compra-tesouro-7`: Olha o tesouro! Gastou negociação, ganhou esperança e talvez um problema novo!
+- `compra-tesouro-8`: Tesouro adquirido! Se funcionar, é estratégia. Se não funcionar, foi colecionismo!
+- `compra-tesouro-9`: Comprou com estilo! Agora essa carta vale ouro, inveja e pelo menos uma sabotagem!
+- `compra-tesouro-10`: Loja agradece, artista comemora e os rivais fingem que não estão preocupados!
+- `compra-tesouro-11`: Comprou de novo! A loja já chama pelo nome e o camarim já sente inveja!
+- `compra-tesouro-12`: Outro tesouro! O artista está montando coleção e preocupação pros rivais!
+- `compra-tesouro-13`: Compra repetida e bem feita! Negociação virou especialidade da casa!
+- `compra-tesouro-14`: Tesouro novo outra vez! Guardem bem, porque olho grande não tira folga!
+- `compra-tesouro-15`: Comprou! A carta promete, a plateia aplaude e a sabotagem observa de longe!
+
+### Vitória — variações novas
+
+- `vitoria-2`: Temos um vencedor! A lona treme, a plateia levanta e a estrela da noite faz a pose de quem sempre soube!
+- `vitoria-3`: Acabou! Campeão coroado, tomates aposentados e camarim já pedindo revanche com juros!
+- `vitoria-4`: Vitória! Foram dados, segredos e muita cara de pau até o topo do picadeiro. Aplausos para a estrela!
+- `vitoria-5`: O espetáculo tem dono! Quem perdeu, respira: o camarim tem água, sombra e plano de vingança!
+- `vitoria-6`: Campeão da noite! A plateia grita, a cortina fecha e a lenda começa a exagerar a história!
+- `vitoria-7`: Temos estrela! Vinte talentos ou último de pé, o importante é que a pose final ficou perfeita!
+- `vitoria-8`: Fim de jogo e começo da lenda! Aplausos para o vencedor e respeito para quem sobreviveu aos tomates!
+- `vitoria-9`: O picadeiro escolheu seu rei ou rainha! Que venha a revanche, porque ninguém aqui aceita perder quieto!
+- `vitoria-10`: Vitória consagrada! Hoje o holofote tem nome, a lona tem história e a amizade, milagrosamente, continua!
+
+### Frases de entrada por profissão — variação 2
+
+- `prof-ajudante-de-picadeiro-2`: O Ajudante entrou! Montou o palco, varreu a serragem e ainda quer o holofote!
+- `prof-cigana-2`: A Cigana chegou! Ela já viu esse momento na bola de cristal e veio preparada!
+- `prof-contorcionista-2`: A Contorcionista tomou o picadeiro! Ela se dobra, mas a confiança não quebra!
+- `prof-domador-2`: O Domador entrou! Até os dados ficaram quietinhos fingindo obediência!
+- `prof-equilibrista-2`: A Equilibrista está no centro! Prendam a respiração e torçam pra corda colaborar!
+- `prof-magico-2`: O Mágico voltou ao picadeiro! Guardem as carteiras, os tomates e qualquer certeza que vocês tenham!
+- `prof-malabarista-2`: O Malabarista assumiu o centro! Se cair alguma coisa, foi coreografia, ele garante!
+- `prof-mestre-de-cerimonia-2`: O Mestre de Cerimônia pegou o centro! Ele anuncia o show e, se bobear, anuncia o problema também!
+- `prof-monga-2`: A Monga assumiu o picadeiro! O tomate que se cuide, porque o gorila acordou!
+- `prof-mulher-barbada-2`: A Mulher Barbada entrou! A barba impõe respeito e a sorte pede permissão!
+- `prof-palhaco-2`: O Palhaço entrou! A plateia já riu, agora falta saber se foi com ele ou dele!
+- `prof-rumbeira-2`: A Rumbeira chegou dançando! Segurem os tesouros, porque o charme já está negociando!
+- `prof-trapezista-2`: A Trapezista chegou voando! Quem piscou perdeu, quem sabotou que se prepare!
