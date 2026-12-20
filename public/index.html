@@ -192,6 +192,24 @@
   @media (prefers-reduced-motion: reduce) { .tcard, .tcard.big { animation:none; transition:none; } }
   #log { max-height:260px; overflow:auto; line-height:1.55; font-size:16px; }
   .banner { text-align:center; font-size:clamp(22px,4.5vw,36px); color:#ffd76a; margin:10px 0; }
+  /* ===== Aviso de vez + reações da plateia ===== */
+  #turnAlert { position:fixed; left:50%; top:16%; transform:translateX(-50%); z-index:60; max-width:92vw;
+    background:linear-gradient(#c4003a,#7b001f); border:4px solid #ffd76a; border-radius:20px; color:#fff7e6;
+    font-size:clamp(26px,6vw,44px); font-weight:bold; text-align:center; padding:18px 26px;
+    box-shadow:0 14px 44px #000c, 0 0 34px #ffd76a88; animation:turnPulse .45s ease-in-out 4 alternate; pointer-events:none; }
+  @keyframes turnPulse { from { transform:translateX(-50%) scale(1); } to { transform:translateX(-50%) scale(1.07); } }
+  .reaction-bar { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
+  .reaction-bar .reaction-label { align-self:center; color:#ffd76a; font-size:16px; }
+  .reaction-bar button { font-size:clamp(19px,4.5vw,24px); padding:8px 14px; border-radius:99px; }
+  #reactionLayer { position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
+  .floating-reaction { position:absolute; bottom:6%; text-align:center; animation:reactionRise 3.4s ease-out forwards; }
+  .floating-reaction .fr-emoji { font-size:clamp(44px,9vw,72px); display:block; filter:drop-shadow(0 6px 10px #000a); }
+  .floating-reaction .fr-name { background:#1a0208d9; border:1px solid #d4af37; border-radius:99px; color:#fff7e6;
+    font-size:14px; padding:2px 10px; white-space:nowrap; }
+  @keyframes reactionRise { 0% { transform:translateY(0) scale(.6); opacity:0; }
+    12% { opacity:1; transform:translateY(-6vh) scale(1.15); }
+    100% { transform:translateY(-62vh) scale(1); opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { #turnAlert, .floating-reaction { animation:none; } }
   .hidden { display:none !important; }
   .profgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin:12px 0; }
   .profgrid img { width:100%; border-radius:10px; border:3px solid transparent; cursor:pointer; }
@@ -347,6 +365,7 @@
 
   <section id="game" class="hidden">
     <div class="banner" id="banner"></div>
+    <div id="reactionBar"></div>
     <div class="card hidden" id="introBox"></div>
     <div class="card stage" id="stageBox"></div>
     <div class="card" id="diceBox">
@@ -365,13 +384,17 @@
 
 
   <section id="phone" class="hidden"></section>
+  <div id="turnAlert" class="hidden" role="alert"></div>
+  <div id="reactionLayer" aria-hidden="true"></div>
   <div id="cardZoom" class="hidden" onclick="if (event.target === this) closeTreasureZoom()"></div>
   <section class="card" id="rulesCard">
     <details>
       <summary>📜 Regras</summary>
       <p><button class="gold" onclick="playRules()">🔊 Ouvir as regras</button></p>
-      <p><b>Apresentação:</b> quem cria a sala pode ligar a <b>apresentação dos artistas</b>: antes da partida, cada artista é apresentado um por vez no telão, com o bonequinho, a habilidade explicada e narração engraçada do apresentador. Dá pra pular ou avançar; sem apresentação, o jogo começa direto.</p>
+      <p><b>Apresentação:</b> quem cria a sala pode ligar a <b>apresentação dos artistas</b>: antes da partida, cada artista é apresentado um por vez, com o bonequinho, a habilidade explicada e narração engraçada do apresentador. Dá pra pular ou avançar; sem apresentação, o jogo começa direto.</p>
       <p><b>Modos:</b> telão + celulares no mesmo lugar, <b>online, cada um em sua casa</b> — quem cria compartilha o código e todos veem o tabuleiro no próprio aparelho — ou <b>sozinho contra robôs</b>, pra testar sem depender de ninguém.</p>
+      <p><b>Som:</b> no modo <b>telão/projetor</b>, a narração e os sons do público saem <b>só no telão</b>, nunca nos celulares dos jogadores. No <b>online</b> e no <b>sozinho contra robôs</b>, a narração e os sons saem <b>no aparelho de cada jogador</b>. Em todos os modos, o botão 🔊/🔇 de cada aparelho manda no som dele.</p>
+      <p><b>Plateia e sua vez:</b> quando chega a sua vez, o celular mostra um aviso bem grande e vibra. A qualquer momento, toque em 👏 😂 👎 🍅 para reagir como plateia: a reação aparece flutuando na tela de todo mundo, sem custo. No fim, <b>Jogar de novo</b> começa a revanche na hora com a mesma trupe.</p>
       <p><b>Objetivo:</b> completar 20 pontos de talento ou ser o último artista saudável no picadeiro. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
       <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
       <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
@@ -719,6 +742,8 @@ function renderResume() {
 function continueRoom() { entered = true; renderResume(); poll(); }
 function exitToHome(msg) {
   stopIntroAudio(); introPlayedSig = '';
+  lastAlertKey = ''; seenReactions = null; seenReactionCode = '';
+  $('turnAlert').classList.add('hidden'); $('reactionLayer').innerHTML = '';
   session = null; S = null; entered = false; selectedHand = -1;
   localStorage.removeItem('circus-session');
   closeTreasureZoom();
@@ -757,6 +782,73 @@ function isHost() { return !!(session && session.hostToken); }
 function isOnline() { return !!(S && (S.mode === 'online' || S.mode === 'solo')); }
 function isSolo() { return !!(S && S.mode === 'solo'); }
 function isOnlineHost() { const m = me(); return isOnline() && m && S.hostPlayerId === m.id; }
+// Onde a narração e os sons do público tocam, conforme o modo:
+// - telão/projetor (stage): só no aparelho do telão (host, sem jogador), nunca nos celulares;
+// - online e solo contra robôs: no aparelho de cada jogador.
+// O botão de som de cada aparelho continua mandando (soundOn).
+function audioHere() {
+  if (!S || !session) return false;
+  if (isOnline()) return !!me();
+  return isHost() && !me();
+}
+
+/* ===== Aviso de vez: banner bem visível + vibração no celular ===== */
+let lastAlertKey = '', turnAlertTimer = null;
+function checkTurnAlert() {
+  if (!S || !S.started || S.finished || S.phase === 'intro') { lastAlertKey = ''; return; }
+  const mine = me(); if (!mine || mine.out) { lastAlertKey = ''; return; }
+  const cur = S.players[S.turn];
+  let key = '', text = '';
+  if (S.pending && S.pending.playerId === mine.id && S.pending.type === 'victimChoice') {
+    key = S.code + ':vitima:' + (S.turnCount || 0); text = '🍅 Você foi sabotado, ' + mine.name + '! Decida agora!';
+  } else if (cur && cur.id === mine.id && (S.phase === 'roll' || S.phase === 'stageChoice')) {
+    key = S.code + ':vez:' + (S.turnCount || 0);
+    text = S.phase === 'stageChoice' ? '⭐ Sua recompensa no picadeiro, ' + mine.name + '!' : '🎲 SUA VEZ, ' + mine.name + '!';
+  }
+  if (!key) { lastAlertKey = ''; return; }
+  if (key === lastAlertKey) return;
+  lastAlertKey = key;
+  const box = $('turnAlert');
+  box.textContent = text; box.classList.remove('hidden');
+  clearTimeout(turnAlertTimer);
+  turnAlertTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+  if (navigator.vibrate) navigator.vibrate([200, 90, 200]);
+}
+
+/* ===== Reações rápidas da plateia: aparecem pra todos, sem custo ===== */
+const REACTION_SOUNDS = { aplauso: 'publico-aplausos', risada: 'publico-risada', vaia: 'publico-vaia', tomate: 'publico-espanto' };
+let seenReactions = null, seenReactionCode = '', lastReactionSentAt = 0;
+function reactionsHtml() {
+  if (!S || !S.started) return '';
+  return '<div class="reaction-bar"><span class="reaction-label">Plateia:</span>' +
+    '<button onclick="sendReaction(\'aplauso\')" aria-label="Aplaudir">👏</button>' +
+    '<button onclick="sendReaction(\'risada\')" aria-label="Rir">😂</button>' +
+    '<button onclick="sendReaction(\'vaia\')" aria-label="Vaiar">👎</button>' +
+    '<button onclick="sendReaction(\'tomate\')" aria-label="Jogar tomate">🍅</button></div>';
+}
+function sendReaction(kind) {
+  const now = Date.now();
+  if (now - lastReactionSentAt < 700) return;
+  lastReactionSentAt = now;
+  act('react', { kind });
+}
+function renderReactions() {
+  const list = (S && S.reactions) || [];
+  if (S && seenReactionCode !== S.code) { seenReactionCode = S.code; seenReactions = null; }
+  if (seenReactions === null) { seenReactions = new Set(list.map(r => r.id)); return; }
+  list.forEach(r => {
+    if (seenReactions.has(r.id)) return;
+    seenReactions.add(r.id);
+    const el = document.createElement('div');
+    el.className = 'floating-reaction';
+    el.style.left = (8 + Math.random() * 78) + '%';
+    el.innerHTML = '<span class="fr-emoji">' + r.emoji + '</span><span class="fr-name">' + r.name + '</span>';
+    $('reactionLayer').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+    if (REACTION_SOUNDS[r.kind]) enqueueAudio(REACTION_SOUNDS[r.kind]);
+  });
+  if (seenReactions.size > 200) seenReactions = new Set(list.map(r => r.id));
+}
 function toggleProjector() {
   document.body.classList.toggle('projector');
   if (document.body.classList.contains('projector') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
@@ -800,6 +892,10 @@ function render() {
   if (!S) return;
   trackDiceRoll();
   refreshTreasureZoom();
+  checkTurnAlert();
+  renderReactions();
+  // Barra de reações: no telão fica no tabuleiro; online/solo e celular, na mão do jogador.
+  $('reactionBar').innerHTML = isOnline() ? '' : reactionsHtml();
   $('home').classList.add('hidden');
   $('leaveBtn').classList.remove('hidden');
   $('lobbyLeave').innerHTML = leaveButtonsHtml();
@@ -841,7 +937,12 @@ function render() {
 
   let controls = '', hint = '';
   if (S.finished) {
-    controls = isHost() ? '<button class="gold" onclick="act(\'restart\')">🔄 Nova partida nesta sala</button>' : '';
+    controls = (isHost() || isOnlineHost())
+      ? '<button class="gold" style="font-size:clamp(20px,4.5vw,26px);padding:14px 26px" onclick="act(\'playAgain\')">🔄 Jogar de novo (mesma trupe)</button>'
+      : '';
+    hint = (isHost() || isOnlineHost())
+      ? 'Revanche na hora, com a mesma trupe e profissões sorteadas outra vez!'
+      : 'Aguardando quem criou a sala apertar Jogar de novo… 🔄';
   } else if (S.phase === 'stageChoice') {
     if (mine && S.pending && S.pending.playerId === mine.id) {
       controls = `<button class="gold" onclick="act('stageChoice',{choice:'talent'})">⭐ +2 talentos</button>
@@ -1004,9 +1105,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTreasur
 
 function selectHand(i) { selectedHand = selectedHand === i ? -1 : i; render(); }
 /* ===== Apresentação dos artistas: um por vez, com narração engraçada =====
-   A narração toca só no aparelho de quem criou a sala (telão/online/solo);
-   ao terminar, avança sozinha. Arquivos substituíveis:
-   audios/apresentacao-<profissao>.mp3 */
+   A narração segue audioHere(): no telão/projetor toca só no telão;
+   online e solo, no aparelho de cada jogador (respeitando o som de cada um).
+   Só quem criou a sala avança a apresentação ao fim da narração.
+   Arquivos substituíveis: audios/apresentacao-<profissao>.mp3 */
 let introAudio = null, introPlayedSig = '', introTimer = null;
 function stopIntroAudio() {
   if (introAudio) { introAudio.onended = null; introAudio.pause(); introAudio = null; }
@@ -1019,14 +1121,18 @@ function introAdvance(sig) {
   act('introNext');
 }
 function playIntroNarration(p, sig) {
-  if (!isHost() || introPlayedSig === sig) return;
+  if (introPlayedSig === sig) return;
   introPlayedSig = sig;
   stopIntroAudio();
-  if (!soundOn) { introTimer = setTimeout(() => introAdvance(sig), 9000); return; }
+  const controller = isHost() || isOnlineHost(); // só quem criou a sala avança
+  if (!audioHere() || !soundOn) {
+    if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000);
+    return;
+  }
   introAudio = new Audio(asset('audios/apresentacao-' + p.profession + '.mp3'));
-  introAudio.onended = () => { introTimer = setTimeout(() => introAdvance(sig), 700); };
-  introAudio.onerror = () => { introTimer = setTimeout(() => introAdvance(sig), 9000); };
-  introAudio.play().catch(() => { introTimer = setTimeout(() => introAdvance(sig), 9000); });
+  introAudio.onended = () => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 700); };
+  introAudio.onerror = () => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000); };
+  introAudio.play().catch(() => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000); });
 }
 function renderIntro() {
   const i = Math.min(S.introIndex || 0, S.players.length - 1);
@@ -1049,7 +1155,7 @@ function renderIntro() {
       ${host ? `<div class="intro-controls">
         <button class="gold" onclick="stopIntroAudio();introPlayedSig='';act('introNext')">${i >= S.players.length - 1 ? '🎪 Começar o espetáculo' : '⏭ Próximo artista'}</button>
         <button onclick="stopIntroAudio();introPlayedSig='';act('introSkip')">⏩ Pular apresentação</button></div>`
-        : '<p class="wait-note">Olhe o telão: o apresentador está apresentando a trupe… 🎤</p>'}`;
+        : `<p class="wait-note">${isOnline() ? 'Ouça aqui no seu aparelho: o apresentador está apresentando a trupe… 🎤' : 'Olhe o telão: o apresentador está apresentando a trupe… 🎤'}</p>`}`;
     stageSig = null; // cortina abre de novo para cada artista apresentado
   }
   renderStage([p]);
@@ -1074,7 +1180,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
       <div class="dice">${S.dice.length
         ? S.dice.map(dieHtml).join('')
         : '<p style="font-size:24px">Toque em rolar!</p>'}</div>
-      <div>${controls}</div><p>${hint}</p></div>`;
+      <div>${controls}</div><p>${hint}</p></div>` + reactionsHtml();
     return;
   }
   // Mão de cartas: segredo + tesouros que possui (+ loja na fase de negociação)
@@ -1089,6 +1195,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   }
   ph.innerHTML = top + `
     <div class="banner">${S.finished ? '🏆 Fim do espetáculo!' : (myTurn ? '▶ Sua vez, ' + mine.name + '!' : (isOnline() ? 'Vez de ' + cur.name + ' — acompanhe pelo tabuleiro aqui em cima 🌐' : 'Vez de ' + cur.name + ' — olhe o telão 📺'))}</div>
+    ${reactionsHtml()}
     <div class="main-card">
       <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}">
       <h2>${mine.name} • ${profName(mine.profession)}</h2>
@@ -1143,39 +1250,56 @@ $('rulesTreasures').innerHTML = TREASURE_IDS.map(id => `<img src="${asset('tesou
 
 // ===== Áudios fixos (narração + público), sem custo por partida =====
 let soundOn = localStorage.getItem('circus-sound') !== 'off';
-let audioQueue = [], audioPlaying = false, rulesAudio = null;
+let audioQueue = [], audioPlaying = false, currentAudio = null, rulesAudio = null;
 let prevLogTop = null, prevStarted = false, prevFinished = false, prevTurn = -1;
 let profPhrasePlayed = new Set();
 function updateSoundBtn() { $('soundBtn').textContent = soundOn ? '🔊 Som ligado' : '🔇 Som desligado'; }
 function toggleSound() {
   soundOn = !soundOn;
   localStorage.setItem('circus-sound', soundOn ? 'on' : 'off');
-  if (!soundOn) { audioQueue = []; if (rulesAudio) { rulesAudio.pause(); rulesAudio = null; } }
+  if (!soundOn) {
+    audioQueue = [];
+    if (currentAudio) { currentAudio.onended = null; currentAudio.onerror = null; currentAudio.pause(); currentAudio = null; audioPlaying = false; }
+    if (rulesAudio) { rulesAudio.pause(); rulesAudio = null; }
+    if (S && S.phase === 'intro') {
+      const sig = S.code + ':' + S.introIndex;
+      stopIntroAudio();
+      if (isHost() || isOnlineHost()) introTimer = setTimeout(() => introAdvance(sig), 9000);
+    }
+  } else if (S && S.phase === 'intro') {
+    introPlayedSig = ''; render(); // ligou o som no meio da apresentação: toca a narração atual
+  }
   updateSoundBtn();
 }
 function enqueueAudio(name) {
-  if (!soundOn) return;
+  if (!soundOn || !audioHere()) return;
   audioQueue.push(asset('audios/' + name + '.mp3'));
   if (!audioPlaying) playNextAudio();
 }
 function playNextAudio() {
   const src = audioQueue.shift();
-  if (!src) { audioPlaying = false; return; }
+  if (!src) { audioPlaying = false; currentAudio = null; return; }
   audioPlaying = true;
   const a = new Audio(src);
+  currentAudio = a;
   a.onended = playNextAudio;
   a.onerror = playNextAudio;
-  a.play().catch(() => { audioPlaying = false; });
+  a.play().catch(() => { audioPlaying = false; currentAudio = null; });
 }
 function playRules() {
   if (rulesAudio) { rulesAudio.pause(); rulesAudio = null; return; }
+  // Dentro de uma sala, segue a mesma regra do modo (fora de sala, botão livre):
+  // telão/projetor só no telão; online e solo, no aparelho de cada jogador.
+  if (S && session && !audioHere()) { alert('No modo telão, a narração sai só no telão 📺'); return; }
   rulesAudio = new Audio(asset('audios/regras.mp3'));
   rulesAudio.onended = () => rulesAudio = null;
   rulesAudio.play().catch(() => rulesAudio = null);
 }
-// Eventos sonoros só no telão (host), detectados pelo histórico/estado
+// Eventos sonoros detectados pelo histórico/estado em todo aparelho;
+// quem realmente toca é decidido por audioHere() + soundOn no enqueueAudio:
+// telão/projetor só no telão; online e solo, no aparelho de cada jogador.
 function soundEvents() {
-  if (!S || !isHost()) return;
+  if (!S) return;
   if (S.started && !prevStarted && S.phase !== 'intro') { enqueueAudio('abertura'); enqueueAudio('publico-aplausos'); profPhrasePlayed = new Set(); }
   if (S.finished && !prevFinished) { enqueueAudio('vitoria'); enqueueAudio('publico-aplausos'); }
   if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) enqueueAudio('proximo-jogador');

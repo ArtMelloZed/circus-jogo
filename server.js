@@ -240,6 +240,7 @@ function createRoom(mode, presentation) {
     code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage'), presentation: !!presentation, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
     turn: 0, turnCount: 0, stageId: null, stageIds: [], complo: null, dice: [], rolls: 0, phase: 'lobby', pending: null,
     shop: [], deck: shuffle([...TREASURES]), domadorUsed: false, log: [], secretDeck: shuffle(SECRETS.map(x => x.id)), secretDiscard: [], ctx: {}, cagarTrap: null,
+    reactions: [], reactionSeq: 0,
   };
   rooms.set(room.code, room);
   log(room, room.mode === 'online' ? '🌐 Sala online criada. Compartilhe o código com a galera, cada um em sua casa!' : room.mode === 'solo' ? '🤖 Partida solo criada: você contra os robôs. Boa sorte!' : '🎪 Sala criada. Aguardando artistas entrarem com o código.');
@@ -442,7 +443,8 @@ else { const healAmt = c5 >= 3 ? 5 + (c5 - 3) : c5; heal(room, p, healAmt, 'dice
 function publicState(room, viewer) {
   return {
     code: room.code, mode: room.mode, presentation: !!room.presentation, introIndex: room.introIndex, hostPlayerId: room.hostPlayerId, started: room.started, finished: room.finished, winnerId: room.winnerId,
-    turn: room.turn, stageId: room.stageId, dice: room.dice, rolls: room.rolls, phase: room.phase,
+    turn: room.turn, turnCount: room.turnCount || 0, stageId: room.stageId, dice: room.dice, rolls: room.rolls, phase: room.phase,
+    reactions: room.reactions || [],
     pending: room.pending, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
     shop: room.shop.map(t => ({ id: t.id, name: t.name, price: t.price, text: t.text, kind: t.kind, only: t.only || null, img: treasureImg(t) })), stageIds: room.stageIds,
     log: room.log, professions: PROFESSIONS,
@@ -478,6 +480,7 @@ function startGame(room) {
   room.started = true; room.finished = false; room.winnerId = null; room.turn = 0; room.turnCount = 0;
   room.stageId = null; room.stageIds = []; room.complo = null; room.deck = shuffle([...TREASURES]); room.shop = [];
   room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null;
+  room.reactions = [];
   room._botCtxSeen = ''; room._botShopKey = ''; room._botShopActions = 0;
   room.players.forEach(p => { p.secret = null; p.secretRevealed = false; p.extraSecret = null; p.ciganaUsed = false;
     p.treasures = []; p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.stageTurns = 0; p.queenResist = 0; p.profession2 = null; });
@@ -792,6 +795,31 @@ function handleAction(body) {
     room.started = false; room.finished = false; room.winnerId = null; room.introIndex = null; room.stageId = null; room.stageIds = []; room.complo = null; room.shop = []; room.deck = shuffle([...TREASURES]); room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.phase = 'lobby'; room.pending = null;
     log(room, room.mode === 'online' ? '🔄 Sala reiniciada. Quem criou pode começar de novo.' : room.mode === 'solo' ? '🔄 Nova partida solo contra os robôs!' : '🔄 Sala reiniciada. O telão pode começar de novo.');
     if (room.mode === 'solo') { startGame(room); scheduleBots(room); }
+    return { state: publicState(room, me) };
+  }
+  if (type === 'playAgain') {
+    // Jogar de novo na tela de vitória: mesma trupe, partida nova na hora
+    // (profissões sorteadas de novo, como sempre; apresentação segue a escolha da sala).
+    if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala começa a revanche.' : 'Só o telão começa a revanche.');
+    if (!room.finished) throw new Error('A partida ainda não acabou.');
+    const profs = shuffle(PROFESSIONS.map(x => x.id));
+    room.players.forEach((p, i) => { p.profession = profs[i]; });
+    log(room, '🔄 Jogar de novo! Mesma trupe, profissões sorteadas outra vez. Que comece a revanche!');
+    startGame(room);
+    scheduleBots(room);
+    return { state: publicState(room, me) };
+  }
+  if (type === 'react') {
+    // Reação rápida da plateia: aparece pra todos, sem custo e sem mexer nas regras.
+    const kinds = { aplauso: '👏', risada: '😂', vaia: '👎', tomate: '🍅' };
+    if (!kinds[body.kind]) throw new Error('Reação desconhecida.');
+    if (!me && !isHost) throw new Error('Entre na sala primeiro.');
+    const who = me || { id: 'telao', name: 'Plateia' };
+    const now = Date.now();
+    if (who._lastReactAt && now - who._lastReactAt < 700) return { state: publicState(room, me) };
+    who._lastReactAt = now;
+    room.reactionSeq = (room.reactionSeq || 0) + 1;
+    room.reactions = [...(room.reactions || []), { id: room.reactionSeq, kind: body.kind, emoji: kinds[body.kind], name: who.name, at: now }].slice(-12);
     return { state: publicState(room, me) };
   }
 
