@@ -235,7 +235,7 @@ function newCode() {
   do { c = Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join(''); } while (rooms.has(c));
   return c;
 }
-function log(room, msg) { room.log.unshift(msg); room.log = room.log.slice(0, 60); }
+function log(room, msg) { room.log.unshift(msg); room.log = room.log.slice(0, 60); room.logSeq = (room.logSeq || 0) + 1; }
 
 function createRoom(mode, presentation) {
   const room = {
@@ -452,7 +452,7 @@ function publicState(room, viewer) {
     reactions: room.reactions || [],
     pending: room.pending, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
     shop: room.shop.map(t => ({ id: t.id, name: t.name, price: t.price, text: t.text, kind: t.kind, only: t.only || null, img: treasureImg(t) })), stageIds: room.stageIds,
-    log: room.log, professions: PROFESSIONS,
+    log: room.log, logSeq: room.logSeq || 0, professions: PROFESSIONS,
     players: room.players.map(p => ({
       id: p.id, name: p.name, isBot: !!p.isBot, profession: p.profession, profession2: p.profession2 || null, hp: p.hp, talent: p.talent,
       negotiation: p.negotiation, out: p.out, hasSecret: !!p.secret, secretRevealed: p.secretRevealed,
