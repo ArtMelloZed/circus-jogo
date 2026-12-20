@@ -401,6 +401,52 @@
   }
   body.projector .ring-scene { min-height:min(64vh,640px); }
   body.projector .stage-artist .pixel-char { width:min(500px,58vw); max-height:52vh; }
+
+  /* ===== Pódio final + dicas + volumes ===== */
+  .podium-wrap { text-align:center; }
+  .podium { display:flex; align-items:flex-end; justify-content:center; gap:clamp(8px,3vw,26px); margin:10px auto 4px; max-width:860px; }
+  .podium-slot { flex:1 1 0; max-width:250px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+  .podium-slot .pixel-char { width:min(210px,30vw); max-height:34vh; object-fit:contain; filter:drop-shadow(0 12px 12px #000c) drop-shadow(0 0 22px #ffd76a55); }
+  .podium-slot.first .pixel-char { width:min(260px,36vw); }
+  .podium-name { font-weight:bold; font-size:clamp(17px,3.4vw,24px); color:#fff3d6; text-shadow:0 2px 0 #7b001f,0 4px 12px #000; overflow-wrap:anywhere; }
+  .podium-prof { color:#ffe9c4; font-size:15px; }
+  .podium-block { width:100%; margin-top:8px; border:3px solid #ffd76a; border-bottom:none; border-radius:14px 14px 0 0;
+    background:linear-gradient(180deg,#8f0028,#3d000f); box-shadow:0 0 0 3px #7b001f,inset 0 2px 0 #ffd76a66;
+    display:flex; align-items:center; justify-content:center; font-size:clamp(30px,6vw,48px); font-weight:bold; color:#ffd76a; text-shadow:0 3px 0 #7b001f; }
+  .podium-block.p1 { height:118px; background:linear-gradient(180deg,#d4a017,#7a4d00); color:#fff3d6; }
+  .podium-block.p2 { height:84px; } .podium-block.p3 { height:58px; }
+  .award-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:12px; margin:16px auto 6px; max-width:980px; }
+  .award { border:3px solid #ffd76a; border-radius:16px; padding:12px; background:linear-gradient(165deg,#4d0a24,#20030f 75%);
+    box-shadow:0 0 0 3px #7b001f,0 10px 24px #000a; text-align:center; }
+  .award .award-title { color:#ffd76a; font-weight:bold; font-size:17px; }
+  .award .award-who { font-size:21px; font-weight:bold; color:#fff3d6; margin:4px 0; overflow-wrap:anywhere; }
+  .award .award-val { color:#ffe9c4; }
+  #tipBox { position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:60; width:min(520px,calc(100vw - 24px));
+    border:3px solid #ffd76a; border-radius:18px; padding:14px 16px; text-align:center;
+    background:linear-gradient(165deg,#4d0a24,#20030f 78%); box-shadow:0 0 0 3px #7b001f,0 16px 40px #000d; }
+  #tipBox .tip-title { font-weight:bold; color:#ffd76a; font-size:19px; }
+  #tipBox p { margin:6px 0 10px; color:#fff3d6; line-height:1.45; }
+  #soundPanel { max-width:560px; margin:10px auto 0; border:3px solid #ffd76a; border-radius:16px; padding:12px 16px;
+    background:linear-gradient(165deg,#4d0a24,#20030f 78%); box-shadow:0 0 0 3px #7b001f,0 12px 30px #000a; text-align:left; }
+  #soundPanel label { display:block; margin:10px 0; color:#fff3d6; font-weight:bold; }
+  #soundPanel input[type=range] { width:100%; accent-color:#ffd76a; }
+
+  /* Personagem inteiro no picadeiro/apresentação: sem corte de pés/corda, centrado */
+  .ring-scene { padding:30px clamp(18px,5vw,44px) 54px; }
+  .stage-artists { align-items:flex-end; justify-content:center; }
+  .stage-artist { width:100%; max-width:640px; min-width:0; padding:0 clamp(10px,4vw,34px); box-sizing:border-box; }
+  .stage-artist .pixel-char { width:min(340px,78vw); height:auto; max-height:52vh; object-fit:contain; object-position:center bottom;
+    margin:0 auto 20px; padding:0 8px 6px; box-sizing:border-box; }
+  .stage-artist .px-equilibrista { width:min(400px,84vw); }
+  @media (max-width:560px) {
+    .ring-scene { padding:22px 18px 46px; }
+    .stage-artist { padding:0 14px; }
+    .stage-artist .pixel-char { width:min(300px,76vw); max-height:46vh; margin-bottom:18px; }
+    .stage-artist .px-equilibrista { width:min(340px,82vw); }
+  }
+  body.projector .ring-scene { padding:34px 56px 60px; }
+  body.projector .stage-artist .pixel-char { width:min(500px,54vw); max-height:54vh; margin-bottom:24px; }
+  body.projector .stage-artist .px-equilibrista { width:min(580px,60vw); }
 </style>
 </head>
 <body>
@@ -408,7 +454,13 @@
   <div class="lights">★ ★ ★ ★ ★ ★ ★</div>
   <h1>CIRCUS</h1>
   <div class="credit">Criado por Adriano e Arthur</div>
-  <button id="soundBtn" onclick="toggleSound()"><img class="px-icon" data-icon="som" alt="">Som ligado</button><button id="leaveBtn" class="leave hidden" onclick="leaveRoom()"><img class="px-icon" data-icon="sair" alt="">Sair desta sala</button><button onclick="document.getElementById('rulesCard').scrollIntoView({behavior:'smooth'})"><img class="px-icon" data-icon="regras" alt="">Regras</button>
+  <button id="soundBtn" onclick="toggleSound()"><img class="px-icon" data-icon="som" alt="">Som ligado</button><button id="leaveBtn" class="leave hidden" onclick="leaveRoom()"><img class="px-icon" data-icon="sair" alt="">Sair desta sala</button><button onclick="toggleSoundPanel()"><img class="px-icon" data-icon="microfone" alt="">Volumes</button><button onclick="document.getElementById('rulesCard').scrollIntoView({behavior:'smooth'})"><img class="px-icon" data-icon="regras" alt="">Regras</button>
+  <div id="soundPanel" class="hidden">
+    <label><img class="px-icon" data-icon="microfone" alt="">Narração do mestre de cerimônia <span id="narrationVolLabel"></span>
+      <input type="range" id="narrationVol" min="0" max="100" step="5" oninput="setVolumes()"></label>
+    <label><img class="px-icon" data-icon="aplauso" alt="">Efeitos e sons do público <span id="fxVolLabel"></span>
+      <input type="range" id="fxVol" min="0" max="100" step="5" oninput="setVolumes()"></label>
+  </div>
 </header>
 <main>
   <div class="err" id="err"></div>
@@ -430,14 +482,14 @@
           <option value="1">1 robô</option><option value="2">2 robôs</option>
           <option value="3" selected>3 robôs</option><option value="4">4 robôs</option><option value="5">5 robôs</option>
         </select></label>
-        <label class="intro-label"><input type="checkbox" id="soloPresentation"> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
+        <label class="intro-label"><input type="checkbox" id="soloPresentation" checked> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
         <button class="gold" onclick="createSolo()"><img class="px-icon" data-icon="dado" alt="">Entrar no picadeiro</button>
       </div>
       <div class="mode-card">
         <div class="mode-art"><img class="wide" data-asset="personagens/picadeiro-fundo.webp" alt="Picadeiro no telão"></div>
         <h3>Telão + celulares</h3>
         <p>O computador do projetor cria a sala e mostra o espetáculo. Cada artista entra pelo próprio celular com o código.</p>
-        <label class="intro-label"><input type="checkbox" id="stagePresentation"> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
+        <label class="intro-label"><input type="checkbox" id="stagePresentation" checked> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
         <button class="gold" onclick="createRoom()"><img class="px-icon" data-icon="telao" alt="">Criar sala no telão</button>
         <button onclick="playRules()"><img class="px-icon" data-icon="som" alt="">Ouvir as regras</button>
       </div>
@@ -446,7 +498,7 @@
         <h3>Online, cada um em sua casa</h3>
         <p>Sem projetor: você cria a sala, compartilha o código e todo mundo joga do próprio aparelho vendo o tabuleiro.</p>
         <input id="onlineName" placeholder="Seu nome">
-        <label class="intro-label"><input type="checkbox" id="onlinePresentation"> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
+        <label class="intro-label"><input type="checkbox" id="onlinePresentation" checked> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
         <button class="gold" onclick="createOnline()"><img class="px-icon" data-icon="circo" alt="">Criar sala online</button>
       </div>
       <div class="mode-card">
@@ -477,6 +529,7 @@
     <div class="banner" id="banner"></div>
     <div id="reactionBar"></div>
     <div class="card hidden" id="introBox"></div>
+    <div class="card hidden" id="podiumBox"></div>
     <div class="card stage" id="stageBox"></div>
     <div class="card" id="diceBox">
       <div class="dice" id="dice"></div>
@@ -496,12 +549,13 @@
   <section id="phone" class="hidden"></section>
   <div id="turnAlert" class="hidden" role="alert"></div>
   <div id="reactionLayer" aria-hidden="true"></div>
+  <div id="tipBox" class="hidden" role="dialog" aria-label="Dica rápida"></div>
   <div id="cardZoom" class="hidden" onclick="if (event.target === this) closeTreasureZoom()"></div>
   <section class="card" id="rulesCard">
     <details>
       <summary><img class="px-icon" data-icon="regras" alt="">Regras</summary>
       <p><button class="gold" onclick="playRules()"><img class="px-icon" data-icon="som" alt="">Ouvir as regras</button></p>
-      <p><b>Apresentação:</b> quem cria a sala pode ligar a <b>apresentação dos artistas</b>: antes da partida, cada artista é apresentado um por vez, com o bonequinho, a habilidade explicada e narração engraçada do apresentador. Dá pra pular ou avançar; sem apresentação, o jogo começa direto.</p>
+      <p><b>Apresentação:</b> a <b>apresentação dos artistas</b> vem <b>ligada por padrão</b> ao criar a sala (dá pra desligar): antes da partida, cada artista é apresentado um por vez, com o bonequinho, a habilidade explicada e narração engraçada do apresentador. Dá pra pular ou avançar; sem apresentação, o jogo começa direto.</p>
       <p><b>Modos:</b> telão + celulares no mesmo lugar, <b>online, cada um em sua casa</b> — quem cria compartilha o código e todos veem o tabuleiro no próprio aparelho — ou <b>sozinho contra robôs</b>, pra testar sem depender de ninguém.</p>
       <p><b>Som:</b> no modo <b>telão/projetor</b>, a narração e os sons do público saem <b>só no telão</b>, nunca nos celulares dos jogadores. No <b>online</b> e no <b>sozinho contra robôs</b>, a narração e os sons saem <b>no aparelho de cada jogador</b>. Em todos os modos, o botão de som de cada aparelho manda no som dele.</p>
       <p><b>Plateia e sua vez:</b> quando chega a sua vez, o celular mostra um aviso bem grande e vibra. A qualquer momento, toque nos botões de reação da plateia para reagir como plateia: a reação aparece flutuando na tela de todo mundo, sem custo. No fim, <b>Jogar de novo</b> começa a revanche na hora com a mesma trupe.</p>
@@ -839,6 +893,8 @@ function render() {
   refreshTreasureZoom();
   checkTurnAlert();
   renderReactions();
+  renderPodium();
+  renderTips();
   // Barra de reações: no telão fica no tabuleiro; online/solo e celular, na mão do jogador.
   $('reactionBar').innerHTML = isOnline() ? '' : reactionsHtml();
   $('home').classList.add('hidden');
@@ -1074,7 +1130,7 @@ function playIntroNarration(p, sig) {
     if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000);
     return;
   }
-  introAudio = new Audio(asset('audios/apresentacao-' + p.profession + '.mp3'));
+  introAudio = new Audio(asset('audios/apresentacao-' + p.profession + '.mp3')); introAudio.volume = narrationVol;
   introAudio.onended = () => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 700); };
   introAudio.onerror = () => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000); };
   introAudio.play().catch(() => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000); });
@@ -1138,7 +1194,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     shopHtml = '<h3 style="text-align:center">' + icon('moeda') + 'Tesouros na mesa — toque numa carta para ampliar e comprar</h3><div class="hand" style="flex-wrap:wrap">' +
       S.shop.map((t, i) => treasureCard(t, 'shop', i, 'mini')).join('') + '</div>';
   }
-  ph.innerHTML = top + `
+  ph.innerHTML = top + (S.finished ? '<div class="card">' + podiumHtml() + '</div>' : '') + `
     <div class="banner">${S.finished ? '🏆 Fim do espetáculo!' : (myTurn ? '▶ Sua vez, ' + mine.name + '!' : (isOnline() ? 'Vez de ' + cur.name + ' — acompanhe pelo tabuleiro aqui em cima 🌐' : 'Vez de ' + cur.name + ' — olhe o telão 📺'))}</div>
     ${reactionsHtml()}
     <div class="main-card">
@@ -1193,6 +1249,106 @@ $('rulesProfs').innerHTML = PROFS.map(id => `<img src="${profImg(id)}" alt="${id
 $('rulesTreasures').innerHTML = TREASURE_IDS.map(id => `<img src="${asset('tesouros/tesouro-' + id + '.jpg')}" alt="Tesouro ${id}">`).join('');
 
 
+/* ===== Pódio final com estatísticas engraçadas ===== */
+function podiumRanking() {
+  return [...S.players].sort((a, b) =>
+    (b.id === S.winnerId) - (a.id === S.winnerId) || b.talent - a.talent || b.hp - a.hp || (a.out - b.out));
+}
+function awardHtml(iconName, title, player, value) {
+  if (!player) return '';
+  return `<div class="award"><div class="award-title">${icon(iconName)}${title}</div>
+    <div class="award-who">${player.name}</div><div class="award-val">${value}</div></div>`;
+}
+function podiumHtml() {
+  if (!S || !S.finished) return '';
+  const rank = podiumRanking();
+  const order = [rank[1], rank[0], rank[2]].filter(Boolean);
+  const places = rank[1] ? [2, 1, 3] : [1];
+  const slots = order.map((p, i) => {
+    const place = places[i];
+    return `<div class="podium-slot ${place === 1 ? 'first' : ''}">
+      ${place === 1 ? '<div style="font-size:clamp(30px,6vw,46px)">👑</div>' : ''}
+      ${pixelArt(p.profession || 'ajudante-de-picadeiro')}
+      <div class="podium-name">${p.name}</div>
+      <div class="podium-prof">${profLabel(p)} • ${icon('estrela')}${p.talent} talentos • ${icon('coracao')}${p.hp}/10</div>
+      <div class="podium-block p${place}">${place}º</div></div>`;
+  }).join('');
+  const best = (fn) => [...S.players].sort((a, b) => fn(b) - fn(a))[0];
+  const stt = p => p.stats || {};
+  const sab = best(p => stt(p).sabotageDamage || 0);
+  const tom = best(p => stt(p).tomatoesTaken || 0);
+  const buy = best(p => stt(p).treasuresBought || 0);
+  const stage = best(p => (stt(p).stageTurns || 0) * 10 + (stt(p).stageEntries || 0));
+  const triple = best(p => (stt(p).bestTripleCount || 0) * 10 + (stt(p).bestTripleValue || 0));
+  const react = best(p => stt(p).reactions || 0);
+  const secret = best(p => stt(p).secretsUsed || 0);
+  const awards = [
+    (stt(sab).sabotageDamage > 0) ? awardHtml('tomate', 'Rei/Reina da Tomatada', sab, stt(sab).sabotageDamage + ' de dano de sabotagem em ' + stt(sab).sabotageHits + ' ataques') : '',
+    (stt(tom).tomatoesTaken > 0) ? awardHtml('tomate', 'Alvo Favorito da Plateia', tom, 'levou ' + stt(tom).tomatoesTaken + ' de tomate/dano de sabotagem') : '',
+    (stt(buy).treasuresBought > 0) ? awardHtml('moeda', 'Mão Aberta do Picadeiro', buy, 'comprou ' + stt(buy).treasuresBought + ' tesouro(s), gastando ' + stt(buy).treasureSpent + ' negociações') : '',
+    ((stt(stage).stageTurns || 0) + (stt(stage).stageEntries || 0) > 0) ? awardHtml('estrela', 'Dono(a) do Picadeiro', stage, (stt(stage).stageTurns || 0) + ' turno(s) no palco e ' + (stt(stage).stageEntries || 0) + ' entrada(s)') : '',
+    (stt(triple).bestTripleCount >= 3) ? awardHtml('dado', 'Maior Trinca da Noite', triple, stt(triple).bestTripleCount + ' dados de ' + stt(triple).bestTripleValue) : '',
+    (stt(react).reactions > 0) ? awardHtml('aplauso', 'Plateia Mais Animada', react, stt(react).reactions + ' reação(ões) da plateia') : '',
+    (stt(secret).secretsUsed > 0) ? awardHtml('chave', 'Mestre dos Segredos', secret, 'usou ' + stt(secret).secretsUsed + ' segredo(s)') : '',
+  ].join('');
+  const rest = rank.slice(3).map((p, i) => `<div>${i + 4}º ${p.name} — ${profLabel(p)} • ${p.talent} talentos</div>`).join('');
+  return `<div class="podium-wrap"><h2>${icon('circo','lg')}Pódio do espetáculo</h2>
+    <div class="podium">${slots}</div>${rest}
+    ${awards ? '<h3>🏅 Prêmios da noite</h3><div class="award-grid">' + awards + '</div>' : ''}</div>`;
+}
+function renderPodium() {
+  const box = $('podiumBox'); if (!box) return;
+  if (!S || !S.finished || S.phase === 'intro' || me()) { box.classList.add('hidden'); box.innerHTML = ''; return; } // jogador vê o pódio na própria mão; telão vê aqui
+  box.innerHTML = podiumHtml();
+  box.classList.remove('hidden');
+}
+
+/* ===== Dicas rápidas só na primeira partida neste aparelho ===== */
+const TIPS = [
+  { title: '🎲 Guardar dado', text: 'Na sua vez, toque nos dados que quer guardar antes de rolar de novo. Dado guardado fica com borda dourada e não muda.' },
+  { title: '✔ Confirmar a jogada', text: 'Quando estiver feliz com os dados, toque em Confirmar jogada. Aí o jogo resolve talentos, moedas, corações e tomates.' },
+  { title: '🪙 Comprar tesouro', text: 'Moeda dourada é negociação. Na fase de negociação, toque num tesouro da mesa para ampliar, ler tudo e comprar pelo custo da carta.' },
+  { title: '🤫 Seu segredo', text: 'Começando o turno no picadeiro, você pode pegar uma carta de segredo. Ela fica só no seu aparelho: segure para espiar e use quando o gatilho acontecer.' },
+];
+let tipStep = 0;
+function tipsDone() { return localStorage.getItem('circus-tips-done') === '1'; }
+function finishTips() { localStorage.setItem('circus-tips-done', '1'); const b = $('tipBox'); if (b) { b.classList.add('hidden'); b.innerHTML = ''; } }
+function nextTip() { tipStep += 1; if (tipStep >= TIPS.length) finishTips(); else renderTips(true); }
+function renderTips(force) {
+  const box = $('tipBox'); if (!box) return;
+  if (tipsDone() || !S || !S.started || S.finished || S.phase === 'intro' || !me()) {
+    if (!force) { box.classList.add('hidden'); }
+    return;
+  }
+  const tip = TIPS[Math.min(tipStep, TIPS.length - 1)];
+  box.innerHTML = `<div class="tip-title">${tip.title}</div><p>${tip.text}</p>
+    <div style="color:#ffe9c4;font-size:14px">Dica ${tipStep + 1} de ${TIPS.length} — só aparece na primeira partida</div>
+    <button class="gold" onclick="nextTip()">${tipStep >= TIPS.length - 1 ? 'Entendi, bora jogar!' : 'Entendi, próxima'}</button>
+    <button onclick="finishTips()">Pular dicas</button>`;
+  box.classList.remove('hidden');
+}
+
+/* ===== Volumes separados: narração x efeitos/público ===== */
+let narrationVol = Math.min(1, Math.max(0, Number(localStorage.getItem('circus-vol-narration') ?? 100) / 100));
+let fxVol = Math.min(1, Math.max(0, Number(localStorage.getItem('circus-vol-fx') ?? 80) / 100));
+function toggleSoundPanel() { $('soundPanel').classList.toggle('hidden'); syncVolumeUI(); }
+function syncVolumeUI() {
+  const n = $('narrationVol'), f = $('fxVol'); if (!n || !f) return;
+  n.value = Math.round(narrationVol * 100); f.value = Math.round(fxVol * 100);
+  $('narrationVolLabel').textContent = Math.round(narrationVol * 100) + '%';
+  $('fxVolLabel').textContent = Math.round(fxVol * 100) + '%';
+}
+function setVolumes() {
+  narrationVol = Number($('narrationVol').value) / 100;
+  fxVol = Number($('fxVol').value) / 100;
+  localStorage.setItem('circus-vol-narration', String(Math.round(narrationVol * 100)));
+  localStorage.setItem('circus-vol-fx', String(Math.round(fxVol * 100)));
+  if (currentAudio) currentAudio.volume = currentAudio._volKind === 'fx' ? fxVol : narrationVol;
+  if (rulesAudio) rulesAudio.volume = narrationVol;
+  if (introAudio) introAudio.volume = narrationVol;
+  syncVolumeUI();
+}
+
 // ===== Áudios fixos (narração + público), sem custo por partida =====
 let soundOn = localStorage.getItem('circus-sound') !== 'off';
 let audioQueue = [], audioPlaying = false, currentAudio = null, rulesAudio = null;
@@ -1220,18 +1376,18 @@ function toggleSound() {
 // respeitando o botão de som e a regra de áudio por modo (audioHere).
 function playFx(name) {
   if (!soundOn || !audioHere()) return;
-  try { const a = new Audio(asset('audios/' + name + '.mp3')); a.volume = 0.8; a.play().catch(() => {}); } catch (e) {}
+  try { const a = new Audio(asset('audios/' + name + '.mp3')); a.volume = fxVol; a.play().catch(() => {}); } catch (e) {}
 }
 function enqueueAudio(name) {
   if (!soundOn || !audioHere()) return;
-  audioQueue.push(asset('audios/' + name + '.mp3'));
+  audioQueue.push({ src: asset('audios/' + name + '.mp3'), kind: name.startsWith('publico-') ? 'fx' : 'narration' });
   if (!audioPlaying) playNextAudio();
 }
 function playNextAudio() {
-  const src = audioQueue.shift();
-  if (!src) { audioPlaying = false; currentAudio = null; return; }
+  const item = audioQueue.shift();
+  if (!item) { audioPlaying = false; currentAudio = null; return; }
   audioPlaying = true;
-  const a = new Audio(src);
+  const a = new Audio(item.src || item); a._volKind = item.kind || 'narration'; a.volume = a._volKind === 'fx' ? fxVol : narrationVol;
   currentAudio = a;
   a.onended = playNextAudio;
   a.onerror = playNextAudio;
@@ -1242,7 +1398,7 @@ function playRules() {
   // Dentro de uma sala, segue a mesma regra do modo (fora de sala, botão livre):
   // telão/projetor só no telão; online e solo, no aparelho de cada jogador.
   if (S && session && !audioHere()) { alert('No modo telão, a narração sai só no telão 📺'); return; }
-  rulesAudio = new Audio(asset('audios/regras.mp3'));
+  rulesAudio = new Audio(asset('audios/regras.mp3')); rulesAudio.volume = narrationVol;
   rulesAudio.onended = () => rulesAudio = null;
   rulesAudio.play().catch(() => rulesAudio = null);
 }
@@ -1290,6 +1446,7 @@ function soundEvents() {
   prevLogTop = top; prevStarted = S.started && S.phase !== 'intro'; prevFinished = S.finished; prevTurn = S.turn;
 }
 updateSoundBtn();
+syncVolumeUI();
 
 renderResume();
 </script>

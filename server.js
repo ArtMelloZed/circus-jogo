@@ -108,6 +108,8 @@ const treasureImg = t => 'tesouros/tesouro-' + t.id + '.jpg';
 function hasProf(p, id) { return !!p && (p.profession === id || p.profession2 === id); }
 function hasTreasure(p, id) { return !!p && (p.treasures || []).some(t => t.id === id && t.active); }
 function inStage(room, p) { return !!p && (room.stageIds || []).includes(p.id); }
+function freshStats() { return { sabotageDamage:0, sabotageHits:0, tomatoesTaken:0, damageTaken:0, treasuresBought:0, treasureSpent:0, stageEntries:0, stageTurns:0, bestTripleCount:0, bestTripleValue:0, secretsUsed:0, reactions:0, healed:0 }; }
+function st(p) { if (!p.stats) p.stats = freshStats(); return p.stats; }
 function gainTalent(room, p, amount, ring) {
   if (amount <= 0) return 0;
   let gain = amount;
@@ -237,7 +239,7 @@ function log(room, msg) { room.log.unshift(msg); room.log = room.log.slice(0, 60
 
 function createRoom(mode, presentation) {
   const room = {
-    code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage'), presentation: !!presentation, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
+    code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage'), presentation: presentation !== false, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
     turn: 0, turnCount: 0, stageId: null, stageIds: [], complo: null, dice: [], rolls: 0, phase: 'lobby', pending: null,
     shop: [], deck: shuffle([...TREASURES]), domadorUsed: false, log: [], secretDeck: shuffle(SECRETS.map(x => x.id)), secretDiscard: [], ctx: {}, cagarTrap: null,
     reactions: [], reactionSeq: 0,
@@ -283,7 +285,7 @@ function drawSecret(room, p, guard) {
 }
 function heal(room, p, amount, source) {
   if (p.out || amount <= 0) return;
-  p.hp = Math.min(10, p.hp + amount);
+  const before = p.hp; p.hp = Math.min(10, p.hp + amount); st(p).healed += Math.max(0, p.hp - before);
   room.ctx.lastHeal = { playerId: p.id, amount, source };
 }
 
@@ -300,6 +302,8 @@ function damage(room, p, amount, source, attackerId) {
   if (hasTreasure(p, 'tapa-buraco')) amount = Math.max(0, amount - 1);
   if (amount <= 0) return;
   p.hp -= amount;
+  st(p).damageTaken += amount;
+  if (source === 'sabotage') { st(p).tomatoesTaken += amount; if (attacker) { st(attacker).sabotageDamage += amount; st(attacker).sabotageHits += 1; } }
   if (source === 'sabotage') room.ctx.lastDamage = { victimId: p.id, attackerId: attackerId || null, amount };
   if (p.hp <= 0) {
     if (p.secret === 'a-fenix') {
@@ -350,7 +354,7 @@ function beginTurn(room) {
   const p = current(room);
   room.ctx.caiUsedTurn = false;
   if (inStage(room, p)) {
-    p.stageTurns = (p.stageTurns || 0) + 1;
+    p.stageTurns = (p.stageTurns || 0) + 1; st(p).stageTurns += 1;
     if (hasTreasure(p, 'queen-kong')) p.queenResist = (p.queenResist || 0) + 1;
     room.phase = 'stageChoice';
     room.pending = { type: 'stageChoice', playerId: p.id };
@@ -364,7 +368,7 @@ function profName(id) { const p = PROFESSIONS.find(x => x.id === id); return p ?
 
 function enterStage(room, p) {
   if (!room.stageIds.includes(p.id)) room.stageIds.push(p.id);
-  room.stageId = room.stageIds[0]; p.talent += 1; p.stageTurns = 0; p.queenResist = 0;
+  room.stageId = room.stageIds[0]; p.talent += 1; p.stageTurns = 0; p.queenResist = 0; st(p).stageEntries += 1;
   room.ctx.lastEnter = { playerId: p.id };
   log(room, `🎪 ${p.name} entrou no picadeiro: +1 talento.`);
   if (room.cagarTrap && room.cagarTrap !== p.id) {
@@ -385,6 +389,7 @@ function leaveStage(room, p) {
 function resolveDice(room) {
   const p = current(room);
   const count = v => room.dice.filter(d => d.v === v).length;
+  [1,2,3,4,5,6].forEach(v => { const c = count(v); if (c >= 3 && (c > st(p).bestTripleCount || (c === st(p).bestTripleCount && v > st(p).bestTripleValue))) { st(p).bestTripleCount = c; st(p).bestTripleValue = v; } });
   const msgs = [];
   [1, 2, 3].forEach(v => {
     const c = count(v);
@@ -452,7 +457,7 @@ function publicState(room, viewer) {
       id: p.id, name: p.name, isBot: !!p.isBot, profession: p.profession, profession2: p.profession2 || null, hp: p.hp, talent: p.talent,
       negotiation: p.negotiation, out: p.out, hasSecret: !!p.secret, secretRevealed: p.secretRevealed,
       secret: ((viewer && viewer.id === p.id) || p.secretRevealed) && p.secret ? { ...secretById(p.secret), img: 'segredos/segredo-' + p.secret + '.jpg' } : null,
-      treasures: viewer && viewer.id === p.id ? (p.treasures || []) : [], treasureCount: (p.treasures || []).length,
+      treasures: viewer && viewer.id === p.id ? (p.treasures || []) : [], treasureCount: (p.treasures || []).length, stats: st(p),
     })),
   };
 }
@@ -469,7 +474,7 @@ function joinPlayer(room, nameRaw, isBot) {
   const taken = room.players.map(p => p.profession);
   const free = PROFESSIONS.filter(x => !taken.includes(x.id));
   const profession = free[Math.floor(Math.random() * free.length)].id;
-  const player = { id: uid(), token: uid(), name, isBot: !!isBot, profession, hp: 10, talent: 0, negotiation: 0, out: false, secret: null, secretRevealed: false, extraSecret: null, ciganaUsed: false, treasures: [], stageTurns: 0, queenResist: 0 };
+  const player = { id: uid(), token: uid(), name, isBot: !!isBot, profession, hp: 10, talent: 0, negotiation: 0, out: false, secret: null, secretRevealed: false, extraSecret: null, ciganaUsed: false, treasures: [], stageTurns: 0, queenResist: 0, stats: freshStats() };
   room.players.push(player);
   log(room, `${isBot ? '🤖' : '🎭'} ${name} entrou na trupe como ${profName(profession)}.`);
   return player;
@@ -483,7 +488,7 @@ function startGame(room) {
   room.reactions = [];
   room._botCtxSeen = ''; room._botShopKey = ''; room._botShopActions = 0;
   room.players.forEach(p => { p.secret = null; p.secretRevealed = false; p.extraSecret = null; p.ciganaUsed = false;
-    p.treasures = []; p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.stageTurns = 0; p.queenResist = 0; p.profession2 = null; });
+    p.treasures = []; p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.stageTurns = 0; p.queenResist = 0; p.profession2 = null; p.stats = freshStats(); });
   refillShop(room);
   if (room.presentation && room.players.length) {
     room.phase = 'intro'; room.introIndex = 0; room.dice = []; room.rolls = 0; room.pending = null;
@@ -817,7 +822,7 @@ function handleAction(body) {
     const who = me || { id: 'telao', name: 'Plateia' };
     const now = Date.now();
     if (who._lastReactAt && now - who._lastReactAt < 700) return { state: publicState(room, me) };
-    who._lastReactAt = now;
+    who._lastReactAt = now; if (me) st(me).reactions += 1;
     room.reactionSeq = (room.reactionSeq || 0) + 1;
     room.reactions = [...(room.reactions || []), { id: room.reactionSeq, kind: body.kind, emoji: kinds[body.kind], name: who.name, at: now }].slice(-12);
     return { state: publicState(room, me) };
@@ -885,7 +890,7 @@ function handleAction(body) {
     if (!t) throw new Error('Tesouro inválido.');
     if (me.negotiation < t.price) throw new Error('Negociação insuficiente.');
     if (t.only && !hasProf(me, t.only)) throw new Error(`Esta carta é apenas para ${profName(t.only)}.`);
-    me.negotiation -= t.price;
+    me.negotiation -= t.price; st(me).treasuresBought += 1; st(me).treasureSpent += t.price;
     log(room, `🛒 ${me.name} comprou ${t.name} por ${t.price} negociações.`); room.ctx.lastBuy = { buyerId: me.id, name: t.name, text: t.text, price: t.price };
     (me.treasures = me.treasures || []).push({ id: t.id, name: t.name, text: t.text, price: t.price, kind: t.kind, img: treasureImg(t), active: t.kind === 'manter' });
     applyTreasure(room, me, t, body);
@@ -914,7 +919,7 @@ function handleAction(body) {
     if (!me.secret) throw new Error('Você não tem segredo.');
     const id = me.secret, ctx = room.ctx || {};
     const target = body.targetId ? byId(room, body.targetId) : null;
-    const consume = msg => { discardSecret(room, me); log(room, msg); room.ctx.lastSecretUsed = { playerId: me.id, secretId: id }; };
+    const consume = msg => { st(me).secretsUsed += 1; discardSecret(room, me); log(room, msg); room.ctx.lastSecretUsed = { playerId: me.id, secretId: id }; };
     if (id === 'a-verdadeira-sabotagem') {
       if (!ctx.lastDamage || ctx.lastDamage.victimId !== me.id || !ctx.lastDamage.attackerId) throw new Error('Use ao receber dano de sabotagem.');
       const atk = byId(room, ctx.lastDamage.attackerId), amt = ctx.lastDamage.amount;
