@@ -852,7 +852,7 @@ function renderReactions() {
     el.innerHTML = '<span class="fr-emoji">' + r.emoji + '</span><span class="fr-name">' + r.name + '</span>';
     $('reactionLayer').appendChild(el);
     setTimeout(() => el.remove(), 3500);
-    if (REACTION_SOUNDS[r.kind]) enqueueAudio(REACTION_SOUNDS[r.kind]);
+    if (REACTION_SOUNDS[r.kind]) playFx(REACTION_SOUNDS[r.kind]);
   });
   if (seenReactions.size > 200) seenReactions = new Set(list.map(r => r.id));
 }
@@ -1382,10 +1382,14 @@ function toggleSound() {
 }
 // Efeitos sonoros curtos de desenho animado/circo: tocam na hora, discretos,
 // respeitando o botão de som e a regra de áudio por modo (audioHere).
-function playFx(name) {
+function playFx(name, delay) {
   if (!soundOn || !audioHere()) return;
-  try { const a = new Audio(asset('audios/' + name + '.mp3')); a.volume = fxVol; a.play().catch(() => {}); } catch (e) {}
+  const go = () => { try { const a = new Audio(asset('audios/' + name + '.mp3')); a.volume = fxVol; a.play().catch(() => {}); } catch (e) {} };
+  if (delay) setTimeout(go, delay); else go();
 }
+// Sons da plateia tocam na hora, junto com a narração (sem entrar na fila,
+// senão o aplauso chegava minutos depois do lance e ninguém ouvia).
+function playCrowd(name, delay) { playFx(name, delay || 0); }
 function enqueueAudio(name) {
   if (!soundOn || !audioHere()) return;
   audioQueue.push({ src: asset('audios/' + name + '.mp3'), kind: name.startsWith('publico-') ? 'fx' : 'narration' });
@@ -1416,7 +1420,7 @@ function enqueueNarration(event) {
   if (!soundOn || !audioHere()) return;
   // Robôs jogam rápido: se a fila já está cheia, pula a fala de turno pra
   // narração não ficar atrasada em relação ao jogo.
-  if (event === 'proximo-jogador' && audioQueue.length >= 2) return;
+  if (audioQueue.length >= 3 && event !== 'vitoria' && event !== 'abertura') return;
   enqueueAudio(pickNarration(event));
 }
 function enqueueProfPhrase(profession) {
@@ -1449,46 +1453,56 @@ function playRules() {
 // Eventos sonoros detectados pelo histórico/estado em todo aparelho;
 // quem realmente toca é decidido por audioHere() + soundOn no enqueueAudio:
 // telão/projetor só no telão; online e solo, no aparelho de cada jogador.
+let prevLogSeq = null, prevLogCode = '';
 function soundEvents() {
   if (!S) return;
-  if (S.started && !S.finished && prevFinished && S.phase !== 'intro') { resetNarrationBags(); enqueueNarration('abertura'); enqueueAudio('publico-aplausos'); prevStarted = true; }
-  if (S.started && !prevStarted && S.phase !== 'intro') { resetNarrationBags(); enqueueNarration('abertura'); enqueueAudio('publico-aplausos'); }
-  if (S.finished && !prevFinished) { playFx('fx-tambor'); enqueueNarration('vitoria'); enqueueAudio('publico-aplausos'); }
+  if (prevLogCode !== S.code) { prevLogCode = S.code; prevLogSeq = null; prevStarted = false; prevFinished = false; prevTurn = -1; }
+  if (S.started && !S.finished && prevFinished && S.phase !== 'intro') { resetNarrationBags(); enqueueNarration('abertura'); playCrowd('publico-aplausos', 400); prevStarted = true; }
+  if (S.started && !prevStarted && S.phase !== 'intro') { resetNarrationBags(); enqueueNarration('abertura'); playCrowd('publico-aplausos', 400); }
+  if (S.finished && !prevFinished) { playFx('fx-tambor'); playFx('fx-fanfarra', 900); playCrowd('publico-aplausos', 1000); playCrowd('publico-aplausos', 3200); enqueueNarration('vitoria'); }
   if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) enqueueNarration('proximo-jogador');
-  const top = S.log && S.log[0];
-  if (top && top !== prevLogTop && prevLogTop !== null) {
-    const stage = S.players.find(p => p.id === S.stageId);
-    if (top.includes('entrou no picadeiro') || top.includes('obrigado a se retirar')) {
-      const prof = stage && stage.profession;
-      profEntryCount[prof] = (profEntryCount[prof] || 0) + 1;
-      if (prof && profEntryCount[prof] % 2 === 1) enqueueProfPhrase(prof);
-      else enqueueNarration('entrada-picadeiro');
-      playFx('fx-fanfarra'); enqueueAudio('publico-aplausos');
-    } else if (top.includes('sabotou')) {
-      playFx('fx-slide-whistle'); setTimeout(() => playFx('fx-tomate'), 350);
-      enqueueNarration('sabotagem'); enqueueAudio('publico-espanto');
-    } else if (top.includes('comprou') && top.includes('🛒')) {
-      playFx('fx-prato'); setTimeout(() => playFx('fx-moeda'), 200);
-      enqueueNarration('compra-tesouro');
-    } else if (top.includes('trinca') || top.includes('Trinca')) {
-      playFx('fx-boing'); enqueueNarration('trinca'); enqueueAudio('publico-risada');
-    } else if (top.includes('saiu do espetáculo')) {
-      playFx('fx-falha'); enqueueAudio('publico-vaia');
-    } else if (top.includes('voltou ao camarim') || top.includes('saiu sob aplausos')) {
-      playFx('fx-sair');
-    } else if (top.includes('trocou 2 negociações por 1 de saúde') || top.includes('renasceu') || top.includes('continua viva')) {
-      playFx('fx-curar');
-    } else if (top.includes('queimou os tesouros')) {
-      playFx('fx-moeda');
-    } else if (top.includes('revelou') && top.includes('segredo') || top.includes('Se Eu Fosse Você') || top.includes('Chega de Gracinhas')) {
-      playFx('fx-segredo');
-    } else if (top.includes('rolou (')) {
-      playFx('fx-dados');
-    } else if (top.includes('ganhou') && top.includes('talento')) {
-      playFx('fx-sucesso');
-    }
+  const seq = S.logSeq || 0;
+  if (prevLogSeq === null) { prevLogSeq = seq; }
+  else if (seq > prevLogSeq) {
+    const fresh = (S.log || []).slice(0, Math.min(seq - prevLogSeq, (S.log || []).length)).reverse();
+    prevLogSeq = seq;
+    fresh.forEach((top, i) => {
+      const d = i * 220; // espaça os efeitos quando vários lances chegam juntos
+      const stage = S.players.find(p => p.id === S.stageId);
+      if (top.includes('entrou no picadeiro') || top.includes('obrigado a se retirar')) {
+        const prof = stage && stage.profession;
+        profEntryCount[prof] = (profEntryCount[prof] || 0) + 1;
+        if (prof && profEntryCount[prof] % 2 === 1) enqueueProfPhrase(prof);
+        else enqueueNarration('entrada-picadeiro');
+        playFx('fx-fanfarra', d); playCrowd('publico-aplausos', d + 250);
+      } else if (top.includes('sabotou') || top.includes('Trinca de 6')) {
+        playFx('fx-slide-whistle', d); playFx('fx-tomate', d + 350);
+        playCrowd('publico-espanto', d + 150); playCrowd('publico-vaia', d + 900);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('comprou') && top.includes('🛒')) {
+        playFx('fx-prato', d); playFx('fx-moeda', d + 200);
+        enqueueNarration('compra-tesouro');
+      } else if (top.includes('trinca de')) {
+        playFx('fx-boing', d); playCrowd('publico-aplausos', d + 150); playCrowd('publico-risada', d + 700);
+        enqueueNarration('trinca');
+      } else if (top.includes('saiu do espetáculo')) {
+        playFx('fx-falha', d); playCrowd('publico-vaia', d + 200); playCrowd('publico-espanto', d + 600);
+      } else if (top.includes('voltou ao camarim') || top.includes('saiu sob aplausos') || top.includes('deixou o picadeiro')) {
+        playFx('fx-sair', d); if (top.includes('saiu sob aplausos')) playCrowd('publico-aplausos', d + 200);
+      } else if (top.includes('descansou e curou') || top.includes('trocou 2 negociações por 1 de saúde') || top.includes('renasceu') || top.includes('continua viva')) {
+        playFx('fx-curar', d); playCrowd('publico-aplausos', d + 300);
+      } else if (top.includes('queimou os tesouros')) {
+        playFx('fx-moeda', d); playCrowd('publico-risada', d + 250);
+      } else if ((top.includes('revelou') && top.includes('segredo')) || top.includes('Se Eu Fosse Você') || top.includes('Chega de Gracinhas')) {
+        playFx('fx-segredo', d); playCrowd('publico-espanto', d + 250);
+      } else if (top.includes('rolou (')) {
+        playFx('fx-dados', d);
+      } else if (top.includes('ganhou') && top.includes('talento')) {
+        playFx('fx-sucesso', d); playCrowd('publico-aplausos', d + 250);
+      }
+    });
   }
-  prevLogTop = top; prevStarted = S.started && S.phase !== 'intro'; prevFinished = S.finished; prevTurn = S.turn;
+  prevStarted = S.started && S.phase !== 'intro'; prevFinished = S.finished; prevTurn = S.turn;
 }
 updateSoundBtn();
 syncVolumeUI();
