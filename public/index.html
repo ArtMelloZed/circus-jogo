@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIRCUS — Jogo de Circo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:#1a0208; color:#fff7e6; }
+  header { text-align:center; padding:18px 10px 8px; background:radial-gradient(ellipse at top,#7b001f,#3d000f 70%); border-bottom:4px solid #d4af37; }
+  header .lights { color:#ffd76a; letter-spacing:6px; font-size:14px; }
+  h1 { margin:2px 0; font-size:clamp(44px,9vw,84px); letter-spacing:6px; color:#fff3d6; text-shadow:0 3px 0 #7b001f,0 6px 18px #000; }
+  .credit { color:#ffd76a; font-style:italic; margin-bottom:8px; }
+  main { max-width:1180px; margin:0 auto; padding:16px; }
+  .card { background:#2b0410; border:2px solid #d4af37; border-radius:16px; padding:18px; margin:14px 0; box-shadow:0 8px 30px #000a; }
+  button { background:linear-gradient(#c4003a,#7b001f); color:#fff7e6; border:2px solid #d4af37; border-radius:12px; padding:13px 20px; font-size:18px; font-family:inherit; cursor:pointer; margin:5px; }
+  button.gold { background:linear-gradient(#ffd76a,#d4af37); color:#3d000f; font-weight:bold; }
+  button:disabled { opacity:.4; cursor:default; }
+  input, select { padding:13px; font-size:18px; border-radius:10px; border:2px solid #d4af37; background:#fff7e6; color:#3d000f; margin:5px; font-family:inherit; }
+  .code { font-size:clamp(52px,12vw,110px); letter-spacing:14px; font-weight:bold; color:#ffd76a; text-align:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+  .player { background:#fff7e6; color:#3d000f; border-radius:14px; padding:10px; border:3px solid transparent; text-align:center; }
+  .player.turn { border-color:#ffd76a; box-shadow:0 0 22px #ffd76a88; }
+  .player.out { opacity:.45; }
+  .player img { width:100%; max-width:170px; border-radius:10px; }
+  .bar { height:12px; background:#0003; border-radius:99px; overflow:hidden; margin:4px 0; }
+  .bar i { display:block; height:100%; background:#c4003a; }
+  .bar.t i { background:#d4af37; }
+  .stage { text-align:center; }
+  .stage img { width:min(300px,70vw); border-radius:16px; border:4px solid #d4af37; }
+  .dice { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:16px 0; }
+  .die { width:92px; height:92px; background:#fff7e6; color:#222; border-radius:18px; display:grid; place-items:center; font-size:44px; font-weight:bold; border:5px solid #d4af37; cursor:pointer; }
+  .die small { font-size:11px; display:block; text-align:center; }
+  .die.keep { border-color:#00a86b; transform:translateY(-8px); }
+  .die.v4 { color:#0a7a42; } .die.v5 { color:#1565c0; } .die.v6 { color:#c4003a; }
+  .shop { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .treasure { background:#fff3cd; color:#3d2b00; border-radius:14px; padding:14px; border:2px solid #d4af37; }
+  #log { max-height:260px; overflow:auto; line-height:1.55; font-size:16px; }
+  .banner { text-align:center; font-size:clamp(22px,4.5vw,36px); color:#ffd76a; margin:10px 0; }
+  .hidden { display:none !important; }
+  .profgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin:12px 0; }
+  .profgrid img { width:100%; border-radius:10px; border:3px solid transparent; cursor:pointer; }
+  .profgrid img.sel { border-color:#ffd76a; box-shadow:0 0 16px #ffd76a; }
+  details summary { cursor:pointer; font-size:20px; color:#ffd76a; }
+  .err { color:#ff8fa3; min-height:22px; text-align:center; }
+  body.projector main { max-width:1600px; }
+  body.projector .die { width:130px; height:130px; font-size:64px; }
+  body.projector #log { font-size:20px; }
+  /* ===== Celular: mão de cartas ===== */
+  .phone-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0 2px; }
+  .phone-top button { padding:9px 13px; font-size:15px; margin:2px; }
+  .main-card { text-align:center; }
+  .main-card img { width:min(280px,72vw); border-radius:16px; border:4px solid #d4af37; box-shadow:0 10px 34px #000c; }
+  .main-card h2 { margin:8px 0 2px; color:#ffd76a; }
+  .chips { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
+  .chip { background:#fff7e6; color:#3d000f; border-radius:99px; padding:6px 14px; font-weight:bold; }
+  .hpwrap { max-width:340px; margin:6px auto; }
+  .hand { display:flex; gap:10px; justify-content:center; align-items:flex-end; padding:18px 4px 6px; min-height:150px; }
+  .hand-card { width:104px; min-height:142px; border-radius:12px; border:3px solid #d4af37; background:linear-gradient(#7b001f,#3d000f); color:#fff7e6; padding:10px 8px; text-align:center; cursor:pointer; transition:transform .18s; box-shadow:0 6px 18px #000a; font-size:14px; }
+  .hand-card .icon { font-size:34px; display:block; margin:6px 0; }
+  .hand-card.sel { transform:translateY(-16px) scale(1.06); border-color:#ffd76a; box-shadow:0 0 20px #ffd76a99; }
+  .hand-detail { text-align:center; min-height:54px; }
+  .phone-dice .die { width:104px; height:104px; font-size:52px; }
+  .wait-note { text-align:center; color:#ffd76a; font-size:19px; }
+
+</style>
+</head>
+<body>
+<header>
+  <div class="lights">★ ★ ★ ★ ★ ★ ★</div>
+  <h1>CIRCUS</h1>
+  <div class="credit">Jogo criado por Adriano (Drico Canário)</div>
+  <button id="soundBtn" onclick="toggleSound()">🔊 Som ligado</button><button onclick="document.getElementById('rulesCard').scrollIntoView({behavior:'smooth'})">📜 Regras</button>
+</header>
+<main>
+  <div class="err" id="err"></div>
+
+  <section id="home" class="card">
+    <h2 style="text-align:center">★ RESPEITÁVEL PÚBLICO ★</h2>
+    <p style="text-align:center">O computador do projetor cria a sala. Cada artista entra pelo próprio celular com o código.</p>
+    <div style="text-align:center">
+      <button class="gold" onclick="createRoom()">🖥️ Criar sala no telão</button>
+      <button onclick="playRules()">🔊 Ouvir as regras</button>
+    </div>
+    <hr style="border-color:#d4af3755">
+    <h3>Entrar com código (celular)</h3>
+    <input id="joinCode" placeholder="CÓDIGO" maxlength="4" style="text-transform:uppercase;width:130px">
+    <input id="joinName" placeholder="Seu nome">
+    <p>Sua profissão é <b>sempre sorteada</b> ao entrar — a carta aparece revelada no seu celular.</p>
+    <button class="gold" onclick="joinRoom()">🎭 Entrar na trupe</button>
+  </section>
+
+  <section id="lobby" class="card hidden">
+    <h2 style="text-align:center">Código da sala</h2>
+    <div class="code" id="roomCode"></div>
+    <p style="text-align:center">Cada artista abre este mesmo link no celular e entra com o código e o nome; a profissão é sorteada.</p>
+    <div class="grid" id="lobbyPlayers"></div>
+    <div style="text-align:center" id="hostControls">
+      <button class="gold" onclick="act('start')">🎪 Começar o espetáculo</button>
+      <button onclick="toggleProjector()">🖥️ Modo projetor</button>
+    </div>
+    <p style="text-align:center" id="waitMsg"></p>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="banner" id="banner"></div>
+    <div class="card stage" id="stageBox"></div>
+    <div class="card" id="diceBox">
+      <div class="dice" id="dice"></div>
+      <div style="text-align:center" id="controls"></div>
+      <p style="text-align:center" id="hint"></p>
+    </div>
+    <div class="card hidden" id="secretBox"></div>
+    <h2>🎭 A trupe</h2>
+    <div class="grid" id="players"></div>
+    <h2>🛒 Tesouros na mesa</h2>
+    <div class="shop" id="shop"></div>
+    <div class="card"><h3>📜 O que aconteceu</h3><div id="log"></div></div>
+    <div style="text-align:center" id="gameHostControls"></div>
+  </section>
+
+
+  <section id="phone" class="hidden"></section>
+  <section class="card" id="rulesCard">
+    <details>
+      <summary>📜 Regras</summary>
+      <p><button class="gold" onclick="playRules()">🔊 Ouvir as regras</button></p>
+      <p><b>Objetivo:</b> completar 20 pontos de talento ou ser o último artista saudável no picadeiro. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
+      <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
+      <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
+      <p><b>Picadeiro:</b> o primeiro a tirar 6 entra e ganha 1 talento; toda entrada dá 1 talento. No picadeiro, você sabota todos os outros com os 6s (1 de dano cada), mas também pode ser sabotado por todos. Após ser sabotado, pode voltar ao camarim dando lugar a quem sabotou. Quem está no camarim e tira <b>trinca de 6</b> obriga quem está no picadeiro a se retirar e entra no lugar.</p>
+      <p><b>Começar o turno no picadeiro:</b> escolha 2 talentos, ou 1 talento e uma carta de segredo. Só 1 segredo por jogador; já tendo um, pode trocar por outro. O segredo fica só no seu celular, como carta na sua mão: segure para espiar e toque em Usar segredo quando o gatilho da carta acontecer. São as 20 cartas oficiais, embaralhadas sem repetir; depois de usadas vão para o descarte.</p>
+      <p><b>Tesouros:</b> pontos de negociação compram as cartas da mesa. Por 2 negociações (Malabarista paga 1), você queima as 4 cartas e repõe com as próximas. <b>0 de saúde:</b> o artista sai do jogo, salvo carta que contrarie.</p>
+      <div class="profgrid" id="rulesProfs"></div>
+    </details>
+  </section>
+</main>
+<script src="assets-cartas-1.js"></script>
+<script src="assets-cartas-2.js"></script>
+<script src="assets-segredos-1.js"></script>
+<script src="assets-segredos-2.js"></script>
+<script src="assets-segredos-3.js"></script>
+<script src="assets-audios-1.js"></script>
+<script src="assets-audios-2.js"></script>
+<script src="assets-audios-3.js"></script>
+<script src="assets-audios-4.js"></script>
+<script src="assets-audios-5.js"></script>
+<script src="assets-audios-6.js"></script>
+<script src="assets-audios-7.js"></script>
+<script>
+let S = null;
+let session = JSON.parse(localStorage.getItem('circus-session') || 'null');
+let keep = [false,false,false,false,false,false];
+let domadorArmed = false;
+let selectedHand = -1;
+const $ = id => document.getElementById(id);
+const asset = path => (window.CIRCUS_ASSETS || {})[path] || path;
+const profImg = id => asset('cartas/carta-' + id + '.jpg');
+const profName = id => (S ? (S.professions.find(p => p.id === id) || {}).name : id) || id;
+
+async function api(body) {
+  const r = await fetch('/api/action', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!data.ok) throw new Error(data.error || 'Algo deu errado.');
+  return data;
+}
+function showErr(e) { $('err').textContent = e.message || e; setTimeout(() => $('err').textContent = '', 5000); }
+function saveSession() { localStorage.setItem('circus-session', JSON.stringify(session)); }
+
+async function createRoom() {
+  try {
+    const d = await api({ type:'createRoom' });
+    session = { code: d.code, hostToken: d.hostToken };
+    saveSession(); S = d.state; render();
+  } catch (e) { showErr(e); }
+}
+async function joinRoom() {
+  try {
+    const code = $('joinCode').value.trim().toUpperCase();
+    const name = $('joinName').value.trim();
+    const d = await api({ type:'join', code, name });
+    session = { code, playerId: d.playerId, token: d.token, name };
+    saveSession(); S = d.state; render();
+  } catch (e) { showErr(e); }
+}
+async function act(type, extra) {
+  try {
+    const d = await api({ type, code: session.code, hostToken: session.hostToken, playerId: session.playerId, token: session.token, ...(extra || {}) });
+    S = d.state; selectedHand = -1; render();
+  } catch (e) { showErr(e); }
+}
+async function poll() {
+  if (!session || !session.code) return;
+  try {
+    const d = await api({ type:'state', code: session.code, hostToken: session.hostToken, playerId: session.playerId, token: session.token });
+    S = d.state; render();
+  } catch (e) {}
+}
+setInterval(poll, 1200);
+
+function me() { return S && session && session.playerId ? S.players.find(p => p.id === session.playerId) : null; }
+function isHost() { return !!(session && session.hostToken); }
+function toggleProjector() {
+  document.body.classList.toggle('projector');
+  if (document.body.classList.contains('projector') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+
+function playerCard(p, i) {
+  const turn = S.started && !S.finished && S.turn === i;
+  return `<div class="player ${turn ? 'turn' : ''} ${p.out ? 'out' : ''}">
+    <img src="${profImg(p.profession)}" alt="${profName(p.profession)}">
+    <h3>${turn ? '▶ ' : ''}${p.name}</h3><div>${profName(p.profession)}${S.stageId === p.id ? ' • 🎪 NO PICADEIRO' : ' • camarim'}</div>
+    <div>❤️ Saúde ${p.hp}/10</div><div class="bar"><i style="width:${p.hp * 10}%"></i></div>
+    <div>⭐ Talento ${p.talent}/20 • 🤝 Negociação ${p.negotiation}</div><div class="bar t"><i style="width:${Math.min(100, p.talent * 5)}%"></i></div>
+    <div>${p.hasSecret ? (p.secretRevealed ? '🤫 Segredo revelado: ' + (p.secret ? p.secret.name : '') : '🤫 Tem um segredo') : ''}</div>
+  </div>`;
+}
+
+function render() {
+  if (!S) return;
+  $('home').classList.add('hidden');
+  const inLobby = !S.started;
+  $('lobby').classList.toggle('hidden', !inLobby);
+  $('game').classList.toggle('hidden', inLobby);
+  $('roomCode').textContent = S.code;
+  const mineLobby = me();
+  $('lobbyPlayers').innerHTML = (mineLobby && !isHost())
+    ? playerCard(mineLobby, S.players.indexOf(mineLobby)) + '<p class="wait-note">Você entrou! Aguardando o telão começar…</p>'
+    : (S.players.map(playerCard).join('') || '<p>Aguardando artistas…</p>');
+  $('hostControls').style.display = isHost() ? '' : 'none';
+  $('waitMsg').textContent = isHost() ? (S.players.length < 2 ? 'Aguardando pelo menos 2 artistas…' : 'Trupe pronta!') : 'Aguardando o telão começar o espetáculo…';
+  if (inLobby) return;
+
+  const cur = S.players[S.turn];
+  const mine = me();
+  const myTurn = mine && cur && mine.id === cur.id;
+  $('banner').textContent = S.finished
+    ? '🏆 ' + (S.players.find(p => p.id === S.winnerId) || {}).name + ' venceu o espetáculo!'
+    : 'Vez de ' + cur.name + ' — ' + profName(cur.profession) + (myTurn ? ' (você!)' : '');
+
+  const stage = S.players.find(p => p.id === S.stageId);
+  $('stageBox').innerHTML = stage
+    ? `<h2>🎪 No picadeiro: ${stage.name}</h2><img src="${profImg(stage.profession)}" alt="${profName(stage.profession)}"><div>❤️ ${stage.hp} • ⭐ ${stage.talent}</div>`
+    : '<h2>🎪 Picadeiro vazio</h2><p>Quem tirar 6 entra e ganha 1 talento.</p>';
+
+  const labels = ['', 'pontuar', 'pontuar', 'pontuar', 'negociar', 'descansar', 'sabotar'];
+  $('dice').innerHTML = S.dice.length
+    ? S.dice.map((d, i) => `<div class="die v${d.v} ${keep[i] ? 'keep' : ''}" onclick="toggleKeep(${i})"><div>${d.v}<small>${labels[d.v]}${keep[i] ? ' • guardado' : ''}</small></div></div>`).join('')
+    : '<p style="font-size:22px">🎲 Aguardando a rolagem…</p>';
+
+  let controls = '', hint = '';
+  if (S.finished) {
+    controls = isHost() ? '<button class="gold" onclick="act(\'restart\')">🔄 Nova partida nesta sala</button>' : '';
+  } else if (S.phase === 'stageChoice') {
+    if (mine && S.pending && S.pending.playerId === mine.id) {
+      controls = `<button class="gold" onclick="act('stageChoice',{choice:'talent'})">⭐ +2 talentos</button>
+                  <button onclick="act('stageChoice',{choice:'secret'})">🤫 +1 talento e segredo</button>`;
+      hint = 'Você começou o turno no picadeiro. Escolha sua recompensa.';
+    } else hint = cur.name + ' está escolhendo a recompensa do picadeiro…';
+  } else if (S.phase === 'victimChoice') {
+    const victim = S.players.find(p => p.id === (S.pending || {}).playerId);
+    if (mine && S.pending && S.pending.playerId === mine.id) {
+      controls = `<button class="gold" onclick="act('victimChoice',{choice:'stay'})">💪 Ficar no picadeiro</button>
+                  <button onclick="act('victimChoice',{choice:'leave'})">👋 Voltar ao camarim</button>` +
+        (mine.profession === 'magico' ? `<button onclick="act('victimChoice',{choice:'magico'})">🎩 Desaparecer (pagar em talento)</button>` : '');
+      hint = 'Você foi sabotado! Fica no picadeiro ou volta ao camarim dando lugar a quem sabotou?';
+    } else hint = (victim ? victim.name : 'O artista') + ' foi sabotado e está decidindo…';
+  } else if (S.phase === 'roll') {
+    if (myTurn) {
+      controls = `<button class="gold" onclick="rollDice()" ${S.rolls >= 3 ? 'disabled' : ''}>🎲 Rolar (${S.rolls}/3)</button>
+                  <button onclick="act('confirm')" ${S.dice.length ? '' : 'disabled'}>✔ Confirmar jogada</button>` +
+        (mine.profession === 'domador' && S.dice.length && !S.domadorUsed ? '<button onclick="domadorMode()">🦁 Soltar os leões: tocar num dado pra virar 6</button>' : '');
+      hint = 'Toque nos dados para guardar antes de rolar de novo. Até 3 rolagens.';
+    } else hint = 'Aguardando ' + cur.name + ' rolar…';
+  } else if (S.phase === 'shop') {
+    if (myTurn) {
+      controls = `<button onclick="act('burn')">🔥 Queimar os 4 tesouros (${mine.profession === 'malabarista' ? 1 : 2} negociações)</button>` +
+        (mine.profession === 'contorcionista' && S.stageId !== mine.id ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
+        (S.stageId === mine.id ? '<button onclick="act(\'leaveStage\')">👋 Sair do picadeiro</button>' : '') +
+        '<button class="gold" onclick="endTurn()">⏭ Encerrar turno</button>';
+      hint = 'Compre tesouros com suas negociações ou encerre o turno.';
+    } else hint = cur.name + ' está negociando…';
+  }
+  $('controls').innerHTML = controls;
+  $('hint').textContent = hint;
+  if (mine && !isHost()) { renderPhone(mine, cur, myTurn, controls, hint); soundEvents(); return; }
+  $('phone').classList.add('hidden'); $('game').classList.remove('hidden');
+
+  const sb = $('secretBox');
+  if (mine && mine.secret) {
+    sb.classList.remove('hidden');
+    sb.innerHTML = `<h3>🤫 Seu segredo (só você vê)</h3>
+      <div id="secretText" style="filter:blur(8px)"><img src="${asset(mine.secret.img)}" alt="${mine.secret.name}" style="max-width:240px;border-radius:12px"><p><b>${mine.secret.name}</b><br>${mine.secret.text}</p></div>
+      <button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button>
+      <button class="gold" onclick="useSecret()">🤫 Usar segredo</button>
+      ${mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar para provocar</button>'}`;
+  } else sb.classList.add('hidden');
+
+  $('players').innerHTML = S.players.map(playerCard).join('');
+  $('shop').innerHTML = S.shop.map((t, i) => `<div class="treasure"><b>${t.name}</b> — ${t.price} negociações<br>${t.text}<br>
+    ${myTurn && S.phase === 'shop' ? `<button onclick="act('buy',{index:${i}})">Comprar</button>` : ''}</div>`).join('');
+  $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
+  soundEvents();
+  $('gameHostControls').innerHTML = isHost()
+    ? '<button onclick="toggleProjector()">🖥️ Modo projetor</button><button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '';
+}
+
+function selectHand(i) { selectedHand = selectedHand === i ? -1 : i; render(); }
+function renderPhone(mine, cur, myTurn, controls, hint) {
+  $('game').classList.add('hidden');
+  const ph = $('phone'); ph.classList.remove('hidden');
+  const diceMode = myTurn && S.phase === 'roll' && !S.finished;
+  const labels = ['', 'pontuar', 'pontuar', 'pontuar', 'negociar', 'descansar', 'sabotar'];
+  const top = `<div class="phone-top"><span>⚙️</span><span>
+    <button onclick="document.getElementById('rulesCard').scrollIntoView({behavior:'smooth'})">📜 Regras</button>
+    <button onclick="playRules()">🔊 Ouvir regras</button>
+    <button onclick="toggleSound()">${soundOn ? '🔊 Som' : '🔇 Som'}</button></span></div>`;
+  if (diceMode) {
+    ph.innerHTML = top + `<div class="card phone-dice" style="text-align:center">
+      <h2>🎲 Sua vez de rolar, ${mine.name}!</h2>
+      <div class="dice">${S.dice.length
+        ? S.dice.map((d, i) => `<div class="die v${d.v} ${keep[i] ? 'keep' : ''}" onclick="toggleKeep(${i})"><div>${d.v}<small>${labels[d.v]}${keep[i] ? ' • guardado' : ''}</small></div></div>`).join('')
+        : '<p style="font-size:24px">Toque em rolar!</p>'}</div>
+      <div>${controls}</div><p>${hint}</p></div>`;
+    return;
+  }
+  // Mão de cartas: segredo + tesouros que possui (+ loja na fase de negociação)
+  const hand = [];
+  if (mine.secret) hand.push({ icon:'🤫', title:'Segredo', detail:'<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
+  (mine.treasures || []).forEach(t => hand.push({ icon:'💎', title:t.name, detail:'<b>' + t.name + '</b><br>' + t.text }));
+  const shopMode = myTurn && S.phase === 'shop' && !S.finished;
+  let shopHtml = '';
+  if (shopMode) {
+    shopHtml = '<h3 style="text-align:center">🛒 Tesouros na mesa — toque para selecionar</h3><div class="hand">' +
+      S.shop.map((t, i) => `<div class="hand-card ${selectedHand === 100 + i ? 'sel' : ''}" onclick="selectHand(${100 + i})"><span class="icon">💎</span>${t.name}<br><b>${t.price} 🤝</b></div>`).join('') + '</div>' +
+      (selectedHand >= 100 && S.shop[selectedHand - 100]
+        ? `<div class="hand-detail"><b>${S.shop[selectedHand - 100].name}</b> — ${S.shop[selectedHand - 100].text}<br><button class="gold" onclick="act('buy',{index:${selectedHand - 100}})">Comprar por ${S.shop[selectedHand - 100].price} negociações</button></div>` : '');
+  }
+  ph.innerHTML = top + `
+    <div class="banner">${S.finished ? '🏆 Fim do espetáculo!' : (myTurn ? '▶ Sua vez, ' + mine.name + '!' : 'Vez de ' + cur.name + ' — olhe o telão 📺')}</div>
+    <div class="main-card">
+      <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}">
+      <h2>${mine.name} • ${profName(mine.profession)}</h2>
+      <div>${S.stageId === mine.id ? '🎪 Você está NO PICADEIRO' : '🪑 Você está no camarim'}${mine.out ? ' • fora do espetáculo' : ''}</div>
+      <div class="hpwrap"><div>❤️ Vida ${mine.hp}/10</div><div class="bar"><i style="width:${mine.hp * 10}%"></i></div></div>
+      <div class="chips"><span class="chip">⭐ Talento ${mine.talent}/20</span><span class="chip">🤝 Negociação ${mine.negotiation}</span></div>
+    </div>
+    ${controls ? '<div style="text-align:center">' + controls + '</div>' : ''}
+    ${hint ? '<p class="wait-note">' + hint + '</p>' : ''}
+    <h3 style="text-align:center">🃏 Sua mão</h3>
+    <div class="hand">${hand.length
+      ? hand.map((c, i) => `<div class="hand-card ${selectedHand === i ? 'sel' : ''}" onclick="selectHand(${i})"><span class="icon">${c.icon}</span>${c.title}</div>`).join('')
+      : '<p class="wait-note">Nenhuma carta ainda. Comece um turno no picadeiro para ganhar um segredo!</p>'}</div>
+    <div class="hand-detail">${selectedHand >= 0 && selectedHand < 100 && hand[selectedHand] ? hand[selectedHand].detail : ''}</div>
+    ${shopHtml}`;
+}
+
+function domadorMode() { domadorArmed = true; $('hint').textContent = '🦁 Toque no dado que vai virar 6.'; }
+function toggleKeep(i) {
+  if (domadorArmed) { domadorArmed = false; act('domador', { index: i }); return; }
+  keep[i] = !keep[i]; render();
+}
+function rollDice() { act('roll', { keep }); }
+function endTurn() { keep = [false,false,false,false,false,false]; act('endTurn'); }
+function useSecret() {
+  const mine = me(); if (!mine || !mine.secret) return;
+  const id = mine.secret.id; const extra = {};
+  if (id === 'se-eu-fosse-voce') {
+    const others = S.players.filter(p => p.id !== mine.id && !p.out);
+    const names = others.map((p, i) => (i + 1) + ' - ' + p.name).join('\n');
+    const pick = prompt('Trocar todas as cartas com quem?\n' + names);
+    const t = others[Number(pick) - 1]; if (!t) return; extra.targetId = t.id;
+  }
+  if (id === 'dado-viciado') {
+    const v = prompt('Resultado fixo para dois dados (1 a 6):', '6');
+    if (!v) return; extra.value = Number(v);
+  }
+  if (id === 'queima-de-estoque') {
+    const pick = prompt('Qual tesouro queimado comprar pela metade? (1 a 4)', '1');
+    if (!pick) return; extra.index = Number(pick) - 1;
+  }
+  if (!confirm('Usar o segredo "' + mine.secret.name + '" agora? Ele será revelado e descartado.')) return;
+  act('useSecret', extra);
+}
+function peek(on) { const el = $('secretText'); if (el) el.style.filter = on ? 'none' : 'blur(8px)'; }
+
+const PROFS = ['magico','malabarista','domador','rumbeira','contorcionista','palhaco','mestre-de-cerimonia','trapezista','ajudante-de-picadeiro','monga','mulher-barbada','cigana','equilibrista'];
+$('rulesProfs').innerHTML = PROFS.map(id => `<img src="${profImg(id)}" alt="${id}">`).join('');
+
+
+// ===== Áudios fixos (narração + público), sem custo por partida =====
+let soundOn = localStorage.getItem('circus-sound') !== 'off';
+let audioQueue = [], audioPlaying = false, rulesAudio = null;
+let prevLogTop = null, prevStarted = false, prevFinished = false, prevTurn = -1;
+let profPhrasePlayed = new Set();
+function updateSoundBtn() { $('soundBtn').textContent = soundOn ? '🔊 Som ligado' : '🔇 Som desligado'; }
+function toggleSound() {
+  soundOn = !soundOn;
+  localStorage.setItem('circus-sound', soundOn ? 'on' : 'off');
+  if (!soundOn) { audioQueue = []; if (rulesAudio) { rulesAudio.pause(); rulesAudio = null; } }
+  updateSoundBtn();
+}
+function enqueueAudio(name) {
+  if (!soundOn) return;
+  audioQueue.push(asset('audios/' + name + '.mp3'));
+  if (!audioPlaying) playNextAudio();
+}
+function playNextAudio() {
+  const src = audioQueue.shift();
+  if (!src) { audioPlaying = false; return; }
+  audioPlaying = true;
+  const a = new Audio(src);
+  a.onended = playNextAudio;
+  a.onerror = playNextAudio;
+  a.play().catch(() => { audioPlaying = false; });
+}
+function playRules() {
+  if (rulesAudio) { rulesAudio.pause(); rulesAudio = null; return; }
+  rulesAudio = new Audio(asset('audios/regras.mp3'));
+  rulesAudio.onended = () => rulesAudio = null;
+  rulesAudio.play().catch(() => rulesAudio = null);
+}
+// Eventos sonoros só no telão (host), detectados pelo histórico/estado
+function soundEvents() {
+  if (!S || !isHost()) return;
+  if (S.started && !prevStarted) { enqueueAudio('abertura'); enqueueAudio('publico-aplausos'); profPhrasePlayed = new Set(); }
+  if (S.finished && !prevFinished) { enqueueAudio('vitoria'); enqueueAudio('publico-aplausos'); }
+  if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) enqueueAudio('proximo-jogador');
+  const top = S.log && S.log[0];
+  if (top && top !== prevLogTop && prevLogTop !== null) {
+    const stage = S.players.find(p => p.id === S.stageId);
+    if (top.includes('entrou no picadeiro') || top.includes('obrigado a se retirar')) {
+      if (stage && !profPhrasePlayed.has(stage.profession)) {
+        profPhrasePlayed.add(stage.profession);
+        enqueueAudio('prof-' + stage.profession);
+      } else enqueueAudio('entrada-picadeiro');
+      enqueueAudio('publico-aplausos');
+    } else if (top.includes('sabotou')) {
+      enqueueAudio('sabotagem'); enqueueAudio('publico-espanto');
+    } else if (top.includes('comprou')) {
+      enqueueAudio('compra-tesouro');
+    } else if (top.includes('trinca') || top.includes('Trinca')) {
+      enqueueAudio('trinca'); enqueueAudio('publico-risada');
+    } else if (top.includes('saiu do espetáculo')) {
+      enqueueAudio('publico-vaia');
+    }
+  }
+  prevLogTop = top; prevStarted = S.started; prevFinished = S.finished; prevTurn = S.turn;
+}
+updateSoundBtn();
+
+if (session && session.code) poll();
+</script>
+</body>
+</html>

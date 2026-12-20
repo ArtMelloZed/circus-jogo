@@ -1,0 +1,1 @@
+{"description":"CIRCUS — jogo de circo criado por Adriano (Drico Canário). Telão cria a sala, celulares entram com código.","engines":{"node":">=18"},"main":"server.js","name":"circus","scripts":{"start":"node server.js"},"version":"1.0.0"}
