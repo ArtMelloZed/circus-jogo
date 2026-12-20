@@ -612,6 +612,8 @@
 <script src="assets-falas-12.js"></script>
 <script src="assets-falas-13.js"></script>
 <script src="assets-falas-14.js"></script>
+<script src="assets-falas-15.js"></script>
+<script src="assets-falas-16.js"></script>
 <script src="assets-icones-1.js"></script>
 <script>
 let S = null;
@@ -1146,7 +1148,16 @@ function playIntroNarration(p, sig) {
     if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000);
     return;
   }
-  introAudio = new Audio(asset('audios/apresentacao-' + p.profession + '.mp3')); introAudio.volume = narrationVol;
+  // Piada meta: se o artista é o Mestre de Cerimônia, o narrador sorteia
+  // uma das 5 apresentações em que brinca que agora são dois mestres.
+  let introName = 'apresentacao-' + p.profession;
+  if (p.profession === 'mestre-de-cerimonia') {
+    const key = 'apresentacao-mestre';
+    if (!narrationBags[key] || !narrationBags[key].length) narrationBags[key] = shuffledBag(5, narrationLast[key]);
+    const n = narrationBags[key].pop(); narrationLast[key] = n;
+    if (n > 1) introName += '-' + n;
+  }
+  introAudio = new Audio(asset('audios/' + introName + '.mp3')); introAudio.volume = narrationVol;
   introAudio.onended = () => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 700); };
   introAudio.onerror = () => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000); };
   introAudio.play().catch(() => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000); });
@@ -1409,7 +1420,7 @@ function enqueueAudio(name) {
 // outras do mesmo evento já tocaram (e a sacola reembaralha sem repetir a
 // última). As sacolas zeram a cada partida nova, então repetir só em outra
 // partida. Quantidades pensadas pra partida inteira com robôs rápidos.
-const NARRATION_COUNTS = { 'abertura': 20, 'proximo-jogador': 55, 'entrada-picadeiro': 35, 'sabotagem': 35, 'trinca': 30, 'compra-tesouro': 30, 'vitoria': 20 };
+const NARRATION_COUNTS = { 'abertura': 20, 'proximo-jogador': 55, 'entrada-picadeiro': 35, 'sabotagem': 35, 'trinca': 30, 'compra-tesouro': 30, 'vitoria': 20, 'proximo-mestre': 10 };
 let narrationBags = {}, narrationLast = {}, profEntryCount = {};
 function shuffledBag(count, avoidFirst) {
   const bag = Array.from({ length: count }, (_, i) => i + 1);
@@ -1435,7 +1446,7 @@ function enqueueNarration(event) {
 function enqueueProfPhrase(profession) {
   if (!soundOn || !audioHere()) return;
   const key = 'prof-' + profession;
-  if (!narrationBags[key] || !narrationBags[key].length) narrationBags[key] = shuffledBag(3, narrationLast[key]);
+  if (!narrationBags[key] || !narrationBags[key].length) narrationBags[key] = shuffledBag(profession === 'mestre-de-cerimonia' ? 9 : 3, narrationLast[key]);
   const n = narrationBags[key].pop();
   narrationLast[key] = n;
   enqueueAudio(n === 1 ? key : key + '-' + n);
@@ -1469,7 +1480,10 @@ function soundEvents() {
   if (S.started && !S.finished && prevFinished && S.phase !== 'intro') { resetNarrationBags(); enqueueNarration('abertura'); playCrowd('publico-aplausos', 400); prevStarted = true; }
   if (S.started && !prevStarted && S.phase !== 'intro') { resetNarrationBags(); enqueueNarration('abertura'); playCrowd('publico-aplausos', 400); }
   if (S.finished && !prevFinished) { playFx('fx-tambor'); playFx('fx-fanfarra', 900); playCrowd('publico-aplausos', 1000); playCrowd('publico-aplausos', 3200); enqueueNarration('vitoria'); }
-  if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) enqueueNarration('proximo-jogador');
+  if (S.started && !S.finished && prevTurn !== -1 && S.turn !== prevTurn) {
+    const curP = S.players[S.turn];
+    enqueueNarration(curP && curP.profession === 'mestre-de-cerimonia' ? 'proximo-mestre' : 'proximo-jogador');
+  }
   const seq = S.logSeq || 0;
   if (prevLogSeq === null) { prevLogSeq = seq; }
   else if (seq > prevLogSeq) {
@@ -1481,7 +1495,7 @@ function soundEvents() {
       if (top.includes('entrou no picadeiro') || top.includes('obrigado a se retirar')) {
         const prof = stage && stage.profession;
         profEntryCount[prof] = (profEntryCount[prof] || 0) + 1;
-        if (prof && profEntryCount[prof] % 2 === 1) enqueueProfPhrase(prof);
+        if (prof && (prof === 'mestre-de-cerimonia' || profEntryCount[prof] % 2 === 1)) enqueueProfPhrase(prof);
         else enqueueNarration('entrada-picadeiro');
         playFx('fx-fanfarra', d); playCrowd('publico-aplausos', d + 250);
       } else if (top.includes('sabotou') || top.includes('Trinca de 6')) {
