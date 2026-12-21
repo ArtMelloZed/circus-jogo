@@ -426,6 +426,9 @@
   @media (prefers-reduced-motion: reduce) { .die.rolling { animation:none; } }
 
   /* ===== Ícones pixel art + tela inicial ilustrada + apresentação alinhada ===== */
+  /* Dado sem efeito (ex.: coracao/descansar com o artista no picadeiro):
+     cinza e apagado, indicando que vale rerrolar. */
+  .die.sem-efeito .face, .die.sem-efeito small { filter:grayscale(1); opacity:.5; }
   .px-icon { width:1.35em; height:1.35em; object-fit:contain; vertical-align:-0.32em; margin-right:.28em;
     filter:drop-shadow(0 2px 3px #000a); }
   .px-icon.lg { width:2.1em; height:2.1em; vertical-align:-0.55em; }
@@ -2285,7 +2288,7 @@ function playerCard(p, i) {
 }
 
 let lastDiceSig = '', diceRolling = false;
-const DIE_LABELS = ['', '1 • pontuar', '2 • pontuar', '3 • pontuar', '4 • negociar', '5 • descansar', '6 • sabotar'];
+const DIE_LABELS = ['', 'pontuar', 'pontuar', 'pontuar', 'negociar', 'descansar', 'sabotar'];
 function dieFace(v, rolling) {
   const img = (n, cls) => `<img class="die-art ${cls}" src="${asset('dados/dado-' + n + '.webp')}" alt="" aria-hidden="true" draggable="false">`;
   if (!rolling) return '<span class="die-spin">' + img(v, 'final-face') + '</span>';
@@ -2306,7 +2309,15 @@ function dieFace(v, rolling) {
 function dieHtml(d, i) {
   const kept = !!keep[i];
   const rolling = diceRolling && !kept;
-  return `<div class="die v${d.v} ${kept ? 'keep' : ''} ${rolling ? 'rolling' : ''} ${i % 2 ? 'alt' : ''}" style="--delay:${i * 45}ms" role="button" aria-label="Dado ${DIE_LABELS[d.v]}${kept ? ', guardado' : ''}" title="${DIE_LABELS[d.v]}" onclick="toggleKeep(${i})">${kept ? '<span class="kept-badge">🔒 GUARDADO</span>' : ''}<span class="face">${dieFace(d.v, rolling)}</span><small>${DIE_LABELS[d.v]}</small></div>`;
+  // No picadeiro nao descansa: o coracao (5) nao surte efeito e fica cinza,
+  // exceto o Ajudante de Picadeiro dividindo o picadeiro (Montar Estrutura
+  // cura o outro artista com esses dados).
+  const cur = S && S.players ? S.players[S.turn] : null;
+  const noPicadeiro = !!(cur && (S.stageIds || []).includes(cur.id));
+  const ajudanteCurando = !!(cur && (cur.profession === 'ajudante-de-picadeiro' || cur.profession2 === 'ajudante-de-picadeiro') && (S.stageIds || []).length > 1);
+  const semEfeito = d.v === 5 && noPicadeiro && !ajudanteCurando;
+  const rotulo = DIE_LABELS[d.v] + (semEfeito ? ' (sem efeito no picadeiro)' : '');
+  return `<div class="die v${d.v} ${kept ? 'keep' : ''} ${rolling ? 'rolling' : ''} ${semEfeito ? 'sem-efeito' : ''} ${i % 2 ? 'alt' : ''}" style="--delay:${i * 45}ms" role="button" aria-label="Dado ${rotulo}${kept ? ', guardado' : ''}" title="${rotulo}" onclick="toggleKeep(${i})">${kept ? '<span class="kept-badge">🔒 GUARDADO</span>' : ''}<span class="face">${dieFace(d.v, rolling)}</span><small>${DIE_LABELS[d.v]}</small></div>`;
 }
 function trackDiceRoll() {
   const sig = S ? (S.turn + ':' + S.rolls + ':' + S.dice.map(d=>d.v).join(',')) : '';
