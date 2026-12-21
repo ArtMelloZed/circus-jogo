@@ -791,6 +791,61 @@
     body.telao .side-name { font-size:16px; } body.telao .side-stats { font-size:14.5px; }
     body.telao #diceBox .die { width:clamp(54px,9vh,76px); }
   }
+
+  /* ===== Telão fullscreen: só o picadeiro, grande sempre =====
+     Pedido do Arthur a partir da foto do monitor: esconder as barras do
+     navegador com botão grande de tela cheia, cena do picadeiro grande
+     desde a apresentação (sem a caixa vazia gigante por cima) e as
+     informações importantes dentro da própria cena. */
+  #fullscreenBtn { display:none; }
+  body.telao #fullscreenBtn { display:block; position:fixed; top:10px; right:12px; z-index:90;
+    font-size:clamp(18px,2.6vh,24px); font-weight:bold; padding:12px 22px; margin:0;
+    border:3px solid #ffd76a; border-radius:16px; background:linear-gradient(#c4003a,#7a0022);
+    color:#fff7e6; box-shadow:0 0 0 3px #ffd76a66,0 10px 26px #000c; cursor:pointer; }
+  body.telao #fullscreenBtn:hover { filter:brightness(1.15); }
+  /* Cabeçalho some no telão: fica só o picadeiro e o botão de tela cheia. */
+  body.telao header { display:none; }
+  body.telao main { height:100dvh; padding:8px 12px; }
+  body.telao #soundPanel { top:76px; }
+  body.telao #err { top:76px; }
+  body.telao #gameHostControls { top:76px; }
+  /* Vez e reações compactas, sem roubar altura da cena. */
+  body.telao .banner { font-size:clamp(22px,3.6vh,34px); padding:4px 10px; }
+  /* Apresentação: texto vira faixa compacta sobre a cena grande,
+     nunca uma caixa vazia empurrando o picadeiro pra baixo. */
+  body.telao #game { position:relative; }
+  body.telao #introBox { position:absolute; top:64px; left:50%; transform:translateX(-50%);
+    z-index:40; width:min(860px,72vw); margin:0; padding:10px 22px 12px;
+    background:#1a0208d9; border:3px solid #ffd76a; border-radius:20px;
+    box-shadow:0 14px 34px #000c; }
+  body.telao #introBox .intro-kicker { font-size:clamp(13px,2vh,17px); }
+  body.telao #introBox .intro-title { font-size:clamp(30px,5vh,50px); margin:2px 0 0; }
+  body.telao #introBox .intro-name { font-size:clamp(20px,3.2vh,30px); }
+  body.telao #introBox .intro-ability { font-size:clamp(15px,2.4vh,20px); margin:5px auto; }
+  body.telao #introBox .intro-controls button { font-size:clamp(16px,2.4vh,20px); padding:9px 18px; }
+  /* Cena grande sempre: personagem maior e placares laterais legíveis. */
+  body.telao .ring-scene { grid-template-columns:minmax(230px,300px) minmax(0,1fr) minmax(230px,300px); }
+  body.telao .side-player { grid-template-columns:84px minmax(0,1fr); padding:10px 12px; }
+  body.telao .ring-scene img.side-avatar { width:84px; height:84px; max-width:84px; }
+  body.telao .side-name { font-size:clamp(20px,2.8vh,26px); }
+  body.telao .side-prof { font-size:clamp(15px,2.1vh,19px); }
+  body.telao .side-badge { font-size:14px; }
+  body.telao .side-stats { font-size:clamp(19px,2.7vh,24px); }
+  body.telao .ring-scene img.pixel-char { max-width:min(560px,94%); max-height:54vh; }
+  body.telao .ring-scene img.px-equilibrista { max-width:min(640px,97%); }
+  body.telao .stage-plaque { width:min(620px,100%); }
+  body.telao .stage-plaque h3 { font-size:clamp(24px,3.8vh,36px); }
+  body.telao .stage-plaque .stage-ability { font-size:clamp(15px,2.3vh,19px); }
+  body.telao .stage-plaque .stage-stats { font-size:clamp(18px,2.8vh,24px); }
+  /* Dados grandes e legíveis na mesma tela. */
+  body.telao #diceBox .die { width:clamp(76px,11vh,112px); }
+  body.telao #hint { font-size:clamp(17px,2.5vh,21px); }
+  @media (max-width:1100px) {
+    body.telao .ring-scene { grid-template-columns:minmax(180px,230px) minmax(0,1fr) minmax(180px,230px); }
+    body.telao .side-player { grid-template-columns:60px minmax(0,1fr); }
+    body.telao .ring-scene img.side-avatar { width:60px; height:60px; max-width:60px; }
+    body.telao #introBox { width:min(760px,86vw); }
+  }
 </style>
 </head>
 <body>
@@ -806,6 +861,7 @@
       <input type="range" id="fxVol" min="0" max="100" step="5" oninput="setVolumes()"></label>
   </div>
 </header>
+<button id="fullscreenBtn" onclick="toggleProjector()" aria-label="Expandir para tela cheia">⛶ Tela cheia</button>
 <main>
   <div class="err" id="err"></div>
 
@@ -1801,7 +1857,16 @@ function toggleProjector() {
   document.body.classList.toggle('projector');
   if (document.body.classList.contains('projector') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  syncFullscreenBtn();
 }
+function syncFullscreenBtn() {
+  const btn = $('fullscreenBtn');
+  if (btn) btn.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+}
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) document.body.classList.remove('projector');
+  syncFullscreenBtn();
+});
 
 function playerCard(p, i) {
   const turn = S.started && !S.finished && S.turn === i;
