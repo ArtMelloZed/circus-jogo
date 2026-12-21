@@ -1329,6 +1329,9 @@ const icon = (name, cls) => `<img class="px-icon ${cls||''}" src="${asset('icone
    negociacao = moeda (pedido do Adriano, 2026-12-21). */
 const comSimbolos = texto => String(texto || '')
   .replace(/\bpontos? de talento\b/gi, icon('estrela'))
+  .replace(/\bpontos? de saúde\b/gi, icon('coracao'))
+  .replace(/(\d+)\s+de saúde\b/gi, '$1 ' + icon('coracao'))
+  .replace(/\b(e|ou) saúde\b/gi, '$1 ' + icon('coracao'))
   .replace(/\bpontos? de sabotagem\b/gi, icon('tomate'))
   .replace(/\bpontos? de negocia(?:ção|ções)\b/gi, icon('moeda'))
   .replace(/(\d+)\s+talentos?\b/gi, '$1 ' + icon('estrela'))
