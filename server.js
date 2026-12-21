@@ -1092,6 +1092,22 @@ function handleAction(body) {
     }
     else {
       const keep = Array.isArray(body.keep) ? body.keep : [];
+      // A quantidade de dados pode mudar no meio do turno (Beto Carrero
+      // ativado, entrada no picadeiro, dado extra ganho/perdido, Justo e
+      // Justo): ajusta a rolagem atual para a quantidade correta antes
+      // de rerrolar. Ao diminuir, retira primeiro os dados nao guardados.
+      const alvo = diceCountFor(room, me);
+      while (room.dice.length > alvo) {
+        let idx = -1;
+        for (let i = room.dice.length - 1; i >= 0; i--) {
+          if (!keep[i] && !room.dice[i].locked) { idx = i; break; }
+        }
+        if (idx < 0) idx = room.dice.length - 1;
+        room.dice.splice(idx, 1); keep.splice(idx, 1);
+      }
+      while (room.dice.length < alvo) {
+        room.dice.push({ v: 1 + Math.floor(Math.random() * 6), keep: false });
+      }
       // Dado Viciado é fixo e incontestável: nem rerolagem muda o resultado.
       room.dice = room.dice.map((d, i) => (d.locked || keep[i]) ? { v: d.v, keep: true, locked: !!d.locked } : { v: 1 + Math.floor(Math.random() * 6), keep: false });
     }
