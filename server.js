@@ -547,7 +547,7 @@ function beginTurn(room) {
     } else {
       room.phase = 'stageChoice';
       room.pending = { type: 'stageChoice', playerId: p.id };
-      log(room, `⭐ ${p.name} começou o turno no picadeiro: +2 talentos ou +1 e segredo?`);
+      log(room, `⭐ ${p.name} começou o turno no picadeiro: +1 talento ou carta de segredo?`);
     }
   } else {
     room.phase = 'roll'; room.pending = null;
@@ -1004,7 +1004,7 @@ function botStep(room) {
     const p = byId(room, room.pending.playerId);
     if (!p || !p.isBot || p.out) return;
     if (room.pending.type === 'stageChoice') {
-      const wantSecret = !p.secret && p.talent < 15 && Math.random() < 0.65;
+      const wantSecret = !p.secret && p.talent < 9 && Math.random() < 0.65; // com 9/10, pega o +1 que vence
       actAs(room, p, 'stageChoice', { choice: wantSecret ? 'secret' : 'talent' });
     } else if (room.pending.type === 'victimChoice' || room.pending.type === 'magicoChoice') {
       const dmg = room.pending.damage || 1;
