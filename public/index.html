@@ -1903,6 +1903,95 @@ function throwTomatoFromStage(delay, attackerName, index) {
   }, delay || 0);
 }
 
+/* ===== Cagar no Chao: coco balancando + pum (caso unico, sem tomate) ===== */
+let pumCtx = null;
+function playPum(delay) {
+  if (!soundOn || !audioHere()) return;
+  setTimeout(() => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      pumCtx = pumCtx || new AC();
+      if (pumCtx.state === 'suspended') pumCtx.resume();
+      const t0 = pumCtx.currentTime;
+      const dur = 0.55;
+      // Ruido grave descendente com tremulacao: pum de desenho animado.
+      const buffer = pumCtx.createBuffer(1, pumCtx.sampleRate * dur, pumCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.08 * white) / 1.08; // passa-baixa simples
+        const t = i / data.length;
+        data[i] = last * 3.2 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (0.75 + 0.25 * Math.sin(t * 90));
+      }
+      const src = pumCtx.createBufferSource(); src.buffer = buffer;
+      const filtro = pumCtx.createBiquadFilter(); filtro.type = 'lowpass';
+      filtro.frequency.setValueAtTime(420, t0);
+      filtro.frequency.exponentialRampToValueAtTime(90, t0 + dur);
+      const osc = pumCtx.createOscillator(); osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(110, t0);
+      osc.frequency.exponentialRampToValueAtTime(42, t0 + dur);
+      const ganho = pumCtx.createGain();
+      ganho.gain.setValueAtTime(0.0001, t0);
+      ganho.gain.exponentialRampToValueAtTime(Math.min(1, fxVol) * 0.5, t0 + 0.06);
+      ganho.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(filtro); filtro.connect(ganho);
+      const ganhoOsc = pumCtx.createGain(); ganhoOsc.gain.value = 0.35;
+      osc.connect(ganhoOsc); ganhoOsc.connect(ganho);
+      ganho.connect(pumCtx.destination);
+      src.start(t0); osc.start(t0); src.stop(t0 + dur); osc.stop(t0 + dur);
+    } catch (e) { /* pum e enfeite: sem audio, segue o jogo */ }
+  }, delay || 0);
+}
+function cagarAnimation(delay) {
+  const layer = $('tomatoLayer');
+  if (!layer) return;
+  setTimeout(() => {
+    if (!$('tomatoLayer')) return;
+    const alvo = tomatoTarget(null);
+    const el = document.createElement('div');
+    el.setAttribute('aria-hidden', 'true');
+    el.textContent = '💩';
+    el.style.cssText = 'position:absolute;left:0;top:0;font-size:clamp(72px,14vw,150px);line-height:1;' +
+      'filter:drop-shadow(0 10px 14px #000a);pointer-events:none;';
+    layer.appendChild(el);
+    const w = el.getBoundingClientRect().width || 110;
+    const base = 'translate(' + (alvo.x - w / 2) + 'px,' + (alvo.y - w / 2) + 'px)';
+    const reduzido = tomatoReducedMotion();
+    const frames = reduzido
+      ? [{ transform: base, opacity: 0 }, { transform: base, opacity: 1, offset: .25 },
+         { transform: base, opacity: 1, offset: .75 }, { transform: base, opacity: 0 }]
+      : [{ transform: base + ' translateY(-70px) scale(.4) rotate(-14deg)', opacity: 0 },
+         { transform: base + ' translateY(0) scale(1.15) rotate(10deg)', opacity: 1, offset: .22 },
+         { transform: base + ' scale(1) rotate(-16deg)', opacity: 1, offset: .38 },
+         { transform: base + ' scale(1) rotate(16deg)', opacity: 1, offset: .54 },
+         { transform: base + ' scale(1) rotate(-12deg)', opacity: 1, offset: .70 },
+         { transform: base + ' scale(1) rotate(8deg)', opacity: 1, offset: .84 },
+         { transform: base + ' translateY(26px) scale(.92) rotate(0deg)', opacity: 0 }];
+    const dur = reduzido ? 1100 : 1900;
+    el.animate(frames, { duration: dur, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(() => el.remove(), dur + 80);
+    if (!reduzido) {
+      // Nuvenzinhas de fedor subindo ao redor.
+      for (let i = 0; i < 5; i++) {
+        const nuvem = document.createElement('div');
+        nuvem.setAttribute('aria-hidden', 'true');
+        nuvem.textContent = '💨';
+        nuvem.style.cssText = 'position:absolute;left:0;top:0;font-size:34px;pointer-events:none;opacity:0;';
+        layer.appendChild(nuvem);
+        const dx = (Math.random() * 190 - 95), dy = -(70 + Math.random() * 90);
+        nuvem.animate([
+          { transform: 'translate(' + alvo.x + 'px,' + alvo.y + 'px) scale(.6)', opacity: 0 },
+          { transform: 'translate(' + (alvo.x + dx * .6) + 'px,' + (alvo.y + dy * .6) + 'px) scale(1)', opacity: .85, offset: .45 },
+          { transform: 'translate(' + (alvo.x + dx) + 'px,' + (alvo.y + dy) + 'px) scale(1.35)', opacity: 0 }
+        ], { duration: 1300, delay: 250 + i * 160, easing: 'ease-out', fill: 'forwards' });
+        setTimeout(() => nuvem.remove(), 2300);
+      }
+    }
+  }, delay || 0);
+}
+
 /* ===== Tremidinha da plateia + vaia passando =====
    Aplauso: pulinho feliz da tela. Vaia: tremida de lado a lado e a vaia
    atravessando a tela (ícones + "BUUU!"). Tudo leve e com freio de
@@ -3236,6 +3325,42 @@ function soundEvents() {
         if (prof && (prof === 'mestre-de-cerimonia' || profEntryCount[prof] % 2 === 1)) enqueueProfPhrase(prof);
         else enqueueNarration('entrada-picadeiro');
         playFx('fx-fanfarra', d); playCrowd('publico-aplausos', d + 250); spotlightSweep(d + 150);
+      } else if (top.includes('Cagar no Chão!')) {
+        // Caso unico: coco balancando no picadeiro + pum, sem tomate.
+        cagarAnimation(d); playPum(d + 180);
+        playCrowd('publico-risada', d + 700);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('Anúncio Duvidoso!')) {
+        const m = top.match(/dobrou o dano em (.+?) no palco: (\d+)!/);
+        const vitimas = m ? m[1].split(' e ') : [null];
+        vitimas.forEach((nome, vi) => throwTomatoes(2, d + vi * 260, nome, null));
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
+        playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('Golpe Traiçoeiro!')) {
+        const m = top.match(/A cura de (.+?) virou sabotagem/) || top.match(/Golpe Traiçoeiro! (.+?) recebeu 3 de dano/);
+        throwTomatoes(3, d, m ? m[1] : null, null);
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
+        playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('Abordagem Agressiva!')) {
+        const m = top.match(/somou \+2 à sabotagem em (.+?)\./);
+        const vitimas = (m && m[1] !== 'todos os demais') ? m[1].split(' e ') : [null];
+        vitimas.forEach((nome, vi) => throwTomatoes(2, d + vi * 260, nome, null));
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
+        playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('Inveja Mata:')) {
+        const m = top.match(/Inveja Mata: (\d+) de sabotagem em ([^;.]+)/);
+        const vitimas = m ? m[2].split(' e ') : [null];
+        vitimas.forEach((nome, vi) => throwTomatoes(m ? Number(m[1]) : 1, d + vi * 260, nome, null));
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
+        playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
+        enqueueNarration('sabotagem');
       } else if (top.includes('sabotou') || top.includes('Trinca de 6')) {
         // Tomate voa em arco e estoura na vítima (sem apito): o splat
         // (fx-tomate) e o espanto caem no impacto, a vaia vem depois.

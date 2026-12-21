@@ -647,7 +647,7 @@ function resolveDice(room) {
       const coStage = room.stageIds.filter(id => id !== p.id).map(id => byId(room, id)).filter(Boolean);
       if (hasProf(p, 'ajudante-de-picadeiro') && coStage.length && hasTreasure(p, 'inveja-mata') && room.ctx.ajudanteChoice !== 'curar') {
         coStage.forEach(q => damage(room, q, healAmt, 'sabotage', p.id));
-        msgs.push(`Inveja Mata: ${healAmt} de sabotagem em quem divide o picadeiro`);
+        msgs.push(`Inveja Mata: ${healAmt} de sabotagem em ${coStage.map(q => q.name).join(' e ')}`);
       } else if (hasProf(p, 'ajudante-de-picadeiro') && coStage.length) {
         coStage.forEach(q => heal(room, q, healAmt, 'profession', p.id));
         msgs.push(`Montar Estrutura: curou ${healAmt} de quem divide o picadeiro`);
@@ -673,7 +673,7 @@ function resolveDice(room) {
       const coStage = room.stageIds.filter(id => id !== p.id).map(id => byId(room, id)).filter(q => q && !q.out);
       if (hasProf(p, 'mestre-de-cerimonia') && coStage.length && room.ctx.mestreChoice === 'dobro') {
         coStage.forEach(q => { sabTargets.push(q.id); const dealt = damage(room, q, sab * 2, 'sabotage', p.id); dealtByTarget[q.id] = dealt; totalSab += dealt; });
-        log(room, `🎤 Anúncio Duvidoso! ${p.name} dobrou o dano em quem está com ele no palco: ${sab * 2}!`);
+        log(room, `🎤 Anúncio Duvidoso! ${p.name} dobrou o dano em ${coStage.map(q => q.name).join(' e ')} no palco: ${sab * 2}!`);
       } else {
         room.players.forEach(q => { if (q.id !== p.id && !q.out && (!inStage(room, q) || (hasTreasure(p, 'amigo-da-onca') && hasProf(p, 'domador')))) { sabTargets.push(q.id); const dealt = damage(room, q, sab, 'sabotage', p.id); dealtByTarget[q.id] = dealt; totalSab += dealt; } });
         log(room, `💥 ${p.name} sabotou do picadeiro todos os outros com ${sab} de dano!`);
@@ -1325,7 +1325,8 @@ function handleAction(body) {
       const amt = rec.healed != null ? rec.healed : rec.amount; consume(`😌 Está Tudo Bem! ${me.name} dobrou a cura de ${amt}.`); heal(room, me, amt, 'secret');
     } else if (id === 'abordagem-agressiva') {
       if (!inStage(room, me) || !ctx.lastSabotageBy || ctx.lastSabotageBy.playerId !== me.id || ctx.lastSabotageBy.turnCount !== (room.turnCount || 0) || !ctx.lastStageSabotage) throw new Error('Use no picadeiro, ao sabotar os demais.');
-      consume(`🥊 Abordagem Agressiva! ${me.name} somou +2 à sabotagem.`);
+      const alvoNomes = (ctx.lastStageSabotage.targets || []).map(tid => { const q = byId(room, tid); return q && !q.out ? q.name : null; }).filter(Boolean);
+      consume(`🥊 Abordagem Agressiva! ${me.name} somou +2 à sabotagem em ${alvoNomes.join(' e ') || 'todos os demais'}.`);
       (ctx.lastStageSabotage.targets || []).forEach(tid => { const q = byId(room, tid); if (q && !q.out) damage(room, q, 2, 'sabotage', me.id); });
     } else if (id === 'oops') {
       const r = ctx.reaction;
@@ -1375,9 +1376,10 @@ function handleAction(body) {
       if (!rec) throw new Error('Use quando um jogador tentar curar exatamente 3.');
       const healer = byId(room, rec.byId), healedPlayer = byId(room, rec.playerId);
       if (healedPlayer && rec.healed) healedPlayer.hp = Math.max(0, healedPlayer.hp - rec.healed); // cura desfeita: virou dano
-      if (inStage(room, me)) { consume(`🗡️ Golpe Traiçoeiro! A cura virou sabotagem de 3 nos demais, como uma rolagem de ${me.name}.`);
+      const curadoNome = healedPlayer ? healedPlayer.name : (healer ? healer.name : 'alguém');
+      if (inStage(room, me)) { consume(`🗡️ Golpe Traiçoeiro! A cura de ${curadoNome} virou sabotagem de 3 nos demais, como uma rolagem de ${me.name}.`);
         room.players.forEach(q => { if (q.id !== me.id && !q.out && (!inStage(room, q) || (hasTreasure(me, 'amigo-da-onca') && hasProf(me, 'domador')))) damage(room, q, 3, 'sabotage', me.id); }); }
-      else { consume(`🗡️ Golpe Traiçoeiro! ${healer.name} recebeu 3 de dano em vez de curar.`); damage(room, healer, 3, 'sabotage', me.id); }
+      else { consume(`🗡️ Golpe Traiçoeiro! ${curadoNome} recebeu 3 de dano em vez de curar.`); damage(room, healer, 3, 'sabotage', me.id); }
     } else if (id === 'a-usurpadora') {
       const occ = ctx.lastEnter ? byId(room, ctx.lastEnter.playerId) : null;
       if (!occ || occ.id === me.id || inStage(room, me) || !inStage(room, occ) || (room.turnCount || 0) - (ctx.lastEnter.turnCount || 0) > 1) throw new Error('Use quando outro artista entrar no picadeiro.');
