@@ -162,19 +162,19 @@ function maxRolls(p) { return hasProf(p, 'malabarista') && hasTreasure(p, 'dados
 function revealSecretOf(room, p, target, bypassCoelho) {
   if (!target || !target.secret || target.secretRevealed) { log(room, `🔮 ${p.name} procurou um segredo, mas não havia nenhum escondido ali.`); return; }
   if (hasTreasure(target, 'o-coelho-na-cartola') && hasProf(target, 'magico') && !bypassCoelho) {
-    log(room, `🐰 O Coelho na Cartola protegeu o segredo de ${target.name}!`); return;
+    log(room, `🐰 O Coelho na Cartola protegeu o segredo de ${target.name}!`); narrateCard(room, 'o-coelho-na-cartola', 'tesouro', 'protegeu'); return;
   }
-  if (target.secret === 'carta-explosiva') { discardSecret(room, target); log(room, `💣 ${p.name} tentou revelar o segredo de ${target.name} e a Carta Explosiva estourou: -4 de saúde!`); damage(room, p, 4, 'secret'); return; }
+  if (target.secret === 'carta-explosiva') { discardSecret(room, target); log(room, `💣 ${p.name} tentou revelar o segredo de ${target.name} e a Carta Explosiva estourou: -4 de saúde!`); narrateCard(room, 'carta-explosiva', 'segredo', 'automatico'); damage(room, p, 4, 'secret'); return; }
   if (target.secret === 'se-eu-fosse-voce') {
     const prof = p.profession, prof2 = p.profession2, tre = p.treasures;
     p.profession = target.profession; p.profession2 = target.profession2; p.treasures = target.treasures;
     target.profession = prof; target.profession2 = prof2; target.treasures = tre;
     const sec = p.secret; p.secret = target.secret; target.secret = sec; p.secretRevealed = false; target.secretRevealed = false;
     const ex = p.extraSecret; p.extraSecret = target.extraSecret; target.extraSecret = ex;
-    log(room, `🎭 Se Eu Fosse Você! ${target.name} trocou todas as cartas com ${p.name}.`); syncProfessions(room); return;
+    log(room, `🎭 Se Eu Fosse Você! ${target.name} trocou todas as cartas com ${p.name}.`); narrateCard(room, 'se-eu-fosse-voce', 'segredo', 'automatico'); syncProfessions(room); return;
   }
   target.secretRevealed = true;
-  log(room, `🔮 ${p.name} revelou o segredo de ${target.name}: ${secretById(target.secret).name}`);
+  log(room, `🔮 ${p.name} revelou o segredo de ${target.name}: ${secretById(target.secret).name}`); narrateCard(room, target.secret, 'segredo', 'revelado');
 }
 function drawExtraSecret(room, p) {
   if (!p.secret) { drawSecret(room, p); return; }
@@ -184,7 +184,7 @@ function drawExtraSecret(room, p) {
       const id = room.secretDeck.pop();
       if (id === 'chega-de-gracinhas') {
         // Chega de Gracinhas dispara ao pegar, mesmo como segredo extra.
-        log(room, `🙅 Chega de Gracinhas! ${p.name} revelou o segredo ao pegar: todos devolvem os segredos e a pilha é embaralhada!`);
+        log(room, `🙅 Chega de Gracinhas! ${p.name} revelou o segredo ao pegar: todos devolvem os segredos e a pilha é embaralhada!`); narrateCard(room, 'chega-de-gracinhas', 'segredo', 'automatico');
         room.players.forEach(q => { if (q.secret) { room.secretDeck.push(q.secret); q.secret = null; q.secretRevealed = false; }
           if (q.extraSecret) { room.secretDeck.push(q.extraSecret); q.extraSecret = null; } });
         room.secretDeck = shuffle(room.secretDeck.concat(room.secretDiscard)); room.secretDiscard = [id];
@@ -209,6 +209,7 @@ function validateTreasurePlay(room, p, t, body) {
   }
 }
 function applyTreasure(room, p, t, body) {
+  narrateCard(room, t.id, 'tesouro', 'ativada');
   const target = body && body.targetId ? byId(room, body.targetId) : null;
   const others = room.players.filter(q => q.id !== p.id && !q.out);
   const pick = target && target.id !== p.id ? target : (others.find(q => q.secret && !q.secretRevealed) || others[0] || null);
@@ -219,7 +220,7 @@ function applyTreasure(room, p, t, body) {
       break;
     case 'bola-de-cristal': case 'camera-escondida': revealSecretOf(room, p, pick, false); break;
     case 'mudanca-de-planos':
-      if (pick && pick.secret === 'carta-explosiva') { discardSecret(room, pick); log(room, `💣 ${p.name} tentou descartar o segredo de ${pick.name} e a Carta Explosiva estourou: -4 de saúde!`); damage(room, p, 4, 'secret'); }
+      if (pick && pick.secret === 'carta-explosiva') { discardSecret(room, pick); log(room, `💣 ${p.name} tentou descartar o segredo de ${pick.name} e a Carta Explosiva estourou: -4 de saúde!`); narrateCard(room, 'carta-explosiva', 'segredo', 'automatico'); damage(room, p, 4, 'secret'); }
       else if (pick && pick.secret === 'se-eu-fosse-voce') { revealSecretOf(room, p, pick, false); }
       else if (pick && pick.secret) { discardSecret(room, pick); log(room, `🗂️ Mudança de Planos: ${pick.name} descartou a carta de segredo.`); }
       else log(room, `🗂️ Mudança de Planos: ninguém tinha segredo para descartar.`);
@@ -305,6 +306,17 @@ function newCode() {
   return c;
 }
 function log(room, msg) { room.log.unshift(msg); room.log = room.log.slice(0, 60); room.logSeq = (room.logSeq || 0) + 1; }
+/* Narração de ativação de carta pública: evento estruturado pro cliente
+   tocar a fala do mestre de cerimônia daquela carta. Só carta pública
+   (tesouro comprado/usado, segredo revelado/usado/automático) — segredo
+   escondido NUNCA entra aqui. Fora do snapshot de reação: desfazer o
+   efeito não apaga que a carta foi anunciada. */
+function narrateCard(room, cardId, kind, action) {
+  if (!cardId) return;
+  room.cardNarrationSeq = (room.cardNarrationSeq || 0) + 1;
+  (room.cardNarrations = room.cardNarrations || []).push({ seq: room.cardNarrationSeq, cardId, kind, action: action || 'ativada' });
+  room.cardNarrations = room.cardNarrations.slice(-30);
+}
 
 /* Janela de reação (Oops! / Pura Desonestidade): antes de um segredo ou
    tesouro aplicar o efeito, guardamos uma foto do estado da partida.
@@ -332,7 +344,7 @@ function consumeReactionSecret(room, meId, secretId, msg) {
   if (me) { st(me).secretsUsed += 1; discardSecretById(room, me, secretId); }
   room.ctx.reaction = null;
   room.ctx.lastSecretUsed = { playerId: meId, secretId, turnCount: room.turnCount || 0 };
-  log(room, msg);
+  log(room, msg); narrateCard(room, secretId, 'segredo', 'usado');
 }
 
 function createRoom(mode, presentation) {
@@ -340,7 +352,7 @@ function createRoom(mode, presentation) {
     code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage'), presentation: presentation !== false, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
     turn: 0, turnCount: 0, stageId: null, stageIds: [], complos: [], dice: [], rolls: 0, phase: 'lobby', pending: null, pendingStageExit: null,
     shop: [], deck: shuffle([...TREASURES]), domadorUsed: false, log: [], secretDeck: shuffle(SECRETS.map(x => x.id)), secretDiscard: [], ctx: {}, cagarTrap: null,
-    reactions: [], reactionSeq: 0,
+    reactions: [], reactionSeq: 0, cardNarrations: [], cardNarrationSeq: 0,
   };
   rooms.set(room.code, room);
   log(room, room.mode === 'online' ? '🌐 Sala online criada. Compartilhe o código com a galera, cada um em sua casa!' : room.mode === 'solo' ? '🤖 Partida solo criada: você contra os robôs. Boa sorte!' : '🎪 Sala criada. Aguardando artistas entrarem com o código.');
@@ -376,7 +388,7 @@ function drawSecret(room, p, guard) {
   if (!room.secretDeck.length) { log(room, `🤫 Pilha de segredos vazia para ${p.name}.`); return; }
   const id = room.secretDeck.pop();
   if (id === 'chega-de-gracinhas' && !guard) {
-    log(room, `🙅 Chega de Gracinhas! ${p.name} revelou o segredo ao pegar: todos devolvem os segredos e a pilha é embaralhada!`);
+    log(room, `🙅 Chega de Gracinhas! ${p.name} revelou o segredo ao pegar: todos devolvem os segredos e a pilha é embaralhada!`); narrateCard(room, 'chega-de-gracinhas', 'segredo', 'automatico');
     room.players.forEach(q => { if (q.secret) { room.secretDeck.push(q.secret); q.secret = null; q.secretRevealed = false; }
       if (q.extraSecret) { room.secretDeck.push(q.extraSecret); q.extraSecret = null; } });
     room.secretDeck = shuffle(room.secretDeck.concat(room.secretDiscard)); room.secretDiscard = [id];
@@ -459,7 +471,7 @@ function damage(room, p, amount, source, attackerId) {
     if (p.secret === 'a-fenix' || p.extraSecret === 'a-fenix') {
       if (p.secret === 'a-fenix') discardSecret(room, p); else { room.secretDiscard.push(p.extraSecret); p.extraSecret = null; }
       p.hp = 10; loseTalent(room, p, 5);
-      log(room, `🔥 A Fênix! ${p.name} renasceu com a saúde cheia e perdeu 5 talentos.`);
+      log(room, `🔥 A Fênix! ${p.name} renasceu com a saúde cheia e perdeu 5 talentos.`); narrateCard(room, 'a-fenix', 'segredo', 'automatico');
       return amount;
     }
     if (hasProf(p, 'cigana') && !p.ciganaUsed) {
@@ -486,7 +498,7 @@ function checkEnd(room) {
     if (holder) {
       if (holder.secret === 'ainda-nao') discardSecret(room, holder); else { room.secretDiscard.push(holder.extraSecret); holder.extraSecret = null; }
       const stolen = loseTalent(room, rich, 2); gainTalent(room, holder, stolen, inStage(room, holder));
-      log(room, `✋ Ainda Não! ${holder.name} roubou 2 talentos de ${rich.name} na hora da vitória!`);
+      log(room, `✋ Ainda Não! ${holder.name} roubou 2 talentos de ${rich.name} na hora da vitória!`); narrateCard(room, 'ainda-nao', 'segredo', 'automatico');
     }
   }
   const alive = room.players.filter(p => !p.out);
@@ -655,7 +667,7 @@ function publicState(room, viewer) {
   return {
     code: room.code, mode: room.mode, presentation: !!room.presentation, introIndex: room.introIndex, hostPlayerId: room.hostPlayerId, started: room.started, finished: room.finished, winnerId: room.winnerId,
     turn: room.turn, turnCount: room.turnCount || 0, stageId: room.stageId, dice: room.dice, rolls: room.rolls, phase: room.phase, diceCount: room.players[room.turn] ? diceCountFor(room, room.players[room.turn]) : 6,
-    reactions: room.reactions || [],
+    reactions: room.reactions || [], cardNarrations: room.cardNarrations || [], cardNarrationSeq: room.cardNarrationSeq || 0,
     pending: room.pending, pendingStageExit: room.pendingStageExit || null, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
     reaction: room.ctx && room.ctx.reaction ? { kind: room.ctx.reaction.kind, playerId: room.ctx.reaction.playerId, secretId: room.ctx.reaction.secretId || null, treasureName: room.ctx.reaction.treasureName || null } : null,
     shop: room.shop.map(t => ({ id: t.id, name: t.name, price: t.price, text: t.text, kind: t.kind, only: t.only || null, img: treasureImg(t) })), stageIds: room.stageIds,
@@ -708,7 +720,7 @@ function startGame(room) {
   room.started = true; room.finished = false; room.winnerId = null; room.turn = 0; room.turnCount = 0;
   room.stageId = null; room.stageIds = []; room.complos = []; room.pendingStageExit = null; room.deck = shuffle([...TREASURES]); room.shop = [];
   room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null;
-  room.reactions = [];
+  room.reactions = []; room.cardNarrations = []; room.cardNarrationSeq = 0;
   room._botCtxSeen = ''; room._botShopKey = ''; room._botShopActions = 0;
   room.players.forEach(p => { p.secret = null; p.secretRevealed = false; p.extraSecret = null; p.ciganaUsed = false;
     p.treasures = []; p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.stageTurns = 0; p.queenResist = 0; p.profession2 = null; p.stats = freshStats(); });
@@ -1011,7 +1023,7 @@ function handleAction(body) {
   if (type === 'restart') {
     if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala reinicia.' : 'Só o telão reinicia.');
     room.players.forEach(p => { p.hp = 10; p.talent = 0; p.negotiation = 0; p.out = false; p.secret = null; p.secretRevealed = false; p.extraSecret = null; p.ciganaUsed = false; p.treasures = []; p.profession2 = null; });
-    room.started = false; room.finished = false; room.winnerId = null; room.introIndex = null; room.stageId = null; room.stageIds = []; room.complos = []; room.pendingStageExit = null; room.shop = []; room.deck = shuffle([...TREASURES]); room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.phase = 'lobby'; room.pending = null;
+    room.started = false; room.finished = false; room.winnerId = null; room.introIndex = null; room.stageId = null; room.stageIds = []; room.complos = []; room.pendingStageExit = null; room.shop = []; room.deck = shuffle([...TREASURES]); room.secretDeck = shuffle(SECRETS.map(x => x.id)); room.secretDiscard = []; room.ctx = {}; room.cagarTrap = null; room.cardNarrations = []; room.cardNarrationSeq = 0; room.phase = 'lobby'; room.pending = null;
     log(room, room.mode === 'online' ? '🔄 Sala reiniciada. Quem criou pode começar de novo.' : room.mode === 'solo' ? '🔄 Nova partida solo contra os robôs!' : '🔄 Sala reiniciada. O telão pode começar de novo.');
     if (room.mode === 'solo') { startGame(room); scheduleBots(room); }
     return { state: publicState(room, me) };
@@ -1179,7 +1191,7 @@ function handleAction(body) {
     const revealSnap = snapshotRoom(room);
     me.secretRevealed = true; room.ctx.lastSecretUsed = { playerId: me.id, secretId: me.secret, turnCount: room.turnCount || 0 };
     room.ctx.reaction = { kind: 'secret', playerId: me.id, secretId: me.secret, turnCount: room.turnCount || 0, snap: revealSnap };
-    log(room, `🤫 ${me.name} revelou o segredo para provocar: ${secretById(me.secret).name}`);
+    log(room, `🤫 ${me.name} revelou o segredo para provocar: ${secretById(me.secret).name}`); narrateCard(room, me.secret, 'segredo', 'revelado');
   } else if (type === 'useSecret') {
     if (me.out) throw new Error('Você já saiu do espetáculo.');
     if (body.which === 'extra' && me.extraSecret) { const tmp = me.secret; me.secret = me.extraSecret; me.extraSecret = tmp; me.secretRevealed = false; }
@@ -1189,7 +1201,7 @@ function handleAction(body) {
     // Foto antes do efeito: se outro jogador tiver Oops!, ele desfaz tudo.
     // Só vira janela de reação quando o efeito realmente acontece (consume).
     const secretSnap = snapshotRoom(room);
-    const consume = msg => { st(me).secretsUsed += 1; discardSecret(room, me); log(room, msg); room.ctx.lastSecretUsed = { playerId: me.id, secretId: id, turnCount: room.turnCount || 0 };
+    const consume = msg => { st(me).secretsUsed += 1; discardSecret(room, me); log(room, msg); narrateCard(room, id, 'segredo', 'usado'); room.ctx.lastSecretUsed = { playerId: me.id, secretId: id, turnCount: room.turnCount || 0 };
       if (!['oops','pura-desonestidade','obrigado-e-volte-sempre'].includes(id)) room.ctx.reaction = { kind: 'secret', playerId: me.id, secretId: id, turnCount: room.turnCount || 0, snap: secretSnap }; };
     if (id === 'a-verdadeira-sabotagem') {
       const rec = (ctx.damageByVictim || {})[me.id];
@@ -1380,6 +1392,7 @@ function handleAction(body) {
     } else {
       throw new Error('Esta carta vale enquanto estiver na sua mão, sem botão de usar.');
     }
+    narrateCard(room, card.id, 'tesouro', 'usada');
     room.ctx.reaction = { kind: 'treasure-use', playerId: me.id, treasureId: card.id, treasureName: card.name, turnCount: room.turnCount || 0, snap: treasureSnap };
     checkEnd(room);
   } else if (type === 'repairFuro') {
@@ -1394,6 +1407,7 @@ function handleAction(body) {
     me.hp -= 3;
     (owner.treasures || []).forEach(x => { if (x.id === 'furo-na-lona' && x.active) x.active = false; });
     log(room, `🪡 ${me.name} gastou 3 de saúde e consertou o Furo na Lona!`);
+    narrateCard(room, 'furo-na-lona', 'tesouro', 'consertada');
     room.ctx.reaction = { kind: 'treasure-use', playerId: me.id, treasureId: 'furo-na-lona', treasureName: 'Furo na Lona', turnCount: room.turnCount || 0, snap: furoSnap };
     checkEnd(room);
   } else if (type === 'buyFromPlayer') {
