@@ -1078,6 +1078,7 @@ document.querySelectorAll('[data-icon]').forEach(el => { el.src = asset('icones/
 document.querySelectorAll('[data-asset]').forEach(el => { el.src = asset(el.dataset.asset); });
 const profName = id => id ? ((S ? (S.professions.find(p => p.id === id) || {}).name : id) || id) : 'Aspirante a artista';
 const profLabel = p => profName(p.profession) + (p.profession2 ? ' + ' + profName(p.profession2) : '');
+const hasProfC = (p, id) => !!p && (p.profession === id || p.profession2 === id);
 const profAbility = id => (S ? (S.professions.find(p => p.id === id) || {}).ability : '') || '';
 
 /* ===== Personagens pixel art bonitos (HD-2D) das 13 profissões ===== */
@@ -1143,8 +1144,8 @@ function stageSceneHtml(stagePlayers, closed) {
          <div class="stage-artist">${pixelArt(p.profession)}
            <div class="stage-plaque" data-player="${p.id}">
              <h3>${p.name}</h3>
-             <div class="stage-prof">${profName(p.profession)}</div>
-             <div class="stage-ability">${profAbility(p.profession)}</div>
+             <div class="stage-prof">${profLabel(p)}</div>
+             <div class="stage-ability">${profAbility(p.profession)}${p.profession2 ? '<br>' + profAbility(p.profession2) : ''}</div>
              <div class="stage-stats"><span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/20</span></div>
            </div>
          </div>`).join('')}</div>`
@@ -1159,7 +1160,7 @@ function stageSceneHtml(stagePlayers, closed) {
 let stageSig = null, stageStatsSig = '', curtainTimer = null, pendingStage = null;
 function renderStage(stagePlayers) {
   const box = $('stageBox');
-  const sig = stagePlayers.map(p => p.id + ':' + p.profession).join('|') || 'empty';
+  const sig = stagePlayers.map(p => p.id + ':' + p.profession + '+' + (p.profession2 || '')).join('|') || 'empty';
   const statsSig = stagePlayers.map(p => p.id + ':' + p.hp + ':' + p.talent).join('|');
   const heading = `<h2>${icon('circo','lg')} ${stagePlayers.length > 1 ? 'No picadeiro' : stagePlayers.length ? 'No picadeiro: ' + stagePlayers[0].name : 'Picadeiro'}</h2>`;
   const mount = closed => {
@@ -2005,7 +2006,7 @@ function render() {
   const myTurn = mine && cur && mine.id === cur.id;
   $('banner').textContent = S.finished
     ? '🏆 ' + (S.players.find(p => p.id === S.winnerId) || {}).name + ' venceu o espetáculo!'
-    : 'Vez de ' + cur.name + ' — ' + profName(cur.profession) + (myTurn ? ' (você!)' : cur.isBot ? ' (robô jogando…)' : '');
+    : 'Vez de ' + cur.name + ' — ' + profLabel(cur) + (myTurn ? ' (você!)' : cur.isBot ? ' (robô jogando…)' : '');
 
   const stagePlayers = S.players.filter(p => p.id === S.stageId || (S.stageIds || []).includes(p.id) || p.inStage || p.onStage);
   renderStage(stagePlayers);
@@ -2036,20 +2037,26 @@ function render() {
     if (mine && S.pending && S.pending.playerId === mine.id) {
       controls = `<button class="gold" onclick="act('victimChoice',{choice:'stay'})">💪 Ficar no picadeiro</button>
                   <button onclick="act('victimChoice',{choice:'leave'})">👋 Voltar ao camarim (${attacker ? attacker.name : 'quem sabotou'} entra no meu lugar)</button>` +
-        (mine.profession === 'magico' ? `<button onclick="act('victimChoice',{choice:'magico'})">🎩 Desaparecer (pagar em talento)</button>` : '');
+        (hasProfC(mine, 'magico') ? `<button onclick="act('victimChoice',{choice:'magico'})">🎩 Desaparecer (pagar em talento)</button>` : '');
       hint = 'Quem sabotou você terminou o turno. Fica no picadeiro ou volta ao camarim? Se sair, ' + (attacker ? attacker.name : 'quem sabotou') + ' entra obrigatoriamente no seu lugar.';
     } else hint = (victim ? victim.name : 'O artista') + ' foi sabotado e está decidindo se fica no picadeiro…';
   } else if (S.phase === 'roll') {
     if (myTurn) {
-      controls = `<button class="gold" onclick="rollDice()" ${S.rolls >= 3 ? 'disabled' : ''}>🎲 Rolar (${S.rolls}/3)</button>
+      controls = `<button class="gold" onclick="rollDice()" ${S.rolls >= (mine.maxRolls || 3) ? 'disabled' : ''}>🎲 Rolar (${S.rolls}/${mine.maxRolls || 3})</button>
                   <button onclick="playFx('fx-confirmar');act('confirm')" ${S.dice.length ? '' : 'disabled'}>✔ Confirmar jogada</button>` +
-        (mine.profession === 'domador' && S.dice.length && !S.domadorUsed ? '<button onclick="domadorMode()">🦁 Soltar os leões: tocar num dado pra virar 6</button>' : '');
-      hint = 'Toque nos dados para guardar antes de rolar de novo. Até 3 rolagens.';
-    } else hint = 'Aguardando ' + cur.name + ' rolar…';
+        (hasProfC(mine, 'mestre-de-cerimonia') && S.dice.length && (S.stageIds || []).length > 1 && (S.stageIds || []).includes(mine.id)
+          ? '<button onclick="playFx(\'fx-confirmar\');act(\'confirm\',{mestreChoice:\'dobro\'})">🎤 Anúncio Duvidoso: confirmar dobrando dano em quem divide o picadeiro</button>' : '') +
+        (hasProfC(mine, 'domador') && S.dice.length && !S.domadorUsed ? '<button onclick="domadorMode()">🦁 Soltar os leões: tocar num dado pra virar 6</button>' : '');
+      hint = 'Toque nos dados para guardar antes de rolar de novo. Até ' + (mine.maxRolls || 3) + ' rolagens.';
+    } else {
+      controls = (mine && hasProfC(mine, 'mulher-barbada') && !mine.barbadaUsed && S.dice.length && !mine.out
+        ? '<button onclick="barbadaMode()">🧔 Dado Emaranhado: tocar num dado pra refazer</button>' : '');
+      hint = 'Aguardando ' + cur.name + ' rolar…';
+    }
   } else if (S.phase === 'shop') {
     if (myTurn) {
-      controls = `<button onclick="act('burn')">🔥 Queimar os 4 tesouros (${mine.profession === 'malabarista' ? 1 : 2} negociações)</button>` +
-        (mine.profession === 'contorcionista' && S.stageId !== mine.id ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
+      controls = `<button onclick="act('burn')">🔥 Queimar os 4 tesouros (${hasProfC(mine, 'malabarista') ? 1 : 2} negociações)</button>` +
+        (hasProfC(mine, 'contorcionista') && S.stageId !== mine.id ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
         '<button class="gold" onclick="endTurn()">⏭ Encerrar turno</button>';
       hint = S.pendingStageExit
         ? 'Você sabotou ' + ((S.players.find(p => p.id === S.pendingStageExit.playerId) || {}).name || 'o artista') + '! Compre tesouros e, ao encerrar seu turno, ele decide se sai do picadeiro — se sair, você entra obrigatoriamente no lugar.'
@@ -2279,6 +2286,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   // Mão de cartas: segredo + tesouros que possui (+ loja na fase de negociação)
   const hand = [];
   if (mine.secret) hand.push({ icon:'🤫', title:'Segredo', detail:'<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
+  if (mine.extraSecret) hand.push({ icon:'🗄️', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + mine.extraSecret.text + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
   (mine.treasures || []).forEach((t, ti) => hand.push({ treasure:t, treasureIndex:ti }));
   /* Loja sempre visível no celular, desde o começo da partida e mesmo
      fora da vez: todo mundo já vê as 4 cartas da mesa. Comprar continua
@@ -2298,7 +2306,8 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     ${reactionsHtml()}
     <div class="main-card">
       <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}">
-      <h2>${mine.name} • ${profName(mine.profession)}</h2>
+      ${mine.profession2 ? '<img src="' + profImg(mine.profession2) + '" alt="' + profName(mine.profession2) + '">' : ''}
+      <h2>${mine.name} • ${profLabel(mine)}</h2>
       <div>${S.stageId === mine.id ? 'Você está NO PICADEIRO' : '🪑 Você está no camarim'}${mine.out ? ' • fora do espetáculo' : ''}</div>
       <div class="hpwrap"><div>${icon('coracao')}Vida ${mine.hp}/10</div><div class="bar"><i style="width:${mine.hp * 10}%"></i></div></div>
       <div class="chips"><span class="chip">${icon('estrela')}Talento ${mine.talent}/20</span><span class="chip">${icon('moeda')}Negociação ${mine.negotiation}</span></div>
@@ -2314,13 +2323,17 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     ${shopHtml}`;
 }
 
+let barbadaArmed = false;
+function barbadaMode() { barbadaArmed = true; const h = $('hint'); if (h) h.textContent = '🧔 Toque no dado que vai ser refeito.'; }
 function domadorMode() { domadorArmed = true; $('hint').textContent = '🦁 Toque no dado que vai virar 6.'; }
 function toggleKeep(i) {
   if (domadorArmed) { domadorArmed = false; playFx('fx-sucesso'); act('domador', { index: i }); return; }
+  if (barbadaArmed) { barbadaArmed = false; playFx('fx-sucesso'); act('barbada', { index: i }); return; }
   keep[i] = !keep[i]; playFx(keep[i] ? 'fx-boing' : 'fx-sair'); render();
 }
 function rollDice() { act('roll', { keep }); } // o som toca junto com a animação (trackDiceRoll)
 function endTurn() { keep = [false,false,false,false,false,false]; act('endTurn'); }
+function useSecretExtra() { act('useSecret', { which: 'extra' }); }
 function useSecret() {
   const mine = me(); if (!mine || !mine.secret) return;
   const id = mine.secret.id; const extra = {};
