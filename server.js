@@ -107,6 +107,24 @@ const treasureById = id => TREASURES.find(x => x.id === id) || null;
 const treasureImg = t => 'tesouros/tesouro-' + t.id + '.jpg';
 function hasProf(p, id) { return !!p && (p.profession === id || p.profession2 === id); }
 function hasTreasure(p, id) { return !!p && (p.treasures || []).some(t => t.id === id && t.active); }
+const TWO_PROF_CARDS = ['estrela-do-circo','multifuncional','tudo-eu'];
+function syncProfessions(room) {
+  // Cartas de duas profissões valem sempre que estiverem ativas na mão,
+  // não importa como chegaram (compra, roubo, Rumbeira, troca de cartas).
+  room.players.forEach(p => {
+    const hasCard = (p.treasures || []).some(t => TWO_PROF_CARDS.includes(t.id) && t.active);
+    if (hasCard && p.profession && !p.profession2) {
+      const used = room.players.flatMap(q => [q.profession, q.profession2]).filter(Boolean);
+      const free = PROFESSIONS.map(x => x.id).filter(id => !used.includes(id));
+      if (free.length) { p.profession2 = free[Math.floor(Math.random() * free.length)];
+        log(room, `🌟 ${p.name} agora tem duas profissões: ${profName(p.profession)} e ${profName(p.profession2)}.`); }
+    }
+    if (!hasCard && p.profession2) p.profession2 = null;
+    // Tesouro exclusivo de profissão que o artista não tem mais: desativa.
+    (p.treasures || []).forEach(t => { const def = treasureById(t.id);
+      if (t.active && def && def.only && !hasProf(p, def.only)) t.active = false; });
+  });
+}
 function inStage(room, p) { return !!p && (room.stageIds || []).includes(p.id); }
 function freshStats() { return { sabotageDamage:0, sabotageHits:0, tomatoesTaken:0, damageTaken:0, treasuresBought:0, treasureSpent:0, stageEntries:0, stageTurns:0, bestTripleCount:0, bestTripleValue:0, secretsUsed:0, reactions:0, healed:0 }; }
 function st(p) { if (!p.stats) p.stats = freshStats(); return p.stats; }
@@ -135,7 +153,7 @@ function revealSecretOf(room, p, target, bypassCoelho) {
     p.profession = target.profession; p.profession2 = target.profession2; p.treasures = target.treasures;
     target.profession = prof; target.profession2 = prof2; target.treasures = tre;
     const sec = p.secret; p.secret = target.secret; target.secret = sec; p.secretRevealed = false; target.secretRevealed = false;
-    log(room, `🎭 Se Eu Fosse Você! ${target.name} trocou todas as cartas com ${p.name}.`); return;
+    log(room, `🎭 Se Eu Fosse Você! ${target.name} trocou todas as cartas com ${p.name}.`); syncProfessions(room); return;
   }
   target.secretRevealed = true;
   log(room, `🔮 ${p.name} revelou o segredo de ${target.name}: ${secretById(target.secret).name}`);
@@ -212,18 +230,16 @@ function applyTreasure(room, p, t, body) {
     case 'troca-troca': { const profs = room.players.map(q => q.profession);
         room.players.forEach((q, i) => { q.profession = profs[(i + 1) % profs.length]; q.profession2 = null; });
         log(room, `🔄 Troca-Troca! Todos trocaram de profissão em sentido horário.`); break; }
-    case 'estrela-do-circo': case 'multifuncional': case 'tudo-eu': {
-        const used = room.players.flatMap(q => [q.profession, q.profession2]).filter(Boolean);
-        const free = PROFESSIONS.map(x => x.id).filter(id => !used.includes(id));
-        if (free.length && !p.profession2) { p.profession2 = free[Math.floor(Math.random() * free.length)];
-          log(room, `🌟 ${p.name} agora tem duas profissões: ${profName(p.profession)} e ${profName(p.profession2)}.`); }
-        break; }
+    case 'estrela-do-circo': case 'multifuncional': case 'tudo-eu':
+      if (p.profession2) log(room, `🌟 ${p.name} já tem duas profissões: ${profName(p.profession)} e ${profName(p.profession2)}.`);
+      break; // a segunda profissão entra no syncProfessions abaixo
     case 'ultra-secreto': drawExtraSecret(room, p); break;
     case 'o-preco-do-segredo': drawExtraSecret(room, p);
       log(room, `🤫 ${p.name} comprou uma carta de segredo.`); break;
     case 'nao-me-escondam-nada': revealSecretOf(room, p, pick, true); break;
     default: break; // cartas MANTER passivas: efeito vale enquanto estiverem ativas na mão
   }
+  syncProfessions(room);
 }
 
 const rooms = new Map();
@@ -285,7 +301,7 @@ function drawSecret(room, p, guard) {
 }
 function heal(room, p, amount, source) {
   if (p.out || amount <= 0) return;
-  const before = p.hp; p.hp = Math.min(10, p.hp + amount); st(p).healed += Math.max(0, p.hp - before);
+  const before = p.hp; p.hp = Math.min(10, p.hp + amount); if (p.hp > 0) p.ciganaPending = false; st(p).healed += Math.max(0, p.hp - before);
   room.ctx.lastHeal = { playerId: p.id, amount, source };
 }
 
@@ -308,6 +324,14 @@ function damage(room, p, amount, source, attackerId) {
   }
   if (hasTreasure(p, 'tapa-buraco')) amount = Math.max(0, amount - 1);
   if (amount <= 0) return 0;
+  if (source === 'sabotage' && attacker && inStage(room, p) && hasProf(p, 'equilibrista') && p.hp - amount <= 0 && !room.ctx.equilibristaUsed) {
+    room.ctx.equilibristaUsed = true;
+    room.dice = Array.from({ length: 6 }, () => ({ v: 1 + Math.floor(Math.random() * 6), keep: false }));
+    const sab = room.dice.filter(d => d.v === 6).length;
+    log(room, `🪢 Corda Bamba! ${p.name} obrigou ${attacker.name} a rolar os 6 dados de novo: ${room.dice.map(d => d.v).join(' · ')} (${sab} de sabotagem).`);
+    if (sab > 0) return damage(room, p, sab, 'sabotage', attackerId);
+    return 0;
+  }
   p.hp -= amount;
   st(p).damageTaken += amount;
   if (source === 'sabotage') { st(p).tomatoesTaken += amount; if (attacker) { st(attacker).sabotageDamage += amount; st(attacker).sabotageHits += 1; } }
@@ -319,8 +343,8 @@ function damage(room, p, amount, source, attackerId) {
       return amount;
     }
     if (hasProf(p, 'cigana') && !p.ciganaUsed) {
-      p.ciganaUsed = true; p.hp = 1;
-      log(room, `🔮 A Cigana ${p.name} previu a morte e continua viva com 1 de saúde!`);
+      p.ciganaUsed = true; p.hp = 0; p.ciganaPending = true;
+      log(room, `🔮 A Cigana ${p.name} previu a morte: espera o turno dela e joga como se estivesse viva. Se não se curar, sai do jogo!`);
       return amount;
     }
     p.hp = 0; p.out = true;
@@ -364,7 +388,7 @@ function beginTurn(room) {
   while (current(room) && current(room).out && guard++ < 10) room.turn = (room.turn + 1) % room.players.length;
   room.dice = []; room.rolls = 0; room.domadorUsed = false; room.ctx.turnNegGain = 0;
   const p = current(room);
-  room.ctx.caiUsedTurn = false;
+  room.ctx.caiUsedTurn = false; room.ctx.equilibristaUsed = false; if (p) p.barbadaUsed = false;
   if (inStage(room, p)) {
     p.stageTurns = (p.stageTurns || 0) + 1; st(p).stageTurns += 1;
     if (hasTreasure(p, 'queen-kong')) p.queenResist = (p.queenResist || 0) + 1;
@@ -412,11 +436,17 @@ function resolveDice(room) {
   if (c4) { const gain = c4 >= 3 ? 5 + (c4 - 3) : c4; p.negotiation += gain; room.ctx.turnNegGain = (room.ctx.turnNegGain || 0) + gain; msgs.push(`+${gain} negociação`); }
   const c5 = count(5);
   if (c5) {
-    if (inStage(room, p)) msgs.push('no picadeiro não descansa');
-else { const healAmt = c5 >= 3 ? 5 + (c5 - 3) : c5; heal(room, p, healAmt, 'dice'); msgs.push(`descansou e curou ${healAmt}`);
-      if (hasTreasure(p, 'inveja-mata') && hasProf(p, 'ajudante-de-picadeiro') && room.stageIds.length > 1) {
-        room.stageIds.filter(id => id !== p.id).forEach(id => damage(room, byId(room, id), healAmt, 'sabotage', p.id));
-        msgs.push(`Inveja Mata: ${healAmt} de sabotagem em quem divide o picadeiro`); } }
+    const healAmt = c5 >= 3 ? 5 + (c5 - 3) : c5;
+    if (inStage(room, p)) {
+      const coStage = room.stageIds.filter(id => id !== p.id).map(id => byId(room, id)).filter(Boolean);
+      if (hasProf(p, 'ajudante-de-picadeiro') && coStage.length && hasTreasure(p, 'inveja-mata')) {
+        coStage.forEach(q => damage(room, q, healAmt, 'sabotage', p.id));
+        msgs.push(`Inveja Mata: ${healAmt} de sabotagem em quem divide o picadeiro`);
+      } else if (hasProf(p, 'ajudante-de-picadeiro') && coStage.length) {
+        coStage.forEach(q => heal(room, q, healAmt, 'profession'));
+        msgs.push(`Montar Estrutura: curou ${healAmt} de quem divide o picadeiro`);
+      } else msgs.push('no picadeiro não descansa');
+    } else { heal(room, p, healAmt, 'dice'); msgs.push(`descansou e curou ${healAmt}`); }
   }
   log(room, `🎲 ${p.name}: ${room.dice.map(d => d.v).join(' · ')}${msgs.length ? ' — ' + msgs.join('; ') : ''}.`);
 
@@ -434,9 +464,17 @@ else { const healAmt = c5 >= 3 ? 5 + (c5 - 3) : c5; heal(room, p, healAmt, 'dice
     if (room.stageId === null) {
       enterStage(room, p);
     } else if (inStage(room, p)) {
-      let totalSab = 0; room.players.forEach(q => { if (q.id !== p.id && !q.out && (!inStage(room, q) || (hasTreasure(p, 'amigo-da-onca') && hasProf(p, 'domador')))) { totalSab += sab; damage(room, q, sab, 'sabotage', p.id); } }); room.ctx.lastStageSabotage = { attackerId: p.id, amount: sab, total: totalSab }; room.ctx.lastSabotageBy = p.id;
-      log(room, `💥 ${p.name} sabotou todos os outros com ${sab} de dano!`);
-      if (hasProf(p, 'trapezista')) { const g = gainTalent(room, p, 6, true); log(room, `🪂 Salto Ultra Mortal: ${p.name} ganhou +${g} talentos!`); }
+      let totalSab = 0;
+      const coStage = room.stageIds.filter(id => id !== p.id).map(id => byId(room, id)).filter(q => q && !q.out);
+      if (hasProf(p, 'mestre-de-cerimonia') && coStage.length && room.ctx.mestreChoice === 'dobro') {
+        coStage.forEach(q => { totalSab += sab * 2; damage(room, q, sab * 2, 'sabotage', p.id); });
+        log(room, `🎤 Anúncio Duvidoso! ${p.name} dobrou o dano em quem está com ele no palco: ${sab * 2}!`);
+      } else {
+        room.players.forEach(q => { if (q.id !== p.id && !q.out && (!inStage(room, q) || (hasTreasure(p, 'amigo-da-onca') && hasProf(p, 'domador')))) { totalSab += sab; damage(room, q, sab, 'sabotage', p.id); } });
+        log(room, `💥 ${p.name} sabotou todos os outros com ${sab} de dano!`);
+      }
+      room.ctx.lastStageSabotage = { attackerId: p.id, amount: sab, total: totalSab }; room.ctx.lastSabotageBy = p.id;
+      if (hasProf(p, 'trapezista') && sab >= 6) { const g = gainTalent(room, p, 6, true); log(room, `🪂 Salto Ultra Mortal: ${p.name} ganhou +${g} talentos!`); }
     } else {
       const victim = byId(room, room.stageId);
       if (sab >= 3) {
@@ -475,6 +513,8 @@ function publicState(room, viewer) {
       id: p.id, name: p.name, isBot: !!p.isBot, profession: p.profession, profession2: p.profession2 || null, hp: p.hp, talent: p.talent,
       negotiation: p.negotiation, out: p.out, hasSecret: !!p.secret, secretRevealed: p.secretRevealed,
       secret: ((viewer && viewer.id === p.id) || p.secretRevealed) && p.secret ? { ...secretById(p.secret), img: 'segredos/segredo-' + p.secret + '.jpg' } : null,
+      extraSecret: viewer && viewer.id === p.id && p.extraSecret ? { ...secretById(p.extraSecret), img: 'segredos/segredo-' + p.extraSecret + '.jpg' } : null,
+      maxRolls: maxRolls(p), barbadaUsed: !!p.barbadaUsed,
       treasures: viewer && viewer.id === p.id ? (p.treasures || []) : [], treasureCount: (p.treasures || []).length, stats: st(p),
     })),
   };
@@ -890,7 +930,16 @@ function handleAction(body) {
     log(room, `🦁 ${me.name} soltou os leões: um dado virou 6!`);
   } else if (type === 'confirm') {
     if (!myTurn || room.phase !== 'roll' || !room.dice.length) throw new Error('Role os dados primeiro.');
+    room.ctx.mestreChoice = body.mestreChoice === 'dobro' ? 'dobro' : 'todos';
     resolveDice(room);
+  } else if (type === 'barbada') {
+    if (!hasProf(me, 'mulher-barbada') || me.barbadaUsed) throw new Error('Dado Emaranhado indisponível: uma vez por rodada.');
+    if (room.phase !== 'roll' || !room.dice.length || myTurn) throw new Error('Use durante a rolagem de outro jogador.');
+    const i = Number(body.index);
+    if (!(i >= 0 && i < room.dice.length)) throw new Error('Dado inválido.');
+    me.barbadaUsed = true;
+    room.dice[i] = { v: 1 + Math.floor(Math.random() * 6), keep: false };
+    log(room, `🧔 Dado Emaranhado! ${me.name} obrigou ${p.name} a refazer um dado: caiu ${room.dice[i].v}.`);
   } else if (type === 'victimChoice') {
     if (!room.pending || room.pending.type !== 'victimChoice' || room.pending.playerId !== me.id) throw new Error('Não é sua decisão agora.');
     const attacker = byId(room, room.pending.attackerId);
@@ -950,6 +999,7 @@ function handleAction(body) {
     me.secretRevealed = true;
     log(room, `🤫 ${me.name} revelou o segredo para provocar: ${secretById(me.secret).name}`);
   } else if (type === 'useSecret') {
+    if (body.which === 'extra' && me.extraSecret) { const tmp = me.secret; me.secret = me.extraSecret; me.extraSecret = tmp; me.secretRevealed = false; }
     if (!me.secret) throw new Error('Você não tem segredo.');
     const id = me.secret, ctx = room.ctx || {};
     const target = body.targetId ? byId(room, body.targetId) : null;
@@ -965,9 +1015,9 @@ function handleAction(body) {
       throw new Error('Esta carta é automática: ela dispara sozinha no gatilho.');
     } else if (id === 'se-eu-fosse-voce') {
       if (!target || target.id === me.id) throw new Error('Escolha com quem trocar todas as cartas.');
-      const prof = me.profession, tre = me.treasures; me.profession = target.profession; target.profession = prof; me.treasures = target.treasures; target.treasures = tre;
+      const prof = me.profession, prof2 = me.profession2, tre = me.treasures; me.profession = target.profession; me.profession2 = target.profession2; target.profession = prof; target.profession2 = prof2; me.treasures = target.treasures; target.treasures = tre;
       const sec = target.secret; target.secret = id; target.secretRevealed = false; me.secret = sec; me.secretRevealed = false;
-      log(room, `🎭 Se Eu Fosse Você! ${me.name} trocou todas as cartas com ${target.name}.`); room.ctx.lastSecretUsed = { playerId: me.id, secretId: id };
+      log(room, `🎭 Se Eu Fosse Você! ${me.name} trocou todas as cartas com ${target.name}.`); syncProfessions(room); room.ctx.lastSecretUsed = { playerId: me.id, secretId: id };
     } else if (id === 'dado-viciado') {
       if (room.phase !== 'roll' || room.dice.length < 2) throw new Error('Use após uma rolagem de dados.');
       const v = Math.min(6, Math.max(1, Number(body.value) || 6));
@@ -993,7 +1043,7 @@ function handleAction(body) {
       const buyer = byId(room, ctx.lastBuy.buyerId);
       const idx = buyer ? (buyer.treasures || []).map(t => t.name).lastIndexOf(ctx.lastBuy.name) : -1;
       if (idx < 0) throw new Error('Tesouro não está mais com o comprador.');
-      const stolen = buyer.treasures.splice(idx, 1)[0]; (me.treasures = me.treasures || []).push(stolen);
+      const stolen = buyer.treasures.splice(idx, 1)[0]; (me.treasures = me.treasures || []).push(stolen); if (stolen.id === 'ultra-secreto') drawExtraSecret(room, me); syncProfessions(room);
       consume(id === 'oops' ? '' : `🦹 ${secretById(id).name}! ${me.name} roubou ${stolen.name} de ${buyer.name}.`);
     } else if (id === 'cagar-no-chao') {
       room.cagarTrap = me.id; consume(`💩 Cagar no Chão! Quem tomar o lugar de ${me.name} no picadeiro recebe 2 de sabotagem.`);
@@ -1102,10 +1152,15 @@ function handleAction(body) {
     me.negotiation -= price;
     seller.treasures.splice(idx, 1);
     (me.treasures = me.treasures || []).push(card);
+    if (card.id === 'ultra-secreto') drawExtraSecret(room, me); syncProfessions(room);
     log(room, `💃 ${me.name} comprou ${card.name} de ${seller.name} por ${price} negociações${lap ? ' (Lap Dance: valor normal)' : ' (dobro do preço)'}.`);
     checkEnd(room);
   } else if (type === 'endTurn') {
     if (!myTurn || room.phase !== 'shop') throw new Error('Confirme sua jogada antes de encerrar.');
+    if (me.ciganaPending && me.hp <= 0) { me.ciganaPending = false; me.out = true;
+      log(room, `🔮 A Cigana ${me.name} não se curou e saiu do jogo.`);
+      if (inStage(room, me)) { leaveStage(room, me); ensureStageOccupied(room, null); }
+      checkEnd(room); }
     const exit = room.pendingStageExit;
     const victim = exit ? byId(room, exit.playerId) : null;
     if (exit && exit.attackerId === me.id && victim && !victim.out && inStage(room, victim) && !room.finished) {
