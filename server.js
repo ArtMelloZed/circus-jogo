@@ -89,17 +89,17 @@ const TREASURES = [
   { id:"multifuncional", name:"Multifuncional", price:5, kind:"manter", text:"Permite ao artista ter duas profissões. Pegue a primeira carta na pilha de profissões e coloque ao lado da sua profissão atual. Se a profissão for a mesma que você já possui, coloque-a no final da pilha e pegue a próxima. Só é possível ter duas profissões por jogador e apenas com o uso dessa carta. Caso perca a profissão, perde também esta carta." },
   { id:"tudo-eu", name:"Tudo Eu!", price:5, kind:"manter", text:"Permite ao artista ter duas profissões. Pegue a primeira carta na pilha de profissões e coloque ao lado da sua profissão atual. Se a profissão for a mesma que você já possui, coloque-a no final da pilha e pegue a próxima. Só é possível ter duas profissões por jogador e apenas com o uso dessa carta. Caso perca a profissão, perde também esta carta." },
   { id:"farra-no-dia-anterior", name:"Farra no Dia Anterior", price:2, kind:"descartar", text:"Estão todos de ressaca. Todos os jogadores perdem 3 pontos de saúde, incluindo você." },
-  { id:"sugador-de-energia", name:"Sugador de Energia", price:5, kind:"descartar", text:"Roube 2 pontos de talento e 2 pontos de saúde de um jogador." },
-  { id:"tapa-buraco", name:"Tapa-Buraco", price:3, kind:"manter", text:"Sempre que perder pontos de saúde ou talento, diminua a perda em 1 ponto." },
+  { id:"sugador-de-energia", name:"Sugador de Energia", price:5, kind:"descartar", text:"Escolha um jogador para roubar 3 pontos de saúde dele e se curar na mesma quantidade." },
+  { id:"tapa-buraco", name:"Tapa-Buraco", price:3, kind:"manter", text:"Permite usar uma carta de tesouro exclusiva de outra profissão, pagando seu valor normal." },
   { id:"demitido", name:"Demitido!", price:4, kind:"descartar", text:"Escolha um jogador. Ele perde sua carta de profissão e volta a ser um mero aspirante a artista." },
-  { id:"remanejando-a-trupe", name:"Remanejando a Trupe", price:4, kind:"descartar", text:"Todos os jogadores devem descartar suas cartas de profissão e comprar novas. O picadeiro ficará vazio até que alguém consiga um 6. Você começa." },
-  { id:"humanamente-impossivel", name:"Humanamente Impossível", price:3, kind:"manter", text:"Apenas para contorcionistas. Um contorcionista com esta carta pode converter 1 ponto de energia em 1 ponto de talento.", only:"contorcionista" },
-  { id:"conduzindo-o-espetaculo", name:"Conduzindo o Espetáculo", price:3, kind:"manter", text:"Apenas para mestres de cerimônia. Um mestre de cerimônia com esta carta pode trocar 3 pontos de negociação por 1 ponto de talento.", only:"mestre-de-cerimonia" },
-  { id:"disfarce-apropriado", name:"Disfarce Apropriado", price:3, kind:"manter", text:"Apenas para ajudantes de picadeiro. Um ajudante de picadeiro com esta carta pode comprar uma carta de segredo por 3 pontos de negociação.", only:"ajudante-de-picadeiro" },
-  { id:"de-olhos-vendados", name:"De Olhos Vendados", price:3, kind:"manter", text:"Apenas para domadores. Um domador com esta carta pode trocar 2 pontos de saúde por 1 ponto de talento.", only:"domador" },
+  { id:"remanejando-a-trupe", name:"Remanejando a Trupe", price:4, kind:"descartar", text:"Use em outro jogador para obrigá-lo a trocar de profissão. O artista que perdeu o emprego perde também qualquer carta de tesouro exclusiva para aquela profissão que tenha na mesa. O jogador remanejado deve, então, pegar a primeira carta de profissão da pilha." },
+  { id:"humanamente-impossivel", name:"Humanamente Impossível", price:3, kind:"manter", text:"Apenas para contorcionistas. Com esta carta, um contorcionista no camarim poderá trocar 1 ponto de negociação por 1 ponto de saúde, ao invés dos habituais 2 pontos gastos. Poderá, também, trocar cada 2 pontos de saúde por 1 ponto de energia (não é permitido chegar a 0 pontos de saúde dessa forma).", only:"contorcionista" },
+  { id:"conduzindo-o-espetaculo", name:"Conduzindo o Espetáculo", price:3, kind:"manter", text:"Apenas para mestres de cerimônia. O mestre de cerimônia que tiver esta carta poderá sempre, em seu turno, entrar no picadeiro com outro artista sem precisar de uma carta cooperativa, desde que o jogador no picadeiro o permita. Ao entrar no picadeiro desta forma, o mestre de cerimônia cura o outro jogador numa quantidade igual ao resultado de uma rolagem de dado.", only:"mestre-de-cerimonia" },
+  { id:"disfarce-apropriado", name:"Disfarce Apropriado", price:3, kind:"manter", text:"Apenas para mulheres barbadas. Uma mulher barbada consegue se disfarçar em diversas situações, tornando muito mais fáceis as suas sabotagens. Adicione metade dos pontos de sabotagem rolados (arredondar para baixo) como dano extra sempre que sabotar outros artistas.", only:"mulher-barbada" },
+  { id:"de-olhos-vendados", name:"De Olhos Vendados", price:3, kind:"manter", text:"Apenas para equilibristas. O treinamento tornou sua percepção sobrehumana! Com esta carta um equilibrista não precisa estar no picadeiro para se livrar da morte. Se seus pontos de saúde forem reduzidos a 0 por uma jogada de dado, mesmo estando no picadeiro, o outro jogador deverá refazer o lance de seus 6 dados pela última vez, conforme descreve a habilidade única de equilibrista.", only:"equilibrista" },
   { id:"medo-de-palhaco", name:"Medo de Palhaço", price:4, kind:"manter", text:"Escolha outro jogador para desenvolver uma fobia a palhaços. Enquanto houver um palhaço no jogo, este personagem poderá lançar apenas um máximo de 5 dados por tentativa, independente de possuir dados extras ou não." },
   { id:"ultra-secreto", name:"Ultra Secreto", price:5, kind:"manter", text:"Permite que você tenha uma carta de segredo extra." },
-  { id:"nao-me-escondam-nada", name:"Não Me Escondam Nada!", price:4, kind:"manter", text:"Você pode revelar a carta de segredo de outro jogador a qualquer momento, mesmo que ele possua a carta O Coelho na Cartola." },
+  { id:"nao-me-escondam-nada", name:"Não Me Escondam Nada!", price:4, kind:"manter", text:"Enquanto esta carta estiver na mesa, todas as cartas de segredo devem ficar viradas pra cima, exceto as de um mágico que possua O Coelho na Cartola." },
   { id:"troca-troca", name:"Troca-Troca", price:6, kind:"descartar", text:"Todos devem trocar sua carta de profissão, começando por você, em sentido horário." },
   { id:"o-preco-do-segredo", name:"O Preço do Segredo", price:5, kind:"descartar", text:"Compre 1 carta de segredo." },
 ];
@@ -132,8 +132,14 @@ function syncProfessions(room) {
     if (p.extraSecret && !hasTreasure(p, 'ultra-secreto')) { room.secretDiscard.push(p.extraSecret); p.extraSecret = null; }
     // Tesouro exclusivo de profissão que o artista não tem mais: desativa.
     (p.treasures || []).forEach(t => { const def = treasureById(t.id);
-      if (t.active && def && def.only && !hasProf(p, def.only)) t.active = false; });
+      if (t.active && def && def.only && !hasProf(p, def.only) && !hasTreasure(p, 'tapa-buraco')) t.active = false; });
   });
+}
+function segredoVirado(room, p) {
+  // Nao Me Escondam Nada! ativa na mesa: segredos virados para cima,
+  // exceto os de um magico com O Coelho na Cartola.
+  if (!room.players.some(q => hasTreasure(q, 'nao-me-escondam-nada'))) return false;
+  return !(hasProf(p, 'magico') && hasTreasure(p, 'o-coelho-na-cartola'));
 }
 function inStage(room, p) { return !!p && (room.stageIds || []).includes(p.id); }
 function freshStats() { return { sabotageDamage:0, sabotageHits:0, tomatoesTaken:0, damageTaken:0, treasuresBought:0, treasureSpent:0, stageEntries:0, stageTurns:0, bestTripleCount:0, bestTripleValue:0, secretsUsed:0, reactions:0, healed:0 }; }
@@ -147,7 +153,6 @@ function gainTalent(room, p, amount, ring) {
 function loseTalent(room, p, amount) {
   if (amount <= 0) return 0;
   let loss = amount;
-  if (hasTreasure(p, 'tapa-buraco')) loss = Math.max(0, loss - 1);
   loss = Math.min(p.talent, loss); p.talent -= loss; return loss;
 }
 function extraDice(p) { return (hasTreasure(p, 'treinado-em-soleil') ? 1 : 0) + (hasTreasure(p, 'dado-na-manga') ? 1 : 0); }
@@ -200,7 +205,7 @@ function drawExtraSecret(room, p) {
   }
   drawSecret(room, p); // sem espaço: troca, como nas regras de 1 segredo
 }
-const TARGET_TREASURES = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','medo-de-palhaco'];
+const TARGET_TREASURES = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','medo-de-palhaco','remanejando-a-trupe'];
 function validateTreasurePlay(room, p, t, body) {
   if (['voluntario-combinado','familia-chinesa-surreal','reviravolta-inesperada'].includes(t.id) && (inStage(room, p) || !room.stageIds.length))
     throw new Error('Número conjunto: precisa haver outro artista no picadeiro e você no camarim.');
@@ -259,9 +264,8 @@ function applyTreasure(room, p, t, body) {
         if (x.id === 'treinado-em-soleil' || x.id === 'dado-na-manga') x.active = false; }));
       log(room, `⚖️ Justo é Justo! Todos os dados extras foram retirados do jogo.`); break;
     case 'o-circo-pegou-fogo': room.players.forEach(q => { if (!q.out) {
-        const tapa = hasTreasure(q, 'tapa-buraco') ? 1 : 0;
-        const lossHp = Math.max(0, (q.hp - Math.floor(q.hp / 2)) - tapa);
-        const lossT = Math.max(0, (q.talent - Math.floor(q.talent / 2)) - tapa);
+        const lossHp = q.hp - Math.floor(q.hp / 2);
+        const lossT = q.talent - Math.floor(q.talent / 2);
         q.hp = Math.max(1, q.hp - lossHp); q.talent = q.talent ? Math.max(1, q.talent - lossT) : 0; } });
       log(room, `🔥 O Circo Pegou Fogo! Talento e saúde de todos pela metade.`); break;
     case 'trailer-em-falso': gainTalent(room, p, 4, inStage(room, p));
@@ -269,19 +273,25 @@ function applyTreasure(room, p, t, body) {
       log(room, `🎬 Trailer em Falso! ${p.name} ganhou 4 talentos e todos levaram 4 de dano.`); break;
     case 'farra-no-dia-anterior': room.players.forEach(q => { if (!q.out) damage(room, q, 3, 'tesouro'); });
       log(room, `🥴 Farra no Dia Anterior! Todos de ressaca: -3 de saúde.`); break;
-    case 'sugador-de-energia': if (pick) { const st = loseTalent(room, pick, 2); gainTalent(room, p, st, inStage(room, p));
-        const sh = Math.min(2, pick.hp); const dealt = damage(room, pick, sh, 'tesouro'); heal(room, p, Math.min(sh, dealt), 'tesouro', p.id);
-        log(room, `🧛 Sugador de Energia! ${p.name} sugou talento e saúde de ${pick.name}.`); } break;
+    case 'sugador-de-energia': if (pick) {
+        const dealt = damage(room, pick, 3, 'tesouro', p.id);
+        heal(room, p, dealt, 'tesouro', p.id);
+        log(room, `🧛 Sugador de Energia! ${p.name} roubou ${dealt} de saúde de ${pick.name} e se curou na mesma quantidade.`); }
+      break;
     case 'demitido': if (pick) { pick.profession = null; pick.profession2 = null;
         (pick.treasures || []).forEach(x => { if (['estrela-do-circo','multifuncional','tudo-eu'].includes(x.id)) x.active = false; });
         if (inStage(room, pick)) { leaveStage(room, pick); ensureStageOccupied(room, p); }
         log(room, `📋 Demitido! ${pick.name} perdeu a profissão e virou mero aspirante a artista.`); } break;
-    case 'remanejando-a-trupe': { const profs = shuffle(PROFESSIONS.map(x => x.id));
-        room.players.forEach((q, i) => { q.profession = profs[i]; q.profession2 = null;
-          (q.treasures || []).forEach(x => { if (TWO_PROF_CARDS.includes(x.id)) x.active = false; }); });
-        room.stageIds = []; room.stageId = null; room.turn = room.players.indexOf(p);
-        room.pendingStageExit = null; room.pending = null; room.dice = []; room.rolls = 0; room.domadorUsed = false; room.phase = 'roll';
-        log(room, `🔀 Remanejando a Trupe! Profissões novas para todos, picadeiro vazio e ${p.name} começa rolando.`); break; }
+    case 'remanejando-a-trupe': if (pick) {
+        const antiga = pick.profession;
+        (pick.treasures || []).forEach(x => { const def = treasureById(x.id);
+          if (x.active && def && def.only && def.only === antiga) x.active = false; });
+        const used = room.players.flatMap(q => [q.profession, q.profession2]).filter(Boolean);
+        const free = PROFESSIONS.map(x => x.id).filter(id => !used.includes(id));
+        pick.profession = free.length ? free[Math.floor(Math.random() * free.length)] : null;
+        pick.profession2 = null;
+        log(room, `🔀 Remanejando a Trupe! ${pick.name} foi obrigado a trocar de profissão${antiga ? ' (era ' + profName(antiga) + ')' : ''} e agora é ${pick.profession ? profName(pick.profession) : 'aspirante a artista'}.`); }
+      break;
     case 'troca-troca': { const alive = room.players.filter(q => !q.out);
         const profs = alive.map(q => q.profession);
         alive.forEach((q, i) => { q.profession = profs[(i + 1) % profs.length]; q.profession2 = null; });
@@ -292,7 +302,7 @@ function applyTreasure(room, p, t, body) {
     case 'ultra-secreto': log(room, `🗄️ ${p.name} agora pode manter duas cartas de segredo ao mesmo tempo (Ultra Secreto).`); break;
     case 'o-preco-do-segredo': drawExtraSecret(room, p);
       log(room, `🤫 ${p.name} comprou uma carta de segredo.`); break;
-    case 'nao-me-escondam-nada': revealSecretOf(room, p, pick, true); break;
+    case 'nao-me-escondam-nada': log(room, `👀 Não Me Escondam Nada! Enquanto estiver na mesa, todos os segredos ficam virados para cima (exceto o do Mágico com O Coelho na Cartola).`); break;
     case 'medo-de-palhaco': {
       const minha = (p.treasures || []).filter(x => x.id === 'medo-de-palhaco' && x.active).pop();
       if (minha && pick) minha.targetId = pick.id;
@@ -440,9 +450,8 @@ function damage(room, p, amount, source, attackerId) {
   // Transformação da Monga: QUALQUER dano recebido no picadeiro é reduzido
   // em 1 (Queen Kong soma a resistência acumulada), não só sabotagem.
   if (inStage(room, p) && hasProf(p, 'monga')) amount = Math.max(0, amount - 1 - (hasTreasure(p, 'queen-kong') ? (p.queenResist || 0) : 0));
-  if (hasTreasure(p, 'tapa-buraco')) amount = Math.max(0, amount - 1);
   if (amount <= 0) return 0;
-  if (source === 'sabotage' && attacker && room.ctx.resolvingDice && inStage(room, p) && hasProf(p, 'equilibrista') && p.hp - amount <= 0 && !room.ctx.equilibristaUsed) {
+  if (source === 'sabotage' && attacker && room.ctx.resolvingDice && (inStage(room, p) || hasTreasure(p, 'de-olhos-vendados')) && hasProf(p, 'equilibrista') && p.hp - amount <= 0 && !room.ctx.equilibristaUsed) {
     room.ctx.equilibristaUsed = true;
     room.dice = Array.from({ length: 6 }, () => ({ v: 1 + Math.floor(Math.random() * 6), keep: false }));
     const sab = room.dice.filter(d => d.v === 6).length;
@@ -610,6 +619,10 @@ function resolveDice(room) {
   log(room, `🎲 ${p.name}: ${room.dice.map(d => d.v).join(' · ')}${msgs.length ? ' — ' + msgs.join('; ') : ''}.`);
 
   let sab = count(6);
+  if (sab > 0 && inStage(room, p) && hasTreasure(p, 'disfarce-apropriado')) {
+    const extra = Math.floor(sab / 2);
+    if (extra > 0) { sab += extra; log(room, `🥸 Disfarce Apropriado! ${p.name} somou ${extra} de dano extra à sabotagem.`); }
+  }
   if (hasTreasure(p, 'leia-sua-sorte') && [1,2,3,4,5,6].every(v => count(v) >= 1)) {
     gainTalent(room, p, 9, inStage(room, p)); log(room, `🔮 Leia Sua Sorte! ${p.name} tirou 1, 2, 3, 4, 5 e 6: +9 talentos!`);
   }
@@ -682,9 +695,9 @@ function publicState(room, viewer) {
     log: room.log, logSeq: room.logSeq || 0, professions: PROFESSIONS,
     players: room.players.map(p => ({
       id: p.id, name: p.name, isBot: !!p.isBot, profession: p.profession, profession2: p.profession2 || null, hp: p.hp, talent: p.talent,
-      negotiation: p.negotiation, out: p.out, hasSecret: !!p.secret, secretRevealed: p.secretRevealed,
-      secret: ((viewer && viewer.id === p.id) || p.secretRevealed) && p.secret ? { ...secretById(p.secret), img: 'segredos/segredo-' + p.secret + '.jpg' } : null,
-      extraSecret: viewer && viewer.id === p.id && p.extraSecret ? { ...secretById(p.extraSecret), img: 'segredos/segredo-' + p.extraSecret + '.jpg' } : null,
+      negotiation: p.negotiation, out: p.out, hasSecret: !!p.secret, secretRevealed: p.secretRevealed || segredoVirado(room, p),
+      secret: ((viewer && viewer.id === p.id) || p.secretRevealed || segredoVirado(room, p)) && p.secret ? { ...secretById(p.secret), img: 'segredos/segredo-' + p.secret + '.jpg' } : null,
+      extraSecret: ((viewer && viewer.id === p.id) || segredoVirado(room, p)) && p.extraSecret ? { ...secretById(p.extraSecret), img: 'segredos/segredo-' + p.extraSecret + '.jpg' } : null,
       maxRolls: maxRolls(p), barbadaUsed: !!p.barbadaUsed,
       treasures: viewer && viewer.id === p.id ? (p.treasures || []) : [],
       activeTreasures: (p.treasures || []).map((t, ti) => ({ index: ti, id: t.id, name: t.name, text: t.text, price: t.price, kind: t.kind, img: t.img, active: !!t.active })).filter(t => t.active && t.kind === 'manter'),
@@ -890,15 +903,9 @@ function botShopStep(room, bot) {
   for (let i = 0; i < cards.length; i++) {
     const c = cards[i]; if (!c.active) continue;
     try {
-      if (c.id === 'humanamente-impossivel' && bot.negotiation >= 3) { actAs(room, bot, 'useTreasure', { index: i }); return; }
-      if (c.id === 'conduzindo-o-espetaculo' && bot.negotiation >= 7) { actAs(room, bot, 'useTreasure', { index: i }); return; }
-      if (c.id === 'de-olhos-vendados' && bot.hp >= 8 && bot.talent >= 12) { actAs(room, bot, 'useTreasure', { index: i }); return; }
-      if (c.id === 'disfarce-apropriado' && !bot.secret && bot.negotiation >= 6) { actAs(room, bot, 'useTreasure', { index: i }); return; }
+      if (c.id === 'humanamente-impossivel' && bot.negotiation >= 1 && bot.hp <= 7 && !inStage(room, bot)) { actAs(room, bot, 'useTreasure', { index: i }); return; }
+      if (c.id === 'conduzindo-o-espetaculo' && !inStage(room, bot) && room.stageIds.length) { actAs(room, bot, 'useTreasure', { index: i }); return; }
       if (c.id === 'furo-na-lona' && inStage(room, bot) && bot.hp > 6) { actAs(room, bot, 'useTreasure', { index: i }); return; }
-      if (c.id === 'nao-me-escondam-nada') {
-        const tgt = room.players.find(q => q.id !== bot.id && !q.out && q.secret && !q.secretRevealed);
-        if (tgt && Math.random() < 0.5) { actAs(room, bot, 'useTreasure', { index: i, targetId: tgt.id }); return; }
-      }
     } catch (e) {}
   }
   // Comprar o melhor tesouro que vale a pena
@@ -1178,7 +1185,7 @@ function handleAction(body) {
     const t = room.shop[Number(body.index)];
     if (!t) throw new Error('Tesouro inválido.');
     if (me.negotiation < t.price) throw new Error('Negociação insuficiente.');
-    if (t.only && !hasProf(me, t.only)) throw new Error(`Esta carta é apenas para ${profName(t.only)}.`);
+    if (t.only && !hasProf(me, t.only) && !hasTreasure(me, 'tapa-buraco')) throw new Error(`Esta carta é apenas para ${profName(t.only)}.`);
     validateTreasurePlay(room, me, t, body);
     const buySnap = snapshotRoom(room);
     me.negotiation -= t.price; st(me).treasuresBought += 1; st(me).treasureSpent += t.price;
@@ -1360,21 +1367,25 @@ function handleAction(body) {
       me.hp -= 3; card.active = false;
       log(room, `🪡 ${me.name} gastou 3 de saúde e consertou o Furo na Lona!`);
     } else if (card.id === 'humanamente-impossivel') {
-      if (me.negotiation < 1) throw new Error('Precisa de 1 ponto de negociação (energia).');
-      me.negotiation -= 1; gainTalent(room, me, 1, inStage(room, me));
-      log(room, `🧊 Humanamente Impossível: ${me.name} converteu 1 negociação em 1 talento.`);
+      if (body.modo === 'energia') {
+        if (me.hp <= 2) throw new Error('Não pode chegar a 0 de saúde dessa forma.');
+        me.hp -= 2; me.negotiation += 1;
+        log(room, `🧊 Humanamente Impossível: ${me.name} trocou 2 de saúde por 1 negociação.`);
+      } else {
+        if (inStage(room, me)) throw new Error('Só no camarim: no picadeiro não descansa.');
+        if (me.negotiation < 1) throw new Error('Precisa de 1 negociação.');
+        me.negotiation -= 1; heal(room, me, 1, 'tesouro', me.id);
+        log(room, `🧊 Humanamente Impossível: ${me.name} trocou 1 negociação por 1 de saúde.`);
+      }
     } else if (card.id === 'conduzindo-o-espetaculo') {
-      if (me.negotiation < 3) throw new Error('Precisa de 3 negociações.');
-      me.negotiation -= 3; gainTalent(room, me, 1, inStage(room, me));
-      log(room, `🎤 Conduzindo o Espetáculo: ${me.name} trocou 3 negociações por 1 talento.`);
-    } else if (card.id === 'de-olhos-vendados') {
-      if (me.hp <= 2) throw new Error('Precisa de mais de 2 de saúde.');
-      me.hp -= 2; gainTalent(room, me, 1, inStage(room, me));
-      log(room, `🦁 De Olhos Vendados: ${me.name} trocou 2 de saúde por 1 talento.`);
-    } else if (card.id === 'disfarce-apropriado') {
-      if (me.negotiation < 3) throw new Error('Precisa de 3 negociações.');
-      me.negotiation -= 3; drawExtraSecret(room, me);
-      log(room, `🥸 Disfarce Apropriado: ${me.name} comprou um segredo por 3 negociações.`);
+      if (!myTurn) throw new Error('Só no seu turno.');
+      if (inStage(room, me)) throw new Error('Você já está no picadeiro.');
+      const outro = room.players.find(q => inStage(room, q) && !q.out);
+      if (!outro) throw new Error('Precisa haver outro artista no picadeiro.');
+      enterStage(room, me);
+      const cura = 1 + Math.floor(Math.random() * 6);
+      heal(room, outro, cura, 'tesouro', me.id);
+      log(room, `🎤 Conduzindo o Espetáculo! ${me.name} entrou no picadeiro com ${outro.name} e o curou em ${cura} (rolagem de dado).`);
     } else if (card.id === 'clarividencia-conveniente') {
       if (!myTurn || room.phase !== 'shop') throw new Error('Compre na sua fase de negociação.');
       if (!room.deck.length) refillShop(room);
@@ -1388,8 +1399,8 @@ function handleAction(body) {
       log(room, `👁️ Clarividência Conveniente: ${me.name} comprou ${top.name} do topo da pilha por ${top.price}.`);
       room.ctx.lastBuy = { buyerId: me.id, name: top.name, text: top.text, price: top.price, turnCount: room.turnCount || 0 };
       applyTreasure(room, me, top, body);
-    } else if (card.id === 'nao-me-escondam-nada') {
-      revealSecretOf(room, me, target || room.players.find(q => q.id !== me.id && q.secret && !q.secretRevealed), true);
+    } else if (card.id === 'nao-me-escondam-nada' || card.id === 'disfarce-apropriado' || card.id === 'de-olhos-vendados' || card.id === 'tapa-buraco') {
+      throw new Error('Carta passiva: o efeito vale enquanto ela estiver ativa na mesa.');
     } else if (card.id === 'caiu-na-quina') {
       if (room.phase !== 'roll' || !room.dice.length || myTurn) throw new Error('Use durante a rolagem de outro jogador.');
       if (room.ctx.caiUsedTurn) throw new Error('Já usada neste turno.');

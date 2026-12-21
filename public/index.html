@@ -2565,7 +2565,7 @@ function renderTreasureZoom() {
     `<div class="zoom-actions">${zoomTreasure.source === 'hand' || zoomTreasure.source === 'active'
       ? (t.active
           ? '<span class="zoom-note">🃏 Carta MANTER ativa na sua mão</span>' +
-            (['banda-de-um-homem-so','furo-na-lona','humanamente-impossivel','conduzindo-o-espetaculo','de-olhos-vendados','disfarce-apropriado','clarividencia-conveniente','nao-me-escondam-nada','caiu-na-quina','tem-algum-palhaco-aqui'].includes(t.id)
+            (['banda-de-um-homem-so','furo-na-lona','humanamente-impossivel','conduzindo-o-espetaculo','clarividencia-conveniente','caiu-na-quina','tem-algum-palhaco-aqui'].includes(t.id)
               ? `<button class="gold" onclick="useTreasureZoom()">▶ Usar carta</button>` : '')
           : '<span class="zoom-note">✔ Carta DESCARTAR: efeito já aplicado quando você comprou</span>')
       : ''}${canBuy
@@ -2575,7 +2575,7 @@ function renderTreasureZoom() {
       <button onclick="closeTreasureZoom()">✖ Fechar</button></div>`;
   box.classList.remove('hidden');
 }
-const TREASURE_TARGET = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','nao-me-escondam-nada','medo-de-palhaco'];
+const TREASURE_TARGET = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','medo-de-palhaco','remanejando-a-trupe'];
 function pickTarget(title) {
   const mine = me();
   const others = (S ? S.players : []).filter(p => !mine || p.id !== mine.id);
@@ -2601,7 +2601,7 @@ function useTreasureZoom() {
   const mine = me();
   const t = mine ? (mine.treasures || [])[i] : null;
   const extra = {};
-  if (t && t.id === 'nao-me-escondam-nada') extra.targetId = pickTarget('Revelar o segredo de quem?');
+  if (t && t.id === 'humanamente-impossivel') extra.modo = confirm('Trocar 1 negociação por 1 de saúde? (Cancelar = trocar 2 de saúde por 1 negociação)') ? 'saude' : 'energia';
   if (t && t.id === 'caiu-na-quina') {
     const pick = prompt('Qual dado rolar de novo? (1 a ' + ((S.dice || []).length || 6) + ')', '1');
     extra.dieIndex = Math.max(0, (parseInt(pick, 10) || 1) - 1);
