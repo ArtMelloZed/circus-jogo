@@ -1622,6 +1622,9 @@ async function poll() {
   }
 }
 setInterval(poll, 1200);
+setInterval(() => { const el = document.getElementById('dieCountdown');
+  if (el && S && S.pending && S.pending.deadline)
+    el.textContent = Math.max(0, Math.ceil((S.pending.deadline - Date.now()) / 1000)) + 's'; }, 250);
 
 function me() { return S && session && session.playerId ? S.players.find(p => p.id === session.playerId) : null; }
 function isHost() { return !!(session && session.hostToken); }
@@ -2471,6 +2474,23 @@ function render() {
         ? '<button onclick="barbadaMode()">🧔 Dado Emaranhado: tocar num dado pra refazer</button>' : '');
       hint = 'Aguardando ' + cur.name + ' rolar…';
     }
+  } else if (S.phase === 'dieReaction') {
+    const pend = S.pending || {};
+    const elegivel = mine && (pend.eligible || []).includes(mine.id) && !(pend.decided || {})[mine.id];
+    const restante = Math.max(0, Math.ceil(((pend.deadline || 0) - Date.now()) / 1000));
+    if (elegivel) {
+      controls = '<span class="wait-note">⏳ Janela de reação: <b id="dieCountdown">' + restante + 's</b> pra alterar um dado!</span>' +
+        (hasProfC(mine, 'mulher-barbada') && !mine.barbadaUsed ? '<button class="gold" onclick="barbadaMode()">🧔 Dado Emaranhado: tocar num dado pra refazer</button>' : '') +
+        ((mine.treasures || []).some(t => t.id === 'caiu-na-quina' && t.active)
+          ? '<button class="gold" onclick="caiMode()">🎲 Caiu na Quina!: tocar num dado pra rolar de novo</button>' : '') +
+        ((mine.secret && mine.secret.id === 'dado-viciado') || (mine.extraSecret && mine.extraSecret.id === 'dado-viciado')
+          ? '<button class="gold" onclick="useSecret()">🎲 Usar Dado Viciado</button>' : '') +
+        '<button onclick="act(\'passDieReaction\')">Não usar</button>';
+      hint = 'Decida em 5 segundos: use sua habilidade/carta de alterar dado ou toque em Não usar. Sem decidir, o jogo segue.';
+    } else {
+      controls = '<span class="wait-note">⏳ Aguardando decisão de quem pode alterar um dado… <b id="dieCountdown">' + restante + 's</b></span>';
+      hint = cur.name + ' confirmou a jogada. Janela de reação aberta por 5 segundos.';
+    }
   } else if (S.phase === 'shop') {
     if (myTurn) {
       controls = (hasProfC(mine, 'contorcionista') && !(S.stageIds || []).includes(mine.id) ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
@@ -2802,12 +2822,16 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     phoneRailHtml(false, shopMode) + shopPanelHtml(mine, shopMode) + detail;
 }
 
-let barbadaArmed = false;
+let barbadaArmed = false, caiArmed = false;
+function caiMode() { caiArmed = true; const h = $('hint'); if (h) h.textContent = '🎲 Toque no dado que vai rolar de novo (Caiu na Quina!).'; }
 function barbadaMode() { barbadaArmed = true; const h = $('hint'); if (h) h.textContent = '🧔 Toque no dado que vai ser refeito.'; }
 function domadorMode() { domadorArmed = true; $('hint').textContent = '🦁 Toque no dado que vai virar 6.'; }
 function toggleKeep(i) {
   if (domadorArmed) { domadorArmed = false; playFx('fx-sucesso'); act('domador', { index: i }); return; }
   if (barbadaArmed) { barbadaArmed = false; playFx('fx-sucesso'); act('barbada', { index: i }); return; }
+  if (caiArmed) { caiArmed = false; playFx('fx-sucesso');
+    const mine = me(); const idx = mine ? (mine.treasures || []).findIndex(t => t.id === 'caiu-na-quina' && t.active) : -1;
+    if (idx >= 0) act('useTreasure', { index: idx, dieIndex: i }); return; }
   keep[i] = !keep[i]; playFx(keep[i] ? 'fx-boing' : 'fx-sair'); render();
 }
 function rollDice() { act('roll', { keep }); } // o som toca junto com a animação (trackDiceRoll)

@@ -586,6 +586,39 @@ function leaveStage(room, p, noBonus) {
   }
 }
 
+/* Janela de reacao de dado (pedido Adriano 2026-12-21): ao confirmar a
+   jogada, quem pode alterar um dado (Mulher Barbada, Caiu na Quina!,
+   Dado Viciado) tem 5 segundos pra decidir; depois resolve. */
+function dieReactionEligible(room) {
+  const cur = current(room);
+  return room.players.filter(q => q.id !== (cur && cur.id) && !q.out && (
+    (hasProf(q, 'mulher-barbada') && !q.barbadaUsed) ||
+    (hasTreasure(q, 'caiu-na-quina') && !room.ctx.caiUsedTurn) ||
+    q.secret === 'dado-viciado' || q.extraSecret === 'dado-viciado'
+  )).map(q => q.id);
+}
+function finishDieReaction(room) {
+  if (!room.pending || room.pending.type !== 'dieReaction') return;
+  if (room._dieTimer) { clearTimeout(room._dieTimer); room._dieTimer = null; }
+  room.pending = null; room.phase = 'roll';
+  resolveDice(room);
+  scheduleBots(room);
+}
+function markDieDecided(room, playerId) {
+  const pend = room.pending;
+  if (!pend || pend.type !== 'dieReaction' || !pend.eligible.includes(playerId)) return;
+  pend.decided[playerId] = true;
+  if (pend.eligible.every(id => pend.decided[id])) finishDieReaction(room);
+}
+function openDieReaction(room) {
+  const eligible = dieReactionEligible(room);
+  if (!eligible.length) { resolveDice(room); return; }
+  room.phase = 'dieReaction';
+  room.pending = { type: 'dieReaction', eligible, decided: {}, deadline: Date.now() + 5000 };
+  log(room, '⏳ Janela de reação: quem pode alterar um dado tem 5 segundos pra decidir!');
+  room._dieTimer = setTimeout(() => { try { finishDieReaction(room); } catch (e) {} }, 5000);
+  scheduleBots(room);
+}
 function resolveDice(room) {
   const p = current(room);
   room.ctx.resolvingDice = true;
@@ -780,6 +813,8 @@ function botCtxSig(room) {
 function botNeedsStep(room) {
   if (!room || room.mode !== 'solo' || !room.started || room.finished || room.phase === 'intro') return false;
   if (botCtxSig(room) !== room._botCtxSeen && room.players.some(p => p.isBot && !p.out && p.secret)) return true;
+  if (room.pending && room.pending.type === 'dieReaction')
+    return room.pending.eligible.some(id => { const q = byId(room, id); return q && q.isBot && !room.pending.decided[id]; });
   if (room.pending) { const p = byId(room, room.pending.playerId); return !!(p && p.isBot); }
   const cur = current(room);
   return !!(cur && cur.isBot && !cur.out);
@@ -947,6 +982,24 @@ function botShopStep(room, bot) {
 function botStep(room) {
   if (!room.started || room.finished) return;
   if (botSecretReaction(room)) return;
+  if (room.pending && room.pending.type === 'dieReaction') {
+    // Robo elegivel decide rapido: usa se ajudar (tirar sabotagem do
+    // lider no picadeiro / viciar dado), senao passa.
+    const bot = room.pending.eligible.map(id => byId(room, id))
+      .find(q => q && q.isBot && !q.out && !room.pending.decided[q.id]);
+    if (!bot) return;
+    const cur = current(room);
+    const sabIdx = room.dice.findIndex(d => d.v === 6 && !d.cancelled && !d.locked);
+    try {
+      if (cur && inStage(room, cur) && sabIdx >= 0 && hasProf(bot, 'mulher-barbada') && !bot.barbadaUsed)
+        actAs(room, bot, 'barbada', { index: sabIdx });
+      else if (cur && inStage(room, cur) && sabIdx >= 0 && hasTreasure(bot, 'caiu-na-quina') && !room.ctx.caiUsedTurn) {
+        const idx = (bot.treasures || []).findIndex(t => t.id === 'caiu-na-quina' && t.active);
+        actAs(room, bot, 'useTreasure', { index: idx, dieIndex: sabIdx });
+      } else actAs(room, bot, 'passDieReaction');
+    } catch (e) { try { actAs(room, bot, 'passDieReaction'); } catch (e2) {} }
+    return;
+  }
   if (room.pending) {
     const p = byId(room, room.pending.playerId);
     if (!p || !p.isBot || p.out) return;
@@ -1140,18 +1193,21 @@ function handleAction(body) {
     if (!myTurn || room.phase !== 'roll' || !room.dice.length) throw new Error('Role os dados primeiro.');
     room.ctx.mestreChoice = body.mestreChoice === 'dobro' ? 'dobro' : 'todos';
     room.ctx.ajudanteChoice = body.ajudanteChoice === 'curar' ? 'curar' : 'sabotar';
-    resolveDice(room);
+    openDieReaction(room);
+  } else if (type === 'passDieReaction') {
+    if (!room.pending || room.pending.type !== 'dieReaction') throw new Error('Sem janela de reação aberta.');
+    markDieDecided(room, me.id);
   } else if (type === 'barbada') {
     closeReaction(room);
     if (me.out) throw new Error('Você já saiu do espetáculo.');
     if (!hasProf(me, 'mulher-barbada') || me.barbadaUsed) throw new Error('Dado Emaranhado indisponível: uma vez por rodada.');
-    if (room.phase !== 'roll' || !room.dice.length) throw new Error('Use durante uma rolagem de dados.');
+    if (!['roll','dieReaction'].includes(room.phase) || !room.dice.length) throw new Error('Use durante uma rolagem de dados.');
     const i = Number(body.index);
     if (!(i >= 0 && i < room.dice.length)) throw new Error('Dado inválido.');
     if (room.dice[i].locked) throw new Error('Dado Viciado é fixo e incontestável.');
     me.barbadaUsed = true;
     room.dice[i] = { v: 1 + Math.floor(Math.random() * 6), keep: false };
-    log(room, `🧔 Dado Emaranhado! ${me.name} obrigou ${p.name} a refazer um dado: caiu ${room.dice[i].v}.`);
+    log(room, `🧔 Dado Emaranhado! ${me.name} obrigou ${p.name} a refazer um dado: caiu ${room.dice[i].v}.`); markDieDecided(room, me.id);
   } else if (type === 'victimChoice') {
     closeReaction(room);
     if (!room.pending || !['victimChoice','magicoChoice'].includes(room.pending.type) || room.pending.playerId !== me.id) throw new Error('Não é sua decisão agora.');
@@ -1248,13 +1304,13 @@ function handleAction(body) {
     } else if (id === 'se-eu-fosse-voce') {
       throw new Error('Esta carta é automática: dispara quando tentam revelar ou destruir seu segredo.');
     } else if (id === 'dado-viciado') {
-      if (room.phase !== 'roll' || room.dice.length < 2) throw new Error('Use após uma rolagem de dados.');
+      if (!['roll','dieReaction'].includes(room.phase) || room.dice.length < 2) throw new Error('Use após uma rolagem de dados.');
       const v = Math.min(6, Math.max(1, Number(body.value) || 6));
       let idx = Array.isArray(body.indices) ? [...new Set(body.indices.map(Number).filter(i => i >= 0 && i < room.dice.length && !room.dice[i].locked))] : [];
       if (idx.length < 2) idx = room.dice.map((d, i) => i).filter(i => !room.dice[i].locked).slice(0, 2);
       if (idx.length < 2) throw new Error('Não há dois dados livres para viciar.');
       idx.slice(0, 2).forEach(i => { room.dice[i] = { v, keep: true, locked: true }; });
-      consume(`🎲 Dado Viciado! ${me.name} fixou dois dados em ${v}.`);
+      consume(`🎲 Dado Viciado! ${me.name} fixou dois dados em ${v}.`); markDieDecided(room, me.id);
     } else if (id === 'exibido') {
       if (!inStage(room, me) || (me.stageTurns || 0) < 2) throw new Error('Precisa permanecer 2 turnos no picadeiro.');
       gainTalent(room, me, 2, true);
@@ -1406,7 +1462,7 @@ function handleAction(body) {
     } else if (card.id === 'nao-me-escondam-nada' || card.id === 'disfarce-apropriado' || card.id === 'de-olhos-vendados' || card.id === 'tapa-buraco') {
       throw new Error('Carta passiva: o efeito vale enquanto ela estiver ativa na mesa.');
     } else if (card.id === 'caiu-na-quina') {
-      if (room.phase !== 'roll' || !room.dice.length || myTurn) throw new Error('Use durante a rolagem de outro jogador.');
+      if (!['roll','dieReaction'].includes(room.phase) || !room.dice.length || myTurn) throw new Error('Use durante a rolagem de outro jogador.');
       if (room.ctx.caiUsedTurn) throw new Error('Já usada neste turno.');
       const i = Number(body.dieIndex) || 0;
       if (!(i >= 0 && i < room.dice.length)) throw new Error('Dado inválido.');
@@ -1414,7 +1470,7 @@ function handleAction(body) {
       room.ctx.caiUsedTurn = true;
       room.dice[i] = { v: 1 + Math.floor(Math.random() * 6), keep: false };
       log(room, `🎲 Caiu na Quina! ${me.name} fez rolar de novo um dado: caiu ${room.dice[i].v}.`);
-      if (room.dice[i].v === 5) { card.active = false; log(room, `💔 Caiu 5: a carta Caiu na Quina! foi descartada.`); }
+      if (room.dice[i].v === 5) { card.active = false; log(room, `💔 Caiu 5: a carta Caiu na Quina! foi descartada.`); } markDieDecided(room, me.id);
     } else if (card.id === 'lap-dance' || card.id === 'rumbeira-buy') {
       throw new Error('Use o botão de comprar carta de outro jogador.');
     } else if (card.id === 'tem-algum-palhaco-aqui') {
