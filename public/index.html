@@ -2873,7 +2873,7 @@ function phoneRailHtml(diceMode, shopMode) {
 /* Painel da loja: as 4 cartas da mesa, clicáveis (toque amplia e, na
    fase de negociação, compra). Fechar esconde o painel de volta. */
 function shopPanelHtml(mine, shopMode) {
-  if (!shopOpen || !(S.shop || []).length || S.finished) return '';
+  return ''; // tela intermediaria da loja removida: abre direto na carta ampliada
   return '<div class="shop-backdrop" onclick="toggleShop(false)"></div>' +
     '<div class="shop-panel" role="dialog" aria-label="Loja: tesouros na mesa">' +
     '<div class="shop-panel-head"><h3>' + icon('moeda') + 'Tesouros na mesa</h3>' +
