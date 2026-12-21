@@ -2499,7 +2499,7 @@ function render() {
     sb.classList.remove('hidden');
     sb.innerHTML = `<h3>🤫 Seu segredo (só você vê)</h3>
       <div id="secretText" style="filter:blur(8px)"><img src="${asset(mine.secret.img)}" alt="${mine.secret.name}" style="max-width:240px;border-radius:12px"><p><b>${mine.secret.name}</b><br>${comSimbolos(mine.secret.text)}</p></div>
-      <button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button>
+      <button id="peekBtn" onclick="peek()">👁 Clicar para ver</button>
       <button class="gold" onclick="useSecret()">🤫 Usar segredo</button>
       ${mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar para provocar</button>'}`;
   } else sb.classList.add('hidden');
@@ -2780,7 +2780,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   const reactionNow = S.reaction && S.reaction.playerId !== mine.id && (
     (mine.secret && mine.secret.id === 'oops' && S.reaction.kind === 'secret') ||
     (mine.secret && mine.secret.id === 'pura-desonestidade' && S.reaction.kind !== 'secret'));
-  if (mine.secret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + comSimbolos(mine.secret.text) + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
+  if (mine.secret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + comSimbolos(mine.secret.text) + '</div><button id="peekBtn" onclick="peek()">👁 Clicar para ver</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
   if (mine.extraSecret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + comSimbolos(mine.extraSecret.text) + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
   (mine.treasures || []).forEach((t, ti) => { if (t.kind === 'manter' && t.active) hand.push({ treasure:t, treasureIndex:ti }); }); // DESCARTAR: usou, sumiu da mão
   const detail = selectedHand >= 0 && selectedHand < 100 && hand[selectedHand] && hand[selectedHand].detail
@@ -2838,7 +2838,11 @@ function useSecret() {
   if (!confirm('Usar o segredo "' + mine.secret.name + '" agora? Ele será revelado e descartado.')) return;
   playFx('fx-segredo'); act('useSecret', extra);
 }
-function peek(on) { const el = $('secretText'); if (el) el.style.filter = on ? 'none' : 'blur(8px)'; }
+function peek() { const el = $('secretText'); if (!el) return;
+  const mostrar = el.style.filter !== 'none';
+  el.style.filter = mostrar ? 'none' : 'blur(8px)';
+  const b = $('peekBtn'); if (b) b.textContent = mostrar ? '🙈 Clicar para ocultar' : '👁 Clicar para ver';
+}
 
 const PROFS = ['magico','malabarista','domador','rumbeira','contorcionista','palhaco','mestre-de-cerimonia','trapezista','ajudante-de-picadeiro','monga','mulher-barbada','cigana','equilibrista'];
 $('rulesProfs').innerHTML = PROFS.map(id => `<img src="${profImg(id)}" alt="${id}">`).join('');
