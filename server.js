@@ -1568,6 +1568,12 @@ function handleAction(body) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 
 const server = http.createServer((req, res) => {
+  if (req.url.startsWith('/api/version')) {
+    const commit = process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT || 'local';
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, commit, short: String(commit).slice(0, 7) }));
+    return;
+  }
   if (req.url.startsWith('/api/action') && req.method === 'POST') {
     let data = '';
     req.on('data', c => { data += c; if (data.length > 100000) req.destroy(); });

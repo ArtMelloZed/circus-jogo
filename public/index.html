@@ -3389,5 +3389,7 @@ syncVolumeUI();
 
 renderResume();
 </script>
+<div id="versionStamp" title="Versão publicada do Circus" style="position:fixed;right:8px;bottom:6px;z-index:5;font-size:11px;opacity:.45;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000"></div>
+<script>fetch('/api/version').then(r=>r.json()).then(d=>{document.getElementById('versionStamp').textContent='v '+d.short;}).catch(()=>{});</script>
 </body>
 </html>
