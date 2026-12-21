@@ -2699,11 +2699,10 @@ function trupeStripHtml(mine) {
 /* Trilho lateral do celular: loja (abre/fecha o painel das 4 cartas),
    dados (só acende e habilita na hora de rolar) e virar tela cheia. */
 function phoneRailHtml(diceMode, shopMode) {
-  const shopCount = (S.shop || []).length;
   return '<nav class="phone-rail" aria-label="Atalhos do celular">' +
     '<button class="rail-btn' + (shopOpen ? ' open' : '') + (shopMode ? ' active' : '') + '" onclick="toggleShop()" ' +
       'aria-expanded="' + shopOpen + '" aria-label="' + (shopOpen ? 'Fechar a loja' : 'Abrir a loja com os tesouros da mesa') + '">' +
-      icon('moeda') + '<span>Loja</span>' + (shopCount ? '<b class="rail-count">' + shopCount + '</b>' : '') + '</button>' +
+      icon('moeda') + '<span>Loja</span></button>' +
     '<button class="rail-btn' + (diceMode ? ' active' : '') + '" onclick="focusDice()" ' + (diceMode ? '' : 'disabled ') +
       'aria-label="' + (diceMode ? 'Dados: é a sua hora de rolar' : 'Dados: acende na sua hora de rolar') + '">' +
       icon('dado') + '<span>Dados</span></button>' +
