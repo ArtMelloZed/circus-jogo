@@ -243,6 +243,14 @@
      eliminação e confete/fogos da vitória. Camada leve, sem bloquear
      toques, com teto de partículas pra nunca travar. */
   #fxLayer { position:fixed; inset:0; pointer-events:none; z-index:56; overflow:hidden; }
+  /* Efeitos visuais das cartas: sprites pixel art bonitos (HD-2D), mesmo
+     estilo dos personagens/ícones aprovados. */
+  .card-fx-sprite { position:absolute; left:50%; top:42%; width:clamp(190px,42vw,360px);
+    aspect-ratio:1; transform:translate(-50%,-50%); will-change:transform,opacity;
+    filter:drop-shadow(0 14px 22px #000c) drop-shadow(0 0 26px #ffd76a44); }
+  .card-fx-sprite img { width:100%; height:100%; object-fit:contain; display:block; }
+  body.projector .card-fx-sprite, body.telao .card-fx-sprite { width:clamp(300px,34vw,520px); }
+
   .fx-particle { position:absolute; left:0; top:0; will-change:transform,opacity; border-radius:2px; }
   .fx-icon-fly { position:absolute; left:0; top:0; will-change:transform,opacity;
     filter:drop-shadow(0 8px 12px #000b); }
@@ -890,6 +898,227 @@
   body.telao.intro-active .stage-artists { align-items:flex-end; }
   body.telao.intro-active .ring-scene img.pixel-char {
     max-width:min(520px,92%); max-height:62vh; margin-bottom:14px; }
+
+  /* ===== Carta de segredo guardada: ícone roxinho público =====
+     Só diz QUE a pessoa tem segredo (campo público hasSecret do estado);
+     nunca mostra qual carta é. Vale no placar do telão, na lista da
+     trupe, na plaquinha do picadeiro e na faixinha do celular/online. */
+  .secret-badge { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+    width:1.5em; height:2em; margin-left:.32em; vertical-align:middle; position:relative;
+    background:radial-gradient(circle at 50% 34%,#9d4edd,#5a189a 62%,#3c096c);
+    border:2px solid #e0aaff; border-radius:.3em; color:#fff; font-weight:bold; line-height:1;
+    box-shadow:0 0 0 2px #3c096c,0 0 12px #9d4eddaa,0 4px 10px #000a; }
+  .secret-badge::before { content:''; position:absolute; inset:2px; border:1px dashed #e0aaffaa; border-radius:.22em; }
+  .secret-badge > span { position:relative; text-shadow:0 2px 4px #240046; }
+  .player h3 .secret-badge { font-size:17px; }
+  .stage-plaque h3 .secret-badge { font-size:17px; }
+  .side-name-row { display:flex; align-items:center; min-width:0; }
+  .side-name-row .side-name { min-width:0; }
+  .side-name-row .secret-badge { font-size:12.5px; }
+  .secret-line { color:#7b2cbf; font-weight:bold; margin-top:3px; }
+  /* Cartas MANTER ativas: ícone discreto na cor da carta (celular e telão).
+     No celular é clicável e abre a carta pra ler o efeito. */
+  .manter-row { display:inline-flex; gap:4px; align-items:center; vertical-align:middle; margin-left:.3em; flex-wrap:wrap; }
+  .manter-badge { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+    width:1.45em; height:1.95em; position:relative; vertical-align:middle; cursor:pointer;
+    background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--card-color) 55%, #fff), var(--card-color) 58%, color-mix(in srgb, var(--card-color) 55%, #000));
+    border:2px solid color-mix(in srgb, var(--card-color) 45%, #fff); border-radius:.3em; color:#fff;
+    font-size:13px; font-weight:bold; line-height:1; padding:0; margin:0;
+    box-shadow:0 0 0 2px #00000055,0 0 10px color-mix(in srgb, var(--card-color) 65%, transparent),0 4px 10px #000a; }
+  .manter-badge::before { content:''; position:absolute; inset:2px; border:1px dashed #ffffff88; border-radius:.22em; }
+  .manter-badge > span { position:relative; text-shadow:0 2px 4px #000c; }
+  .side-name-row .manter-badge { font-size:11.5px; }
+  .stage-plaque .manter-badge { font-size:15px; }
+  .trupe-chip .manter-badge { font-size:10.5px; }
+  .main-card .manter-badge { font-size:16px; }
+
+
+  /* ===== Celular do jogador: faixinha da trupe + trilho lateral =====
+     Status essencial sempre à vista: quem está na vez/no picadeiro,
+     vida, talento e o ícone roxinho de quem guarda segredo. Loja e
+     dados moram num trilho lateral de ícones: a loja abre um painel
+     com as 4 cartas e fecha escondendo; o dado só acende na rolagem. */
+  .trupe-strip { display:flex; gap:7px; justify-content:flex-start; overflow-x:auto; overflow-y:hidden;
+    padding:5px 2px 7px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .trupe-strip::-webkit-scrollbar { display:none; }
+  .trupe-chip { flex:0 0 auto; display:inline-flex; align-items:center; gap:.34em; white-space:nowrap;
+    background:#1a0208d9; border:2px solid #d4af3788; border-radius:99px; padding:4px 11px 4px 9px;
+    font-size:15px; font-weight:bold; color:#fff7e6; }
+  .trupe-chip.turn { border-color:#ffd76a; box-shadow:0 0 0 2px #ffd76a66,0 0 16px #ffd76a77; }
+  .trupe-chip.in-ring { background:#4d0015e6; border-color:#ff8fa3; }
+  .trupe-chip.out { opacity:.45; }
+  .trupe-chip.me { outline:2px solid #fff3d6; outline-offset:1px; }
+  .trupe-chip img.px-icon { width:1.15em; height:1.15em; margin:0; }
+  .trupe-chip .secret-badge { font-size:11px; margin-left:.1em; }
+  .phone-rail { position:fixed; right:8px; top:50%; transform:translateY(-50%); z-index:72;
+    display:flex; flex-direction:column; gap:9px; }
+  .rail-btn { width:62px; min-height:62px; margin:0; padding:6px 2px 5px; border-radius:18px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    font-size:12.5px; line-height:1.1; position:relative; }
+  .rail-btn img.px-icon { width:30px; height:30px; margin:0; }
+  .rail-btn .rail-symbol { font-size:27px; line-height:1; }
+  .rail-btn .rail-count { position:absolute; top:-7px; right:-5px; background:#ffd76a; color:#3d000f;
+    border:2px solid #fff0b3; border-radius:99px; min-width:23px; height:23px; display:grid; place-items:center;
+    font-size:13px; box-shadow:0 4px 10px #000a; }
+  .rail-btn.active { background:linear-gradient(#ffe89a,#f6c945 55%,#d4a017); color:#3d000f;
+    box-shadow:0 0 0 3px #fff0b3,0 0 24px #ffd76acc,0 10px 22px #000c; animation:railPulse .8s ease-in-out infinite alternate; }
+  .rail-btn.open { outline:3px solid #ffd76a; outline-offset:2px; }
+  .rail-btn:disabled { opacity:.38; filter:grayscale(.75); }
+  @keyframes railPulse { from { transform:scale(1); } to { transform:scale(1.07); } }
+  @media (prefers-reduced-motion: reduce) { .rail-btn.active { animation:none; } }
+  /* Painel da loja: abre por cima com as 4 cartas clicáveis, fecha e some. */
+  .shop-backdrop { position:fixed; inset:0; z-index:73; background:#12000a99; }
+  .shop-panel { position:fixed; z-index:74; left:8px; top:50%; transform:translateY(-50%);
+    width:min(1060px,calc(100vw - 92px)); max-height:calc(100dvh - 24px); overflow:hidden;
+    display:flex; flex-direction:column; gap:6px; padding:12px 14px;
+    background:linear-gradient(165deg,#4d0a24,#20030f 78%); border:3px solid #ffd76a; border-radius:20px;
+    box-shadow:0 0 0 3px #7b001f,0 22px 54px #000d; }
+  .shop-panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .shop-panel-head h3 { margin:0; font-size:clamp(19px,3.4vw,27px); color:#fff3d6; }
+  .shop-panel-head button { margin:0; padding:8px 16px; font-size:16px; }
+  .shop-panel-cards { display:flex; gap:12px; justify-content:center; align-items:stretch;
+    overflow-x:auto; overflow-y:hidden; padding:8px 4px 6px; scrollbar-width:none; }
+  .shop-panel-cards::-webkit-scrollbar { display:none; }
+  .shop-panel-cards .tcard.mini, .shop-panel-cards .tcard.official.mini { width:min(196px,42vw); }
+  .shop-panel .shop-note { margin:0; text-align:center; color:#ffe9c4; font-size:15.5px; }
+  .hand-detail-sheet { position:fixed; z-index:74; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(560px,calc(100vw - 92px)); max-height:calc(100dvh - 24px); overflow-y:auto; text-align:center;
+    padding:14px 16px; background:linear-gradient(165deg,#4d0a24,#20030f 78%);
+    border:3px solid #c77dff; border-radius:20px; box-shadow:0 0 0 3px #3c096c,0 22px 54px #000d; }
+  .hand-detail-sheet img { max-height:44dvh; width:auto; }
+  .phone-main { min-height:0; }
+  body.has-player .main-card img.px-icon { width:1.2em; height:1.2em; max-width:1.2em; margin:0 .18em 0 0;
+    border:none; border-radius:0; vertical-align:-0.22em; }
+  .action-bar { text-align:center; }
+  .action-bar .wait-note { margin:4px 0; }
+
+  /* ===== Celular em pé: usável sem rolagem excessiva =====
+     Cabeçalho encolhe, carta principal menor, loja só no painel do
+     ícone e tabuleiro online compacto (sem duplicar a loja embaixo). */
+  @media (max-width:700px) and (orientation:portrait) {
+    body.has-player.in-game header { padding:5px 6px 4px; }
+    body.has-player.in-game header .lights, body.has-player.in-game header .credit { display:none; }
+    body.has-player.in-game header h1 { display:inline-block; vertical-align:middle; font-size:29px; letter-spacing:3px; margin-right:6px; }
+    body.has-player.in-game header button { padding:6px 9px; font-size:13.5px; margin:2px; vertical-align:middle; }
+    body.has-player.in-game main { padding:8px 78px 10px 8px; }
+    body.has-player.in-game main { display:flex; flex-direction:column; }
+    body.has-player.in-game #phone { order:1; } body.has-player.in-game #game { order:2; }
+    body.has-player.in-game #rulesCard { order:3; }
+    body.has-player .banner { font-size:21px; margin:4px 0; }
+    body.has-player .phone-top button { padding:7px 9px; font-size:13.5px; }
+    body.has-player .main-card { display:grid; grid-template-columns:112px minmax(0,1fr);
+      column-gap:10px; align-items:center; text-align:left; }
+    body.has-player .main-card > img { grid-row:1 / span 4; width:112px; }
+    body.has-player .main-card > img + img { grid-row:auto; width:64px; }
+    body.has-player .main-card h2 { font-size:18px; margin:2px 0 1px; line-height:1.15; }
+    body.has-player .main-card .hpwrap { margin:3px 0; max-width:none; }
+    body.has-player .main-card .chips { justify-content:flex-start; margin:3px 0; }
+    body.has-player .main-card .chip { padding:4px 9px; font-size:13.5px; }
+    body.has-player .hand-zone > h3 { margin:2px 0; font-size:17px; text-align:center; }
+    body.has-player .hand { min-height:0; padding:8px 2px 4px; gap:8px; }
+    body.has-player .tcard.mini, body.has-player .tcard.official.mini { width:min(96px,34vw); }
+    body.has-player .hand-card { width:90px; min-height:122px; }
+    body.has-player .reaction-bar button { padding:5px 11px; margin:2px; }
+    /* Tabuleiro embaixo, enxuto: a trupe já está na faixinha e a loja no ícone. */
+    body.has-player #shopTitle, body.has-player #shop, body.has-player #logCard,
+    body.has-player #playersTitle, body.has-player #players, body.has-player #game .banner { display:none !important; }
+    body.has-player #stageBox { margin:8px 0; padding:9px; }
+    body.has-player #stageBox > h2 { margin:0 0 5px; font-size:20px; }
+    body.has-player .ring-scene { padding:10px 8px 14px; min-height:0; }
+    body.has-player .ring-scene img.pixel-char { max-height:19dvh; margin-bottom:5px; }
+    body.has-player .stage-plaque { padding:7px 10px 8px; }
+    body.has-player .stage-plaque h3 { font-size:20px; }
+    body.has-player .stage-plaque .stage-ability { display:none; }
+    body.has-player #diceBox { margin:8px 0; padding:9px; }
+    body.has-player #diceBox .dice { gap:5px; margin:5px 0; padding:2px 0; flex-wrap:nowrap; }
+    body.has-player #diceBox .die { flex:1 1 0; min-width:0; width:auto; }
+    body.has-player #diceBox .die small { font-size:8.5px; }
+    body.has-player #gameHostControls button { padding:7px 11px; font-size:14px; }
+    .shop-panel { width:calc(100vw - 86px); }
+    .shop-panel-cards { justify-content:flex-start; }
+    .shop-panel-cards .tcard.mini, .shop-panel-cards .tcard.official.mini { width:min(150px,52vw); }
+  }
+
+  /* ===== Celular deitado / tela cheia: uma tela só, sem rolagem =====
+     Só o essencial: status + trupe em cima, carta e mão próprias no
+     meio, ações embaixo e o trilho lateral (loja, dados, tela cheia).
+     Vale robô, online e celular do telão; o telão de verdade (host
+     sem jogador) mantém o layout próprio dele. */
+  @media (orientation:landscape) and (max-height:640px) {
+    body.has-player.in-game { height:100dvh; overflow:hidden; }
+    body.has-player.in-game header, body.has-player.in-game #rulesCard,
+    body.has-player.in-game #game { display:none !important; }
+    body.has-player.in-game main { max-width:none; height:100dvh; padding:5px 80px 5px 8px; overflow:hidden; }
+    body.has-player.in-game #err { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:95;
+      background:#1a0208e6; border-radius:99px; padding:2px 16px; pointer-events:none; }
+    body.has-player.in-game #err:empty { display:none; }
+    body.has-player.in-game #phone:not(.hidden) { height:100%; display:flex; flex-direction:column; gap:3px; overflow:hidden; }
+    body.has-player .phone-top { margin:0; flex:0 0 auto; flex-wrap:nowrap; justify-content:flex-end; }
+    body.has-player .phone-top > span:first-child { display:none; }
+    body.has-player .phone-top button { padding:3px 8px; font-size:12px; margin:1px; }
+    body.has-player .phone-top button:nth-of-type(3) { display:none; } /* Ouvir regras sai no deitado: fica Regras */
+    body.has-player .banner { flex:0 0 auto; margin:0; font-size:clamp(17px,4.6dvh,23px); line-height:1.12;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    body.has-player .trupe-strip { flex:0 0 auto; padding:2px 2px 3px; }
+    body.has-player .trupe-chip { font-size:13.5px; padding:2px 9px 2px 7px; }
+    body.has-player .reaction-bar { display:none; } /* deitado é só o essencial */
+    body.has-player .phone-main { flex:1 1 auto; min-height:0; display:grid;
+      grid-template-columns:minmax(196px,228px) minmax(0,1fr); gap:10px; align-items:stretch; }
+    body.has-player .main-card { min-height:0; overflow:hidden; display:grid;
+      grid-template-columns:minmax(84px,104px) minmax(0,1fr); column-gap:9px; align-content:center; text-align:left; }
+    body.has-player .main-card > img { grid-row:1 / span 4; width:100%; height:auto; max-height:52dvh; object-fit:contain; }
+    body.has-player .main-card > img + img { grid-row:auto; width:58px; }
+    body.has-player .main-card h2 { font-size:16.5px; margin:2px 0 0; line-height:1.12; }
+    body.has-player .main-card > div { font-size:13.5px; line-height:1.2; }
+    body.has-player .main-card .where-line { display:none; } /* picadeiro já está na faixinha da trupe */
+    body.has-player .main-card .hpwrap { width:100%; max-width:none; margin:2px 0; font-size:13.5px; }
+    body.has-player .main-card .chips { margin:2px 0; gap:4px; justify-content:flex-start; }
+    body.has-player .main-card .chip { padding:2px 7px; font-size:12px; white-space:nowrap; }
+    body.has-player .hand-zone { min-height:0; display:flex; flex-direction:column; }
+    body.has-player .hand-zone > h3 { flex:0 0 auto; margin:0; font-size:16px; text-align:center; }
+    body.has-player .hand { flex:1 1 auto; min-height:0; flex-wrap:nowrap !important; justify-content:flex-start;
+      align-items:center; overflow-x:auto; overflow-y:hidden; padding:8px 4px 4px; scrollbar-width:none; }
+    body.has-player .hand::-webkit-scrollbar { display:none; }
+    body.has-player .hand .tcard.mini, body.has-player .hand .tcard.official.mini {
+      width:auto; height:min(38dvh,180px); flex:0 0 auto; }
+    body.has-player .hand .tcard.official.mini img { height:100%; width:auto; max-width:none; }
+    body.has-player .hand .tcard.mini .tcard-text { display:none; }
+    body.has-player .hand-card { width:min(118px,26dvh); height:min(38dvh,180px); min-height:0; flex:0 0 auto;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:16px; }
+    body.has-player .action-bar { flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+      gap:8px; flex-wrap:wrap; min-height:0; }
+    body.has-player .action-bar button { padding:5px 13px; font-size:14.5px; margin:1px; }
+    body.has-player .action-bar .wait-note { flex:1 1 200px; min-width:0; font-size:14px; margin:0;
+      line-height:1.15; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    /* Rolagem: dados no lugar da mão, ícone lateral aceso. */
+    body.has-player .phone-main.dice-main { grid-template-columns:minmax(196px,228px) minmax(0,1fr); }
+    body.has-player .phone-dice { min-height:0; margin:0; padding:6px 10px; display:flex;
+      flex-direction:column; justify-content:center; }
+    body.has-player .phone-dice h2 { margin:0; font-size:clamp(18px,5dvh,25px); }
+    body.has-player .phone-dice .dice { flex-wrap:nowrap; margin:4px 0; padding:2px 0; gap:8px; }
+    body.has-player .phone-dice .die { flex:1 1 0; min-width:0; max-width:112px; width:auto; }
+    body.has-player .phone-dice .die small { font-size:10px; }
+    body.has-player .phone-dice p { margin:2px 0; }
+    .shop-panel { width:calc(100vw - 92px); height:calc(100dvh - 16px); max-height:none; }
+    .shop-panel-cards { flex:1 1 auto; min-height:0; align-items:center; justify-content:center; }
+    .shop-panel-cards .tcard.mini, .shop-panel-cards .tcard.official.mini {
+      width:auto; height:min(64dvh,330px,calc((100vw - 156px) * 0.347)); flex:0 0 auto; }
+    .shop-panel-cards .tcard.official.mini img { height:100%; width:auto; max-width:none; }
+    .shop-panel-cards .tcard.mini .tcard-text { display:none; }
+    #cardZoom { padding:8px; gap:7px; overflow:hidden; }
+    #cardZoom .tcard.big, #cardZoom .tcard.official.big { width:auto; max-height:calc(100dvh - 86px); }
+    #cardZoom .tcard.official.big img { height:calc(100dvh - 98px); width:auto; max-width:92vw; }
+    #cardZoom .zoom-actions button { font-size:16px; padding:8px 16px; }
+    #cardZoom .zoom-switch { display:none; }
+    .hand-detail-sheet img { max-height:52dvh; }
+    /* Apresentação deitada no celular: cena compacta, sem rolar. */
+    body.has-player.in-game.intro-active #game { display:block !important; height:100dvh; overflow:hidden; }
+    body.has-player.in-game.intro-active #phone { display:none !important; }
+    body.has-player.intro-active .ring-scene { min-height:0; padding:10px 8px 16px; }
+    body.has-player.intro-active .ring-scene img.pixel-char { max-height:44dvh; margin-bottom:6px; }
+    body.has-player.intro-active #introBox { padding:8px 14px; margin:6px 0; }
+    body.has-player.intro-active #introBox .intro-ability { margin:3px auto; }
+  }
 </style>
 </head>
 <body>
@@ -990,7 +1219,7 @@
   </section>
 
 
-  <section id="phone" class="hidden"></section>
+  <section id="phone" class="hidden phone-ui"></section>
   <div id="turnAlert" class="hidden" role="alert"></div>
   <div id="reactionLayer" aria-hidden="true"></div>
   <div id="tomatoLayer" aria-hidden="true"></div>
@@ -1010,7 +1239,8 @@
       <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
       <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
       <p><b>Picadeiro:</b> a primeira pessoa da ordem de turno já começa obrigatoriamente no picadeiro; toda entrada dá 1 talento. <b>Sempre tem alguém no picadeiro</b> e ninguém sai por vontade própria. No picadeiro, você sabota todos os outros com os 6s (1 de dano cada), mas também pode ser sabotado por todos. Se quem está no camarim tirar 6 e o artista do picadeiro <b>perder saúde</b>, a opção de sair só aparece <b>quando terminar o turno de quem sabotou</b>: aí o artista decide ficar ou voltar ao camarim — e, se sair, <b>quem sabotou entra obrigatoriamente no lugar dele</b>. Quem está no camarim e tira <b>trinca de 6</b> obriga quem está no picadeiro a se retirar e entra no lugar.</p>
-      <p><b>Começar o turno no picadeiro:</b> escolha 2 talentos, ou 1 talento e uma carta de segredo. Só 1 segredo por jogador; já tendo um, pode trocar por outro. O segredo fica só no seu celular, como carta na sua mão: segure para espiar e toque em Usar segredo quando o gatilho da carta acontecer. São as 20 cartas oficiais, embaralhadas sem repetir; depois de usadas vão para o descarte.</p>
+      <p><b>Começar o turno no picadeiro:</b> escolha 2 talentos, ou 1 talento e uma carta de segredo — menos no primeiríssimo turno da partida, que já começa direto, sem essa escolha. Só 1 segredo por jogador; já tendo um, pode trocar por outro. O segredo fica só no seu celular, como carta na sua mão: segure para espiar e toque em Usar segredo quando o gatilho da carta acontecer. Quem está guardando um segredo aparece com uma cartinha roxa do lado do nome no placar e na trupe — todo mundo sabe que tem segredo, ninguém sabe qual é. São as 20 cartas oficiais, embaralhadas sem repetir; depois de usadas vão para o descarte.</p>
+      <p><b>Celular deitado:</b> toque em <b>Virar tela cheia</b> para jogar em paisagem numa tela só, sem rolar: sua carta, sua mão e o status ficam à vista, a loja abre pelo ícone de moeda na lateral (e fecha escondendo as 4 cartas) e o ícone de dados da lateral só acende na hora de rolar.</p>
       <p><b>Tesouros:</b> são as <b>51 cartas oficiais</b> do baralho completo, cada uma com o <b>custo impresso na carta</b> (moeda dourada no canto, em pontos de negociação). Pontos de negociação compram as cartas da mesa; carta <b>DESCARTAR</b> aplica o efeito na compra e carta <b>MANTER</b> fica ativa na sua mão. Toque numa carta para ampliar e ler tudo. Por 2 negociações (Malabarista paga 1), você queima as 4 cartas e repõe com as próximas. <b>0 de saúde:</b> o artista sai do jogo, salvo carta que contrarie.</p>
       <h3><img class="px-icon" data-icon="moeda" alt="">As 51 cartas de tesouro oficiais</h3>
       <div class="profgrid" id="rulesTreasures"></div>
@@ -1045,6 +1275,9 @@
 <script src="assets-personagens-1.js"></script>
 <script src="assets-personagens-2.js"></script>
 <script src="assets-efeitos-1.js"></script>
+<script src="assets-efeitos-cartas-1.js"></script>
+<script src="assets-efeitos-visuais-1.js"></script>
+<script src="assets-efeitos-visuais-2.js"></script>
 <script src="assets-falas-1.js"></script>
 <script src="assets-falas-2.js"></script>
 <script src="assets-falas-3.js"></script>
@@ -1069,6 +1302,7 @@ let session = JSON.parse(localStorage.getItem('circus-session') || 'null');
 let keep = [false,false,false,false,false,false];
 let domadorArmed = false;
 let selectedHand = -1;
+let shopOpen = false; // painel da loja no celular: abre pelo ícone lateral, fecha escondendo
 let entered = false; // só entra na sala salva se a pessoa tocar em Continuar
 const $ = id => document.getElementById(id);
 const asset = path => (window.CIRCUS_ASSETS || {})[path] || path;
@@ -1080,6 +1314,42 @@ const profName = id => id ? ((S ? (S.professions.find(p => p.id === id) || {}).n
 const profLabel = p => profName(p.profession) + (p.profession2 ? ' + ' + profName(p.profession2) : '');
 const hasProfC = (p, id) => !!p && (p.profession === id || p.profession2 === id);
 const profAbility = id => (S ? (S.professions.find(p => p.id === id) || {}).ability : '') || '';
+
+/* ===== Segredo guardado (ícone roxinho público) =====
+   O estado público já expõe hasSecret por jogador: é só um sim/não,
+   sem dizer qual carta é. O ícone usa esse campo (e primos genéricos
+   hasExtraSecret/secretCount/secretRevealed) e NUNCA lê p.secret de
+   outra pessoa — o nome da carta só aparece se ela já foi revelada
+   no jogo (secretRevealed) ou na mão do próprio dono. */
+function hasSecretPublic(p, isMine) {
+  return !!(p && (p.hasSecret || p.hasExtraSecret || p.secretCount > 0 || p.secretRevealed ||
+    (isMine && (p.secret || p.extraSecret))));
+}
+function secretBadge(p, isMine) {
+  if (!hasSecretPublic(p, isMine)) return '';
+  const extra = p.secretCount > 1 ? ' ×' + p.secretCount : '';
+  return '<span class="secret-badge" role="img" aria-label="Tem carta de segredo guardada" ' +
+    'title="Tem carta de segredo guardada"><span aria-hidden="true">?' + extra + '</span></span>';
+}
+
+
+/* ===== Cartas MANTER ativas: ícone na cor da carta =====
+   Ícone discreto ao lado do nome no celular e no telão; clicável no
+   celular pra abrir a carta e ler o efeito. Carta DESCARTAR nunca
+   aparece aqui nem na mão: usou o efeito, sumiu. */
+const TREASURE_COLORS = {"voluntario-combinado": "#eb8f34", "familia-chinesa-surreal": "#eb8f34", "reviravolta-inesperada": "#eb8f34", "bola-de-cristal": "#8f34eb", "mudanca-de-planos": "#eb8f34", "complo": "#eb8f34", "banda-de-um-homem-so": "#eb8f34", "a-muler-golira": "#eb8f34", "globo-da-morte": "#eb8f34", "arcos-flamejantes": "#eb8f34", "usar-gatinhos-como-cobaias": "#eb8f34", "erro-proposital": "#eb8f34", "a-carta-na-manga": "#eb8f34", "boicote": "#eb8f34", "treinado-em-soleil": "#eb8f34", "dado-na-manga": "#eb8f34", "justo-e-justo": "#eb8f34", "caiu-na-quina": "#eb8f34", "furo-na-lona": "#eb8f34", "o-circo-pegou-fogo": "#eb8f34", "leia-sua-sorte": "#eb8f34", "trailer-em-falso": "#eb8f34", "sentidos-agucados": "#eb8f34", "tem-algum-palhaco-aqui": "#eb8f34", "o-coelho-na-cartola": "#eb8f34", "dados-para-o-ar": "#eb8f34", "rede-de-seguranca": "#eb8f34", "lap-dance": "#eb8f34", "inveja-mata": "#eb8f34", "queen-kong": "#eb8f34", "amigo-da-onca": "#eb8f34", "clarividencia-conveniente": "#eb8f34", "camera-escondida": "#eb8f34", "beto-carrero": "#34eb8f", "estrela-do-circo": "#eb8f34", "multifuncional": "#34ebeb", "tudo-eu": "#eb8f34", "farra-no-dia-anterior": "#eb8f34", "sugador-de-energia": "#eb8f34", "tapa-buraco": "#eb8f34", "demitido": "#eb8f34", "remanejando-a-trupe": "#eb8f34", "humanamente-impossivel": "#eb8f34", "conduzindo-o-espetaculo": "#eb8f34", "disfarce-apropriado": "#eb8f34", "de-olhos-vendados": "#eb8f34", "medo-de-palhaco": "#eb8f34", "ultra-secreto": "#eb8f34", "nao-me-escondam-nada": "#eb8f34", "troca-troca": "#eb8f34", "o-preco-do-segredo": "#eb8f34"};
+function manterBadges(p) {
+  const list = (p && p.activeTreasures) || [];
+  if (!list.length) return '';
+  return '<span class="manter-row">' + list.map(t =>
+    '<button type="button" class="manter-badge" style="--card-color:' + (TREASURE_COLORS[t.id] || '#eb8f34') + '" ' +
+    'title="MANTER ativa: ' + t.name + '" aria-label="Carta MANTER ativa: ' + t.name + '" ' +
+    'onclick="event.stopPropagation();openActiveTreasure(\'' + p.id + '\',' + t.index + ')"><span aria-hidden="true">★</span></button>'
+  ).join('') + '</span>';
+}
+function openActiveTreasure(playerId, index) {
+  zoomTreasure = { source:'active', playerId, index }; zoomSig = ''; renderTreasureZoom();
+}
 
 /* ===== Personagens pixel art bonitos (HD-2D) das 13 profissões ===== */
 function pixelArt(id) {
@@ -1101,7 +1371,7 @@ function sidePlayerHtml(p, i) {
   return `<div class="side-player ${turn ? 'turn' : ''} ${inRing ? 'in-ring' : ''} ${p.out ? 'out' : ''}" data-side-player="${p.id}">
     <img class="side-avatar" src="${asset('personagens/' + (p.profession || 'ajudante-de-picadeiro') + '.webp')}" alt="" aria-hidden="true" draggable="false">
     <div class="side-info">
-      <div class="side-name">${turn ? '▶ ' : ''}${p.name}</div>
+      <div class="side-name-row"><div class="side-name">${turn ? '▶ ' : ''}${p.name}</div><span data-secret-slot>${secretBadge(p)}</span><span data-manter-slot>${manterBadges(p)}</span></div>
       <div class="side-prof">${profLabel(p)}</div>
       <div class="side-badge" data-side-badge>${inRing ? '★ NO PICADEIRO' : (p.out ? 'fora do espetáculo' : '')}</div>
     </div>
@@ -1131,6 +1401,10 @@ function updateSideRails() {
     el.classList.toggle('out', !!p.out);
     const name = el.querySelector('.side-name');
     if (name) name.textContent = (turn ? '▶ ' : '') + p.name;
+    const slot = el.querySelector('[data-secret-slot]');
+    if (slot) slot.innerHTML = secretBadge(p);
+    const mslot = el.querySelector('[data-manter-slot]');
+    if (mslot) mslot.innerHTML = manterBadges(p);
     const badge = el.querySelector('[data-side-badge]');
     if (badge) badge.textContent = inRing ? '★ NO PICADEIRO' : (p.out ? 'fora do espetáculo' : '');
     const set = (key, val) => { const n = el.querySelector('[data-side-stat="' + key + '"]'); if (n) n.textContent = val; };
@@ -1143,7 +1417,7 @@ function stageSceneHtml(stagePlayers, closed) {
     ? `<div class="stage-artists">${stagePlayers.map(p => `
          <div class="stage-artist">${pixelArt(p.profession)}
            <div class="stage-plaque" data-player="${p.id}">
-             <h3>${p.name}</h3>
+             <h3>${p.name}<span data-secret-slot>${secretBadge(p)}</span><span data-manter-slot>${manterBadges(p)}</span></h3>
              <div class="stage-prof">${profLabel(p)}</div>
              <div class="stage-ability">${profAbility(p.profession)}${p.profession2 ? '<br>' + profAbility(p.profession2) : ''}</div>
              <div class="stage-stats"><span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/20</span></div>
@@ -1161,7 +1435,7 @@ let stageSig = null, stageStatsSig = '', curtainTimer = null, pendingStage = nul
 function renderStage(stagePlayers) {
   const box = $('stageBox');
   const sig = stagePlayers.map(p => p.id + ':' + p.profession + '+' + (p.profession2 || '')).join('|') || 'empty';
-  const statsSig = stagePlayers.map(p => p.id + ':' + p.hp + ':' + p.talent).join('|');
+  const statsSig = stagePlayers.map(p => p.id + ':' + p.hp + ':' + p.talent + ':' + (hasSecretPublic(p) ? 'segredo' : '') + ':' + (p.activeTreasures || []).map(t => t.id).join(',')).join('|');
   const heading = `<h2>${icon('circo','lg')} ${stagePlayers.length > 1 ? 'No picadeiro' : stagePlayers.length ? 'No picadeiro: ' + stagePlayers[0].name : 'Picadeiro'}</h2>`;
   const mount = closed => {
     box.innerHTML = heading + stageSceneHtml(stagePlayers, closed);
@@ -1175,6 +1449,10 @@ function renderStage(stagePlayers) {
       stagePlayers.forEach(p => {
         const el = box.querySelector(`.stage-plaque[data-player="${p.id}"] .stage-stats`);
         if (el) el.innerHTML = `<span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/20</span>`;
+        const slot = box.querySelector(`.stage-plaque[data-player="${p.id}"] [data-secret-slot]`);
+        if (slot) slot.innerHTML = secretBadge(p);
+        const mslot = box.querySelector(`.stage-plaque[data-player="${p.id}"] [data-manter-slot]`);
+        if (mslot) mslot.innerHTML = manterBadges(p);
       });
     }
     return;
@@ -1256,8 +1534,8 @@ function exitToHome(msg) {
   stopIntroAudio(); introPlayedSig = '';
   lastAlertKey = ''; seenReactions = null; seenReactionCode = '';
   $('turnAlert').classList.add('hidden'); $('reactionLayer').innerHTML = ''; $('tomatoLayer').innerHTML = ''; $('booLayer').innerHTML = ''; $('fxLayer').innerHTML = '';
-  session = null; S = null; entered = false; selectedHand = -1;
-  document.body.classList.remove('telao', 'projector');
+  session = null; S = null; entered = false; selectedHand = -1; shopOpen = false;
+  document.body.classList.remove('telao', 'projector', 'has-player', 'in-game', 'online-mode', 'intro-active');
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   localStorage.removeItem('circus-session');
   closeTreasureZoom();
@@ -1309,6 +1587,30 @@ function audioHere() {
   return isHost() && !me();
 }
 
+/* ===== Primeiro turno: sem escolha +2 / +1+segredo =====
+   Contrato com o servidor (ajustado em paralelo): basta o estado
+   indicar o início da partida num campo genérico — preferido
+   pending.openingTurn === true, aceitos também isFirstTurn/firstTurn/
+   openingTurn/isOpeningTurn/opening/gameStart no estado ou no pending,
+   ou turnCount === 0 / turnNumber === 1. Com o sinal, a tela NÃO
+   mostra os botões de escolha e o servidor segue direto pra rolagem.
+   Rede de segurança: mesa ainda virgem (todo mundo com 10 de vida,
+   quase nenhum talento, sem tesouro e sem segredo) também conta como
+   início, mesmo se o campo ainda não tiver chegado. */
+function isOpeningStageChoice() {
+  if (!S || S.phase !== 'stageChoice') return false;
+  const p = S.pending || {};
+  const flags = [S.isFirstTurn, S.firstTurn, S.openingTurn, S.isOpeningTurn, S.opening, S.gameStart, S.isGameStart,
+    p.isFirstTurn, p.firstTurn, p.openingTurn, p.isOpeningTurn, p.opening, p.skipChoice, p.autoChoice];
+  if (flags.some(v => v === true)) return true;
+  if (S.turnCount === 0 || S.turnNumber === 1 || p.turnCount === 0 || p.turnNumber === 1) return true;
+  const pristine = S.players.length > 0 && S.players.every(q =>
+    q.hp >= 10 && !hasSecretPublic(q) && !(q.treasures || []).length && !(q.activeTreasures || []).length) &&
+    S.players.reduce((sum, q) => sum + (q.talent || 0), 0) <= 2 &&
+    !(S.dice || []).length && !(S.rolls > 0);
+  return pristine;
+}
+
 /* ===== Aviso de vez: banner bem visível + vibração no celular ===== */
 let lastAlertKey = '', turnAlertTimer = null;
 function checkTurnAlert() {
@@ -1318,7 +1620,7 @@ function checkTurnAlert() {
   let key = '', text = '';
   if (S.pending && S.pending.playerId === mine.id && S.pending.type === 'victimChoice') {
     key = S.code + ':vitima:' + (S.turnCount || 0); text = icon('tomate','lg') + 'Você foi sabotado, ' + mine.name + '! Decida agora!';
-  } else if (cur && cur.id === mine.id && (S.phase === 'roll' || S.phase === 'stageChoice')) {
+  } else if (cur && cur.id === mine.id && (S.phase === 'roll' || (S.phase === 'stageChoice' && !isOpeningStageChoice()))) {
     key = S.code + ':vez:' + (S.turnCount || 0);
     text = S.phase === 'stageChoice' ? icon('estrela','lg') + 'Sua recompensa no picadeiro, ' + mine.name + '!' : icon('dado','lg') + 'SUA VEZ, ' + mine.name + '!';
   }
@@ -1908,9 +2210,46 @@ function syncFullscreenBtn() {
   const btn = $('fullscreenBtn');
   if (btn) btn.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
 }
-document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement) document.body.classList.remove('projector');
+/* Celular do jogador (robô, online e telão-celular): "Virar tela cheia"
+   entra em fullscreen e tenta travar em paisagem; onde o aparelho não
+   deixa travar (ex.: iPhone), o layout deitado entra assim que a pessoa
+   virar o celular. Tocar de novo sai e destrava. */
+async function togglePhoneFullscreen() {
+  try {
+    if (document.fullscreenElement) {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      if (document.exitFullscreen) await document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
+      try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); }
+      catch (e) { await document.documentElement.requestFullscreen(); }
+      if (screen.orientation && screen.orientation.lock) {
+        try { await screen.orientation.lock('landscape'); } catch (e) { /* sem trava: virar na mão resolve */ }
+      }
+    } else {
+      showErr(new Error('Este navegador não tem tela cheia: vire o celular deitado que o jogo se ajeita.'));
+      return;
+    }
+  } catch (e) {
+    showErr(new Error('Não deu pra virar a tela cheia aqui: vire o celular deitado que o jogo se ajeita.'));
+  }
   syncFullscreenBtn();
+  if (S) render();
+}
+function toggleShop(force) {
+  shopOpen = typeof force === 'boolean' ? force : !shopOpen;
+  if (S) render();
+}
+function focusDice() {
+  const box = document.querySelector('#phone .phone-dice');
+  if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) {
+    document.body.classList.remove('projector');
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  }
+  syncFullscreenBtn();
+  if (S && me()) render(); // atualiza o rótulo Virar/Sair da tela cheia no celular
 });
 
 function playerCard(p, i) {
@@ -1918,10 +2257,10 @@ function playerCard(p, i) {
   const inRing = S.stageId === p.id || (S.stageIds || []).includes(p.id);
   return `<div class="player ${turn ? 'turn' : ''} ${p.out ? 'out' : ''}">
     ${inRing || !p.profession ? pixelArt(p.profession || 'ajudante-de-picadeiro') : `<img src="${profImg(p.profession)}" alt="${profName(p.profession)}">`}
-    <h3>${turn ? '▶ ' : ''}${p.name}</h3><div>${profLabel(p)}${inRing ? ' • NO PICADEIRO' : ' • camarim'}</div>
+    <h3>${turn ? '▶ ' : ''}${p.name}${secretBadge(p)}</h3><div>${profLabel(p)}${inRing ? ' • NO PICADEIRO' : ' • camarim'}</div>
     <div>${icon('coracao')}Saúde ${p.hp}/10</div><div class="bar"><i style="width:${p.hp * 10}%"></i></div>
     <div>${icon('estrela')}Talento ${p.talent}/20 • ${icon('moeda')}Negociação ${p.negotiation}</div><div class="bar t"><i style="width:${Math.min(100, p.talent * 5)}%"></i></div>
-    <div>${p.hasSecret ? (p.secretRevealed ? '🤫 Segredo revelado: ' + (p.secret ? p.secret.name : '') : '🤫 Tem um segredo') : ''}</div>
+    <div class="secret-line">${hasSecretPublic(p) ? (p.secretRevealed && p.secret ? 'Segredo revelado: ' + p.secret.name : 'Carta de segredo guardada') : ''}</div>
   </div>`;
 }
 
@@ -1968,6 +2307,9 @@ function trackDiceRoll() {
 function render() {
   if (!S) return;
   document.body.classList.toggle('telao', isTelao());
+  document.body.classList.toggle('has-player', !!me());
+  document.body.classList.toggle('in-game', !!S.started);
+  document.body.classList.toggle('online-mode', isOnline());
   trackDiceRoll();
   refreshTreasureZoom();
   checkTurnAlert();
@@ -2026,7 +2368,13 @@ function render() {
       ? 'Revanche na hora, com a mesma trupe e profissões sorteadas outra vez!'
       : 'Aguardando quem criou a sala apertar Jogar de novo… 🔄';
   } else if (S.phase === 'stageChoice') {
-    if (mine && S.pending && S.pending.playerId === mine.id) {
+    if (isOpeningStageChoice()) {
+      // Primeiríssimo turno: nenhuma escolha +2/+1+segredo na tela;
+      // o servidor (ajustado em paralelo) segue direto pra rolagem.
+      controls = '';
+      hint = myTurn ? 'Primeiro turno do espetáculo: sem escolha de recompensa — já vai começar a rolagem!'
+        : cur.name + ' está abrindo o espetáculo…';
+    } else if (mine && S.pending && S.pending.playerId === mine.id) {
       controls = `<button class="gold" onclick="act('stageChoice',{choice:'talent'})">${icon('estrela')}+2 talentos</button>
                   <button onclick="act('stageChoice',{choice:'secret'})">🤫 +1 talento e segredo</button>`;
       hint = 'Você começou o turno no picadeiro. Escolha sua recompensa.';
@@ -2046,7 +2394,11 @@ function render() {
                   <button onclick="playFx('fx-confirmar');act('confirm')" ${S.dice.length ? '' : 'disabled'}>✔ Confirmar jogada</button>` +
         (hasProfC(mine, 'mestre-de-cerimonia') && S.dice.length && (S.stageIds || []).length > 1 && (S.stageIds || []).includes(mine.id)
           ? '<button onclick="playFx(\'fx-confirmar\');act(\'confirm\',{mestreChoice:\'dobro\'})">🎤 Anúncio Duvidoso: confirmar dobrando dano em quem divide o picadeiro</button>' : '') +
-        (hasProfC(mine, 'domador') && S.dice.length && !S.domadorUsed ? '<button onclick="domadorMode()">🦁 Soltar os leões: tocar num dado pra virar 6</button>' : '');
+        (hasProfC(mine, 'domador') && S.dice.length && !S.domadorUsed ? '<button onclick="domadorMode()">🦁 Soltar os leões: tocar num dado pra virar 6</button>' : '') +
+        (hasProfC(mine, 'ajudante-de-picadeiro') && (mine.treasures||[]).some(t=>t.id==='inveja-mata'&&t.active) && (S.stageIds||[]).length>1 && (S.stageIds||[]).includes(mine.id) && S.dice.length
+          ? '<button onclick="playFx(\'fx-confirmar\');act(\'confirm\',{ajudanteChoice:\'curar\'})">🩹 Inveja Mata: confirmar usando corações pra CURAR quem divide o picadeiro</button>' : '') +
+        (S.players.some(q=>(q.treasures||[]).some(t=>t.id==='furo-na-lona'&&t.active)) && (S.stageIds||[]).includes(mine.id)
+          ? '<button onclick="act(\'repairFuro\')">🪡 Consertar a lona (gastar 3 de saúde, descartar Furo na Lona)</button>' : '');
       hint = 'Toque nos dados para guardar antes de rolar de novo. Até ' + (mine.maxRolls || 3) + ' rolagens.';
     } else {
       controls = (mine && hasProfC(mine, 'mulher-barbada') && !mine.barbadaUsed && S.dice.length && !mine.out
@@ -2123,8 +2475,13 @@ function closeTreasureZoom() {
 function zoomCardData() {
   if (!zoomTreasure || !S) return null;
   if (zoomTreasure.source === 'shop') return (S.shop || [])[zoomTreasure.index] || null;
+  if (zoomTreasure.source === 'active') {
+    const owner = S.players.find(q => q.id === zoomTreasure.playerId);
+    return owner ? ((owner.activeTreasures || []).find(t => t.index === zoomTreasure.index) || null) : null;
+  }
   const mine = me();
-  return mine ? ((mine.treasures || [])[zoomTreasure.index] || null) : null;
+  const t = mine ? ((mine.treasures || [])[zoomTreasure.index] || null) : null;
+  return (t && t.kind === 'manter' && t.active) ? t : null;
 }
 function renderTreasureZoom() {
   const box = $('cardZoom'); if (!box) return;
@@ -2134,17 +2491,17 @@ function renderTreasureZoom() {
   const price = treasurePrice(t);
   const canBuy = zoomTreasure.source === 'shop' && mine && cur && mine.id === cur.id && S.phase === 'shop' && !S.finished;
   const afford = !!(mine && price != null && mine.negotiation >= price);
-  const list = zoomTreasure.source === 'shop' ? (S.shop || []) : (mine ? (mine.treasures || []) : []);
+  const list = zoomTreasure.source === 'shop' ? (S.shop || []) : (zoomTreasure.source === 'active' ? [] : (mine ? (mine.treasures || []).map((x, xi) => ({ ...x, _index: xi })).filter(x => x.kind === 'manter' && x.active) : []));
   const sig = [zoomTreasure.source, zoomTreasure.index, t.name, canBuy, afford, mine ? mine.negotiation : '',
     list.map(x => x.name).join(',')].join('|');
   if (sig === zoomSig && !box.classList.contains('hidden')) return;
   zoomSig = sig;
   const strip = list.length > 1
     ? '<div class="zoom-switch">' + list.map((x, xi) =>
-        treasureCard(x, zoomTreasure.source, xi, 'mini' + (xi === zoomTreasure.index ? ' selected' : ''))).join('') + '</div>'
+        treasureCard(x, zoomTreasure.source, x._index != null ? x._index : xi, 'mini' + ((x._index != null ? x._index : xi) === zoomTreasure.index ? ' selected' : ''))).join('') + '</div>'
     : '';
   box.innerHTML = treasureCard(t, zoomTreasure.source, zoomTreasure.index, 'big') + strip +
-    `<div class="zoom-actions">${zoomTreasure.source === 'hand'
+    `<div class="zoom-actions">${zoomTreasure.source === 'hand' || zoomTreasure.source === 'active'
       ? (t.active
           ? '<span class="zoom-note">🃏 Carta MANTER ativa na sua mão</span>' +
             (['banda-de-um-homem-so','furo-na-lona','humanamente-impossivel','conduzindo-o-espetaculo','de-olhos-vendados','disfarce-apropriado','clarividencia-conveniente','nao-me-escondam-nada','caiu-na-quina','tem-algum-palhaco-aqui'].includes(t.id)
@@ -2265,66 +2622,114 @@ function renderIntro() {
   playIntroNarration(p, sig);
 }
 
+/* Faixinha da trupe no celular: status de todo mundo num relance,
+   com o ícone roxinho ao lado de quem guarda carta de segredo. */
+function trupeStripHtml(mine) {
+  return '<div class="trupe-strip" aria-label="Status da trupe">' + S.players.map((p, i) => {
+    const turn = S.started && !S.finished && S.turn === i;
+    const inRing = S.stageId === p.id || (S.stageIds || []).includes(p.id);
+    return '<span class="trupe-chip' + (turn ? ' turn' : '') + (inRing ? ' in-ring' : '') +
+      (p.out ? ' out' : '') + (mine && p.id === mine.id ? ' me' : '') + '">' +
+      (turn ? '▶ ' : '') + p.name + secretBadge(p, mine && p.id === mine.id) + manterBadges(p) +
+      (inRing ? ' ★' : '') + ' ' + icon('coracao') + p.hp + ' ' + icon('estrela') + p.talent + '</span>';
+  }).join('') + '</div>';
+}
+/* Trilho lateral do celular: loja (abre/fecha o painel das 4 cartas),
+   dados (só acende e habilita na hora de rolar) e virar tela cheia. */
+function phoneRailHtml(diceMode, shopMode) {
+  const shopCount = (S.shop || []).length;
+  return '<nav class="phone-rail" aria-label="Atalhos do celular">' +
+    '<button class="rail-btn' + (shopOpen ? ' open' : '') + (shopMode ? ' active' : '') + '" onclick="toggleShop()" ' +
+      'aria-expanded="' + shopOpen + '" aria-label="' + (shopOpen ? 'Fechar a loja' : 'Abrir a loja com os tesouros da mesa') + '">' +
+      icon('moeda') + '<span>Loja</span>' + (shopCount ? '<b class="rail-count">' + shopCount + '</b>' : '') + '</button>' +
+    '<button class="rail-btn' + (diceMode ? ' active' : '') + '" onclick="focusDice()" ' + (diceMode ? '' : 'disabled ') +
+      'aria-label="' + (diceMode ? 'Dados: é a sua hora de rolar' : 'Dados: acende na sua hora de rolar') + '">' +
+      icon('dado') + '<span>Dados</span></button>' +
+    '<button class="rail-btn" onclick="togglePhoneFullscreen()" aria-label="Virar tela cheia em paisagem">' +
+      '<span class="rail-symbol" aria-hidden="true">⛶</span><span>' +
+      (document.fullscreenElement ? 'Sair' : 'Tela cheia') + '</span></button></nav>';
+}
+/* Painel da loja: as 4 cartas da mesa, clicáveis (toque amplia e, na
+   fase de negociação, compra). Fechar esconde o painel de volta. */
+function shopPanelHtml(mine, shopMode) {
+  if (!shopOpen || !(S.shop || []).length || S.finished) return '';
+  return '<div class="shop-backdrop" onclick="toggleShop(false)"></div>' +
+    '<div class="shop-panel" role="dialog" aria-label="Loja: tesouros na mesa">' +
+    '<div class="shop-panel-head"><h3>' + icon('moeda') + 'Tesouros na mesa</h3>' +
+    '<button onclick="toggleShop(false)">✖ Fechar loja</button></div>' +
+    (S.deckTop ? '<p class="shop-note">👁️ Clarividência: topo da pilha é <b>' + S.deckTop.name + '</b> (' + S.deckTop.price + ' negociações).</p>' : '') +
+    '<div class="shop-panel-cards">' + S.shop.map((t, i) => treasureCard(t, 'shop', i, 'mini')).join('') + '</div>' +
+    '<p class="shop-note">' + (shopMode
+      ? 'Toque numa carta para ampliar e comprar com suas ' + mine.negotiation + ' negociações.'
+      : 'Toque numa carta para ampliar e ler tudo. Comprar, só na sua fase de negociação.') + '</p></div>';
+}
+function closeHandDetail() { selectedHand = -1; render(); }
+
 function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   if (!combined) $('game').classList.add('hidden');
   const ph = $('phone'); ph.classList.remove('hidden');
   const diceMode = myTurn && S.phase === 'roll' && !S.finished;
-  const labels = ['', 'pontuar', 'pontuar', 'pontuar', 'negociar', 'descansar', 'sabotar'];
+  const shopMode = myTurn && S.phase === 'shop' && !S.finished;
+  const fsLabel = document.fullscreenElement ? 'Sair da tela cheia' : 'Virar tela cheia';
   const top = `<div class="phone-top"><span>⚙️</span><span>
+    <button class="gold" onclick="togglePhoneFullscreen()">⛶ ${fsLabel}</button>
     <button onclick="document.getElementById('rulesCard').scrollIntoView({behavior:'smooth'})">${icon('regras')}Regras</button>
     <button onclick="playRules()">${icon('som')}Ouvir regras</button>
     <button onclick="toggleSound()">${icon(soundOn ? 'som' : 'mudo')}Som</button>
     <button class="leave" onclick="leaveRoom()">${icon('sair')}Sair desta sala</button></span></div>`;
+  const statusHtml = `
+    <div class="banner">${S.finished ? '🏆 Fim do espetáculo!' : (myTurn ? '▶ Sua vez, ' + mine.name + '!' : (isOnline() ? 'Vez de ' + cur.name + ' 🌐' : 'Vez de ' + cur.name + ' — olhe o telão 📺'))}</div>
+    ${trupeStripHtml(mine)}`;
+  const mainCardHtml = `
+    <div class="main-card">
+      <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}">
+      ${mine.profession2 ? '<img src="' + profImg(mine.profession2) + '" alt="' + profName(mine.profession2) + '">' : ''}
+      <h2>${mine.name}${secretBadge(mine, true)}${manterBadges(mine)} • ${profLabel(mine)}</h2>
+      <div class="where-line">${(S.stageId === mine.id || (S.stageIds || []).includes(mine.id)) ? 'Você está NO PICADEIRO' : '🪑 Você está no camarim'}${mine.out ? ' • fora do espetáculo' : ''}</div>
+      <div class="hpwrap"><div>${icon('coracao')}Vida ${mine.hp}/10</div><div class="bar"><i style="width:${mine.hp * 10}%"></i></div></div>
+      <div class="chips"><span class="chip">${icon('estrela')}Talento ${mine.talent}/20</span><span class="chip">${icon('moeda')}Negociação ${mine.negotiation}</span></div>
+    </div>`;
+  const actionHtml = (controls || hint)
+    ? '<div class="action-bar">' + (controls || '') +
+      (hint ? '<p class="wait-note">' + hint + (shopMode && !shopOpen ? ' Toque no ícone <b>Loja</b> ao lado para ver as 4 cartas.' : '') + '</p>' : '') + '</div>'
+    : '';
   if (diceMode) {
-    ph.innerHTML = top + `<div class="card phone-dice" style="text-align:center">
-      <h2>🎲 Sua vez de rolar, ${mine.name}!</h2>
-      <div class="dice">${S.dice.length
-        ? S.dice.map(dieHtml).join('')
-        : '<p style="font-size:24px">Toque em rolar!</p>'}</div>
-      <div>${controls}</div><p>${hint}</p></div>` + reactionsHtml();
+    // Na hora de rolar as cartas somem e os dados tomam o meio da tela;
+    // o ícone de dados do trilho lateral fica aceso só agora.
+    ph.innerHTML = top + statusHtml +
+      '<div class="phone-main dice-main">' + mainCardHtml +
+      `<div class="card phone-dice" style="text-align:center">
+        <h2>🎲 Sua vez de rolar, ${mine.name}!</h2>
+        <div class="dice">${S.dice.length
+          ? S.dice.map(dieHtml).join('')
+          : '<p style="font-size:24px">Toque em rolar!</p>'}</div>
+        <div>${controls}</div><p>${hint}</p></div></div>` +
+      reactionsHtml() + phoneRailHtml(true, shopMode) + shopPanelHtml(mine, shopMode);
     return;
   }
-  // Mão de cartas: segredo + tesouros que possui (+ loja na fase de negociação)
+  // Mão de cartas próprias: segredo + tesouros que possui.
   const hand = [];
   const reactionNow = S.reaction && S.reaction.playerId !== mine.id && (
     (mine.secret && mine.secret.id === 'oops' && S.reaction.kind === 'secret') ||
     (mine.secret && mine.secret.id === 'pura-desonestidade' && S.reaction.kind !== 'secret'));
-  if (mine.secret) hand.push({ icon:'🤫', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
-  if (mine.extraSecret) hand.push({ icon:'🗄️', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + mine.extraSecret.text + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
-  (mine.treasures || []).forEach((t, ti) => hand.push({ treasure:t, treasureIndex:ti }));
-  /* Loja sempre visível no celular, desde o começo da partida e mesmo
-     fora da vez: todo mundo já vê as 4 cartas da mesa. Comprar continua
-     só na própria fase de negociação (o zoom já trava a compra fora dela).
-     No online/solo o tabuleiro acima já mostra a loja, então aqui ela só
-     entra na hora de comprar, pra não duplicar. */
-  const shopMode = myTurn && S.phase === 'shop' && !S.finished;
-  let shopHtml = '';
-  if ((S.shop || []).length && !S.finished && (!combined || shopMode)) {
-    shopHtml = (S.deckTop ? '<p class="wait-note">👁️ Clarividência: topo da pilha é <b>' + S.deckTop.name + '</b> (' + S.deckTop.price + ' negociações). Use a carta na sua mão para comprar.</p>' : '') + '<h3 style="text-align:center">' + icon('moeda') + (shopMode
-      ? 'Tesouros na mesa — toque numa carta para ampliar e comprar'
-      : 'Tesouros na mesa — toque numa carta para ampliar') + '</h3><div class="hand" style="flex-wrap:wrap">' +
-      S.shop.map((t, i) => treasureCard(t, 'shop', i, 'mini')).join('') + '</div>';
-  }
-  ph.innerHTML = top + (S.finished ? '<div class="card">' + podiumHtml() + '</div>' : '') + `
-    <div class="banner">${S.finished ? '🏆 Fim do espetáculo!' : (myTurn ? '▶ Sua vez, ' + mine.name + '!' : (isOnline() ? 'Vez de ' + cur.name + ' — acompanhe pelo tabuleiro aqui em cima 🌐' : 'Vez de ' + cur.name + ' — olhe o telão 📺'))}</div>
-    ${reactionsHtml()}
-    <div class="main-card">
-      <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}">
-      ${mine.profession2 ? '<img src="' + profImg(mine.profession2) + '" alt="' + profName(mine.profession2) + '">' : ''}
-      <h2>${mine.name} • ${profLabel(mine)}</h2>
-      <div>${S.stageId === mine.id ? 'Você está NO PICADEIRO' : '🪑 Você está no camarim'}${mine.out ? ' • fora do espetáculo' : ''}</div>
-      <div class="hpwrap"><div>${icon('coracao')}Vida ${mine.hp}/10</div><div class="bar"><i style="width:${mine.hp * 10}%"></i></div></div>
-      <div class="chips"><span class="chip">${icon('estrela')}Talento ${mine.talent}/20</span><span class="chip">${icon('moeda')}Negociação ${mine.negotiation}</span></div>
-    </div>
-    ${controls ? '<div style="text-align:center">' + controls + '</div>' : ''}
-    ${hint ? '<p class="wait-note">' + hint + '</p>' : ''}
-    <h3 style="text-align:center">🃏 Sua mão</h3>
-    <div class="hand" style="flex-wrap:wrap">${hand.length
+  if (mine.secret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
+  if (mine.extraSecret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + mine.extraSecret.text + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
+  (mine.treasures || []).forEach((t, ti) => { if (t.kind === 'manter' && t.active) hand.push({ treasure:t, treasureIndex:ti }); }); // DESCARTAR: usou, sumiu da mão
+  const detail = selectedHand >= 0 && selectedHand < 100 && hand[selectedHand] && hand[selectedHand].detail
+    ? '<div class="shop-backdrop" onclick="closeHandDetail()"></div><div class="hand-detail-sheet" role="dialog" aria-label="Carta selecionada">' +
+      hand[selectedHand].detail + '<div><button onclick="closeHandDetail()">✖ Fechar</button></div></div>'
+    : '';
+  ph.innerHTML = top + statusHtml +
+    (S.finished ? '<div class="card">' + podiumHtml() + '</div>' : '') +
+    '<div class="phone-main">' + mainCardHtml +
+    '<div class="hand-zone"><h3>🃏 Sua mão</h3>' +
+    '<div class="hand">' + (hand.length
       ? hand.map((c, i) => c.treasure ? treasureCard(c.treasure, 'hand', c.treasureIndex, 'mini')
           : `<div class="hand-card ${selectedHand === i ? 'sel' : ''}" onclick="selectHand(${i})"><span class="icon">${c.icon}</span>${c.title}</div>`).join('')
-      : '<p class="wait-note">Nenhuma carta ainda. Comece um turno no picadeiro para ganhar um segredo!</p>'}</div>
-    <div class="hand-detail">${selectedHand >= 0 && selectedHand < 100 && hand[selectedHand] ? hand[selectedHand].detail : ''}</div>
-    ${shopHtml}`;
+      : '<p class="wait-note">Nenhuma carta ainda. Comece um turno no picadeiro para ganhar um segredo!</p>') +
+    '</div></div></div>' +
+    actionHtml + reactionsHtml() +
+    phoneRailHtml(false, shopMode) + shopPanelHtml(mine, shopMode) + detail;
 }
 
 let barbadaArmed = false;
@@ -2355,6 +2760,8 @@ function useSecret() {
   if (id === 'dado-viciado') {
     const v = prompt('Resultado fixo para dois dados (1 a 6):', '6');
     if (!v) return; extra.value = Number(v);
+    const idx = prompt('Quais dois dados? Números de 1 a ' + ((S.dice||[]).length||6) + ' separados por vírgula (ex.: 1,3):', '1,2');
+    if (idx) extra.indices = idx.split(',').map(s => Number(s.trim()) - 1).filter(n => n >= 0).slice(0, 2);
   }
   if (id === 'queima-de-estoque') {
     const pick = prompt('Qual tesouro queimado comprar pela metade? (1 a 4)', '1');
@@ -2511,6 +2918,71 @@ function playCrowd(name, delay) {
   if (name === 'publico-aplausos') shakeScreen('aplauso', delay || 0);
   else if (name === 'publico-vaia') { shakeScreen('vaia', delay || 0); booWave(delay || 0); }
 }
+
+// Efeitos sonoros/visuais específicos por carta (volume baixo, sem apito).
+const CARD_FX = {"Mágico": "magico.mp3", "Malabarista": "malabarista.mp3", "Domador": "domador.mp3", "Rumbeira": "rumbeira.mp3", "Contorcionista": "contorcionista.mp3", "Palhaço": "palhaco.mp3", "Mestre de Cerimônia": "mestre-de-cerimonia.mp3", "Trapezista": "trapezista.mp3", "Ajudante de Picadeiro": "ajudante-de-picadeiro.mp3", "Monga": "monga.mp3", "Mulher Barbada": "mulher-barbada.mp3", "Cigana": "cigana.mp3", "Equilibrista": "equilibrista.mp3", "A Verdadeira Sabotagem": "a-verdadeira-sabotagem.mp3", "Masoquista": "masoquista.mp3", "Carta Explosiva": "carta-explosiva.mp3", "A Fênix": "a-fenix.mp3", "Dado Viciado": "dado-viciado.mp3", "Ainda Não!": "ainda-nao.mp3", "Oops!": "oops.mp3", "Pura Desonestidade": "pura-desonestidade.mp3", "Cagar no Chão": "cagar-no-chao.mp3", "Chega de Gracinhas!": "chega-de-gracinhas.mp3", "Golpe Traiçoeiro": "golpe-traicoeiro.mp3", "Maldade Reversa": "maldade-reversa.mp3", "Bola de Cristal": "bola-de-cristal.mp3", "A Mulér Golira": "a-muler-golira.mp3", "Globo da Morte": "globo-da-morte.mp3", "Arcos Flamejantes": "arcos-flamejantes.mp3", "Usar Gatinhos como Cobaias": "usar-gatinhos-como-cobaias.mp3", "Boicote": "boicote.mp3", "Furo na Lona": "furo-na-lona.mp3", "O Circo Pegou Fogo!": "o-circo-pegou-fogo.mp3", "Leia Sua Sorte!": "leia-sua-sorte.mp3", "Trailer em Falso": "trailer-em-falso.mp3", "Tem Algum Palhaço Aqui?": "tem-algum-palhaco-aqui.mp3", "O Coelho na Cartola": "o-coelho-na-cartola.mp3", "Queen Kong": "queen-kong.mp3", "Câmera Escondida": "camera-escondida.mp3", "Beto Carrero": "beto-carrero.mp3", "Estrela do Circo": "estrela-do-circo.mp3", "Farra no Dia Anterior": "farra-no-dia-anterior.mp3", "Demitido!": "demitido.mp3", "Troca-Troca": "troca-troca.mp3"};
+// Sprite pixel art bonito de cada carta + movimento que combina com ela.
+const CARD_FX_VISUAL = {
+  "Mágico":["cartola-magico","puff"], "Malabarista":["tochas","shake"], "Domador":["leao","slide"],
+  "Rumbeira":["coracoes-musica","rise"], "Contorcionista":["coracao-remendado","bounce"],
+  "Palhaço":["palhaco-rindo","bounce"], "Mestre de Cerimônia":["microfone","pop"],
+  "Trapezista":["estrela","spin"], "Ajudante de Picadeiro":["coracoes-musica","rise"],
+  "Monga":["monga","bounce"], "Mulher Barbada":["dado-viciado","shake"], "Cigana":["bola-cristal","pop"],
+  "Equilibrista":["estrela","spin"], "A Verdadeira Sabotagem":["tomate-estourando","explode"],
+  "Masoquista":["coracao-remendado","shake"], "Carta Explosiva":["carta-explosiva","explode"],
+  "A Fênix":["fenix","rise"], "Dado Viciado":["dado-viciado","spin"], "Ainda Não!":["escudo-segredo","pop"],
+  "Oops!":["oops-relogio","rewind"], "Pura Desonestidade":["mao-roubando","slide"],
+  "Cagar no Chão":["cagar-chao","slip"], "Chega de Gracinhas!":["escudo-segredo","shake"],
+  "Golpe Traiçoeiro":["mao-roubando","slide"], "Maldade Reversa":["tomate-estourando","explode"],
+  "Bola de Cristal":["bola-cristal","pop"], "A Mulér Golira":["monga","bounce"],
+  "Globo da Morte":["globo-morte","roll"], "Arcos Flamejantes":["arcos-fogo","shake"],
+  "Usar Gatinhos como Cobaias":["gatinhos","bounce"], "Boicote":["boicote","shake"],
+  "Furo na Lona":["lona-rasgada","slide"], "O Circo Pegou Fogo!":["circo-fogo","rise"],
+  "Leia Sua Sorte!":["cartas-taro","pop"], "Trailer em Falso":["trailer","slide"],
+  "Tem Algum Palhaço Aqui?":["palhaco-rindo","bounce"], "O Coelho na Cartola":["coelho-cartola","bounce"],
+  "Queen Kong":["monga","bounce"], "Câmera Escondida":["camera","pop"], "Beto Carrero":["cavalo","slide"],
+  "Estrela do Circo":["estrela","pop"], "Farra no Dia Anterior":["festa-trofeu","bounce"],
+  "Demitido!":["caixa-demissao","slip"], "Troca-Troca":["troca-cartas","spin"]
+};
+function cardFxSprite(nome, delay) {
+  const spec = CARD_FX_VISUAL[nome]; if (!spec) { confettiBurst((delay||0)+60, false); return; }
+  setTimeout(() => {
+    const layer = $('fxLayer'); if (!layer) return;
+    const el = document.createElement('div'); el.className = 'card-fx-sprite';
+    el.innerHTML = '<img src="' + asset('efeitos/' + spec[0] + '.webp') + '" alt="">';
+    layer.appendChild(el);
+    const T = (x,y,r,sc) => 'translate(calc(-50% + ' + x + 'px), calc(-50% + ' + y + 'px)) rotate(' + r + 'deg) scale(' + sc + ')';
+    const moves = {
+      rise:   [{transform:T(0,90,0,.55),opacity:0},{transform:T(0,-26,0,1.08),opacity:1,offset:.45},{transform:T(0,-58,0,1),opacity:1,offset:.78},{transform:T(0,-110,0,.92),opacity:0}],
+      explode:[{transform:T(0,0,0,.3),opacity:0},{transform:T(0,0,-4,1.18),opacity:1,offset:.32},{transform:T(0,0,3,1.02),opacity:1,offset:.62},{transform:T(0,-14,0,1.12),opacity:0}],
+      slide:  [{transform:T(-innerWidth*.42,26,-7,.8),opacity:0},{transform:T(0,0,2,1.05),opacity:1,offset:.42},{transform:T(14,-8,0,1),opacity:1,offset:.76},{transform:T(innerWidth*.4,-20,6,.9),opacity:0}],
+      bounce: [{transform:T(0,110,0,.6),opacity:0},{transform:T(0,-30,-4,1.06),opacity:1,offset:.4},{transform:T(0,12,3,.97),opacity:1,offset:.62},{transform:T(0,-16,0,1.03),opacity:1,offset:.82},{transform:T(0,-70,0,.9),opacity:0}],
+      shake:  [{transform:T(0,30,0,.65),opacity:0},{transform:T(-16,0,-5,1.05),opacity:1,offset:.3},{transform:T(16,-6,5,1.02),offset:.5},{transform:T(-10,-12,-3,1),offset:.68},{transform:T(0,-64,0,.92),opacity:0}],
+      spin:   [{transform:T(0,40,-160,.5),opacity:0},{transform:T(0,-10,14,1.08),opacity:1,offset:.48},{transform:T(0,-24,0,1),opacity:1,offset:.78},{transform:T(0,-86,24,.9),opacity:0}],
+      rewind: [{transform:T(0,24,120,.55),opacity:0},{transform:T(0,-8,-14,1.08),opacity:1,offset:.45},{transform:T(0,-20,0,1),opacity:1,offset:.78},{transform:T(0,-80,-40,.9),opacity:0}],
+      roll:   [{transform:T(-innerWidth*.4,60,-200,.75),opacity:0},{transform:T(0,0,12,1.04),opacity:1,offset:.5},{transform:T(innerWidth*.38,-34,210,.9),opacity:0}],
+      slip:   [{transform:T(-innerWidth*.3,-90,-14,.8),opacity:0},{transform:T(0,44,10,1.05),opacity:1,offset:.42},{transform:T(46,66,26,1),opacity:1,offset:.66},{transform:T(120,90,44,.9),opacity:0}],
+      puff:   [{transform:T(0,50,0,.45),opacity:0},{transform:T(0,-14,-3,1.1),opacity:1,offset:.4},{transform:T(0,-30,2,1.02),opacity:1,offset:.74},{transform:T(0,-92,0,1.18),opacity:0}],
+      pop:    [{transform:T(0,44,0,.45),opacity:0},{transform:T(0,-16,0,1.12),opacity:1,offset:.42},{transform:T(0,-28,0,1),opacity:1,offset:.78},{transform:T(0,-88,0,.92),opacity:0}]
+    };
+    const reduced = tomatoReducedMotion();
+    el.animate(reduced ? [{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.75},{opacity:0}]
+                       : (moves[spec[1]] || moves.pop),
+               { duration: reduced ? 1500 : 1750, easing:'cubic-bezier(.2,.75,.3,1)', fill:'forwards' });
+    confettiBurst(120, false);
+    setTimeout(() => el.remove(), 1900);
+  }, delay || 0);
+}
+function playCardFx(logLine, delay) {
+  for (const nome in CARD_FX) {
+    if (logLine.includes(nome)) {
+      if (soundOn && audioHere()) setTimeout(() => { try { const a=new Audio(asset('audios/cartas/'+CARD_FX[nome])); a.volume=Math.min(1,fxVol*0.8); a.play().catch(()=>{}); } catch(e){} }, delay||0);
+      cardFxSprite(nome, (delay||0)+40);
+      return true;
+    }
+  }
+  return false;
+}
 function enqueueAudio(name) {
   if (!soundOn || !audioHere()) return;
   audioQueue.push({ src: asset('audios/' + name + '.mp3'), kind: name.startsWith('publico-') ? 'fx' : 'narration' });
@@ -2593,6 +3065,7 @@ function soundEvents() {
     fresh.forEach((top, i) => {
       const d = i * 220; // espaça os efeitos quando vários lances chegam juntos
       const stage = S.players.find(p => p.id === S.stageId);
+      playCardFx(top, d);
       if (top.includes('entrou no picadeiro') || top.includes('obrigado a se retirar')) {
         const prof = stage && stage.profession;
         profEntryCount[prof] = (profEntryCount[prof] || 0) + 1;
