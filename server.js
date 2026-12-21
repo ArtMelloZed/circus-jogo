@@ -499,6 +499,16 @@ function joinPlayer(room, nameRaw, isBot) {
 }
 
 
+function enterFirstPlayer(room) {
+  // O picadeiro nunca começa vazio: a primeira pessoa da ordem de turno
+  // entra obrigatoriamente para iniciar o espetáculo.
+  const first = room.players[room.turn] || room.players[0];
+  if (first && !room.stageIds.length) {
+    enterStage(room, first);
+    log(room, `🎪 ${first.name} abre o espetáculo já no picadeiro!`);
+  }
+}
+
 function startGame(room) {
   room.started = true; room.finished = false; room.winnerId = null; room.turn = 0; room.turnCount = 0;
   room.stageId = null; room.stageIds = []; room.complo = null; room.pendingStageExit = null; room.deck = shuffle([...TREASURES]); room.shop = [];
@@ -514,13 +524,15 @@ function startGame(room) {
     return;
   }
   room.introIndex = null;
-  log(room, '🎪 O espetáculo começou! Quem tirar 6 entra no picadeiro.');
+  log(room, '🎪 O espetáculo começou! O picadeiro nunca fica vazio.');
+  enterFirstPlayer(room);
   beginTurn(room);
 }
 
 function finishIntro(room) {
   room.introIndex = null;
-  log(room, '🎪 O espetáculo começou! Quem tirar 6 entra no picadeiro.');
+  log(room, '🎪 O espetáculo começou! O picadeiro nunca fica vazio.');
+  enterFirstPlayer(room);
   beginTurn(room);
 }
 
