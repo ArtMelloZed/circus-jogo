@@ -2722,8 +2722,8 @@ function renderTreasureZoom() {
           : '<span class="zoom-note">✔ Carta DESCARTAR: efeito já aplicado quando você comprou</span>')
       : ''}${canBuy
       ? `<button class="gold" ${afford ? '' : 'disabled'} onclick="buyTreasureZoom()">${afford
-          ? icon('moeda') + 'Comprar por ' + price + ' negociações'
-          : '🤝 Faltam ' + (price - mine.negotiation) + ' negociações'}</button>` : ''}
+          ? icon('moeda') + 'Comprar por ' + price + ' ' + icon('moeda')
+          : '🤝 Faltam ' + (price - mine.negotiation) + ' ' + icon('moeda')}</button>` : ''}
       ${zoomTreasure.source === 'shop' && canBuy ? `<button onclick="act('burn')" ${mine.negotiation < (hasProfC(mine, 'malabarista') ? 1 : 2) ? 'disabled' : ''}>🔥 Queimar os 4 tesouros (${hasProfC(mine, 'malabarista') ? 1 : 2} ${icon('moeda')})</button>` : ''}
       <button onclick="closeTreasureZoom()">✖ Fechar</button></div>`;
   box.classList.remove('hidden');
