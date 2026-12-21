@@ -442,3 +442,30 @@ Pedido do Arthur: quando um jogador tira a profissão Mestre de Cerimônia, o na
 - `proximo-mestre-8`: Lá vem ele, o outro dono da voz! Quero ver anunciar esse dado!
 - `proximo-mestre-9`: Turno do Mestre! Se ele ganhar, eu narro chorando, prometo!
 - `proximo-mestre-10`: É a vez do apresentador jogador! Respeitável público, atenção redobrada!
+
+## Narração das regras atualizadas + ativação de cada carta (2026-12-21)
+
+Pedido do Arthur: regras mudaram, então narração nova das regras; e quando
+uma carta pública entra em ação, o mestre anuncia o que ela faz e quem tem
+que fazer o quê, curto e engraçado, pra ninguém precisar ler textão.
+
+- **Regras** (`audios/regras.mp3`, sobrescreve a antiga): voz do mestre
+  (`avocado_v2:casper`), sem eco (como Arthur pediu pra explicação),
+  cobrindo picadeiro nunca vazio, primeiro turno rolando direto sem
+  escolha, segredo roxinho escondido, DESCARTAR some da mão, MANTER
+  dourada clicável e anúncio de carta pública.
+- **71 cartas** (51 tesouros + 20 segredos): uma fala por carta em
+  `audios/cartas-narracao/<id>.mp3`, mesma voz, com eco leve de salão
+  (`aecho=0.8:0.7:60|120:0.35|0.2`), mono 40 kbps, embutidas em
+  `public/assets-narracao-cartas-1..8.js` (cada um abaixo de 850 KB).
+- **Gatilho**: evento estruturado do servidor (`cardNarrations`), só de
+  carta pública — tesouro comprado/usado, segredo revelado/usado/
+  automático (Fênix, Ainda Não, Chega de Gracinhas, Carta Explosiva,
+  Se Eu Fosse Você). Segredo escondido nunca é anunciado.
+- **Sem repetir demais**: fala de carta tem prioridade sobre falas
+  genéricas pendentes, a fala genérica de compra saiu, e a mesma carta
+  não repete a narração em menos de 25 segundos.
+- **Áudio por modo**: mesma regra de sempre (`audioHere()`) — telão só
+  no telão; online e solo, no aparelho de cada jogador.
+- **Ícone MANTER**: sempre dourado/amarelo, bem distinto do roxo do
+  segredo (Arthur confundia quando a MANTER herdava a cor da carta).
