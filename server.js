@@ -29,7 +29,7 @@ const SECRETS = [
   { id:'a-verdadeira-sabotagem', name:'A Verdadeira Sabotagem', text:'Revele ao receber dano: os pontos que seriam subtraídos da sua saúde são subtraídos da saúde de quem tentou sabotar você. Descarte após o uso.' },
   { id:'masoquista', name:'Masoquista', text:'Revele ao receber dano: os pontos que seriam subtraídos da sua saúde são adicionados como cura.' },
   { id:'carta-explosiva', name:'Carta Explosiva', text:'Quando alguém tentar revelar ou destruir esta carta, quem fez isso perde 4 de saúde e este segredo é descartado. (Automática)' },
-  { id:'a-fenix', name:'A Fênix', text:'Ao atingir 0 de saúde, revele: recupere TODOS os pontos de saúde e perca 3 talentos. (Automática)' },
+  { id:'a-fenix', name:'A Fênix', text:'Ao atingir 0 de saúde, revele: recupere TODOS os pontos de saúde e perca 5 talentos. (Automática)' },
   { id:'se-eu-fosse-voce', name:'Se Eu Fosse Você...', text:'Quando alguém tentar revelar ou destruir esta carta, troque todas as suas cartas com as dele. Talento e saúde continuam os mesmos.' },
   { id:'dado-viciado', name:'Dado Viciado', text:'Revele após a rolagem de qualquer jogador: escolha um resultado fixo e incontestável para dois dados e descarte.' },
   { id:'exibido', name:'Exibido(a)!', text:'Se permanecer no picadeiro por 2 turnos, no início do segundo receba 2 talentos e troque esta carta pela próxima da pilha de segredos.' },
@@ -488,8 +488,8 @@ function damage(room, p, amount, source, attackerId) {
   if (p.hp <= 0) {
     if (p.secret === 'a-fenix' || p.extraSecret === 'a-fenix') {
       if (p.secret === 'a-fenix') discardSecret(room, p); else { room.secretDiscard.push(p.extraSecret); p.extraSecret = null; }
-      p.hp = 10; loseTalent(room, p, 3);
-      log(room, `🔥 A Fênix! ${p.name} renasceu com a saúde cheia e perdeu 3 talentos.`); narrateCard(room, 'a-fenix', 'segredo', 'automatico');
+      p.hp = 10; loseTalent(room, p, 5);
+      log(room, `🔥 A Fênix! ${p.name} renasceu com a saúde cheia e perdeu 5 talentos.`); narrateCard(room, 'a-fenix', 'segredo', 'automatico');
       return amount;
     }
     if (hasProf(p, 'cigana') && !p.ciganaUsed) {
