@@ -982,6 +982,8 @@
   .shop-panel-cards::-webkit-scrollbar { display:none; }
   .shop-panel-cards .tcard.mini, .shop-panel-cards .tcard.official.mini { width:min(196px,42vw); }
   .shop-panel .shop-note { margin:0; text-align:center; color:#ffe9c4; font-size:15.5px; }
+  .shop-panel .shop-burn { text-align:center; }
+  .shop-panel .shop-burn button { margin:0; }
   .hand-detail-sheet { position:fixed; z-index:74; left:50%; top:50%; transform:translate(-50%,-50%);
     width:min(560px,calc(100vw - 92px)); max-height:calc(100dvh - 24px); overflow-y:auto; text-align:center;
     padding:14px 16px; background:linear-gradient(165deg,#4d0a24,#20030f 78%);
@@ -1156,6 +1158,14 @@
         <button onclick="playRules()"><img class="px-icon" data-icon="som" alt="">Ouvir as regras</button>
       </div>
       <div class="mode-card">
+        <div class="mode-art"><img data-icon="chave" alt="Código da sala"><img data-asset="personagens/magico.webp" alt="Mágico"></div>
+        <h3>Entrar com código</h3>
+        <p>Já tem o código da sala? Digite o código e seu nome. Sua carta de profissão aparece revelada no seu celular.</p>
+        <input id="joinCode" placeholder="CÓDIGO" maxlength="4" style="text-transform:uppercase;width:130px">
+        <input id="joinName" placeholder="Seu nome">
+        <button class="gold" onclick="joinRoom()"><img class="px-icon" data-icon="estrela" alt="">Entrar na trupe</button>
+      </div>
+      <div class="mode-card">
         <div class="mode-art"><img data-icon="robo" alt="Robô de circo"><img data-asset="personagens/palhaco.webp" alt="Palhaço"></div>
         <h3>Jogar sozinho contra robôs</h3>
         <p>Teste neste aparelho, sem depender de ninguém. Os robôs jogam, sabotam e compram tesouro igual gente grande.</p>
@@ -1174,14 +1184,6 @@
         <input id="onlineName" placeholder="Seu nome">
         <label class="intro-label"><input type="checkbox" id="onlinePresentation" checked> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
         <button class="gold" onclick="createOnline()"><img class="px-icon" data-icon="circo" alt="">Criar sala online</button>
-      </div>
-      <div class="mode-card">
-        <div class="mode-art"><img data-icon="chave" alt="Código da sala"><img data-asset="personagens/magico.webp" alt="Mágico"></div>
-        <h3>Entrar com código</h3>
-        <p>Já tem o código da sala? Digite o código e seu nome. Sua carta de profissão aparece revelada no seu celular.</p>
-        <input id="joinCode" placeholder="CÓDIGO" maxlength="4" style="text-transform:uppercase;width:130px">
-        <input id="joinName" placeholder="Seu nome">
-        <button class="gold" onclick="joinRoom()"><img class="px-icon" data-icon="estrela" alt="">Entrar na trupe</button>
       </div>
     </div>
   </section>
@@ -2416,8 +2418,7 @@ function render() {
     }
   } else if (S.phase === 'shop') {
     if (myTurn) {
-      controls = `<button onclick="act('burn')">🔥 Queimar os 4 tesouros (${hasProfC(mine, 'malabarista') ? 1 : 2} negociações)</button>` +
-        (hasProfC(mine, 'contorcionista') && !(S.stageIds || []).includes(mine.id) ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
+      controls = (hasProfC(mine, 'contorcionista') && !(S.stageIds || []).includes(mine.id) ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
         (hasProfC(mine, 'rumbeira') ? '<button onclick="rumbeiraBuy()">💃 Comprar tesouro de outro artista</button>' : '') +
         '<button class="gold" onclick="endTurn()">⏭ Encerrar turno</button>';
       hint = S.pendingStageExit
@@ -2668,6 +2669,12 @@ function shopPanelHtml(mine, shopMode) {
     '<button onclick="toggleShop(false)">✖ Fechar loja</button></div>' +
     (S.deckTop ? '<p class="shop-note">👁️ Clarividência: topo da pilha é <b>' + S.deckTop.name + '</b> (' + S.deckTop.price + ' negociações).</p>' : '') +
     '<div class="shop-panel-cards">' + S.shop.map((t, i) => treasureCard(t, 'shop', i, 'mini')).join('') + '</div>' +
+    (shopMode
+      ? '<div class="shop-burn"><button onclick="act(\'burn\')" ' +
+        (mine.negotiation < (hasProfC(mine, 'malabarista') ? 1 : 2) ? 'disabled ' : '') +
+        'aria-label="Queimar os 4 tesouros por ' + (hasProfC(mine, 'malabarista') ? 1 : 2) + ' negociações">' +
+        '🔥 Queimar os 4 tesouros (' + (hasProfC(mine, 'malabarista') ? 1 : 2) + ' ' + icon('moeda') + ')</button></div>'
+      : '') +
     '<p class="shop-note">' + (shopMode
       ? 'Toque numa carta para ampliar e comprar com suas ' + mine.negotiation + ' negociações.'
       : 'Toque numa carta para ampliar e ler tudo. Comprar, só na sua fase de negociação.') + '</p></div>';
@@ -2700,7 +2707,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     </div>`;
   const actionHtml = (controls || hint)
     ? '<div class="action-bar">' + (controls || '') +
-      (hint ? '<p class="wait-note">' + hint + (shopMode && !shopOpen ? ' Toque no ícone <b>Loja</b> ao lado para ver as 4 cartas.' : '') + '</p>' : '') + '</div>'
+      (hint ? '<p class="wait-note">' + hint + (shopMode && !shopOpen ? ' Toque no ícone <b>Loja</b> ao lado para ver as 4 cartas e queimar os tesouros.' : '') + '</p>' : '') + '</div>'
     : '';
   if (diceMode) {
     // Na hora de rolar as cartas somem e os dados tomam o meio da tela;
