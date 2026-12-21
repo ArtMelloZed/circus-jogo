@@ -16,7 +16,7 @@ const PROFESSIONS = [
   { id: 'contorcionista', name: 'Contorcionista', ability: 'Posição Fetal: no camarim, troca cada 2 negociações por 1 de saúde.' },
   { id: 'palhaco', name: 'Palhaço', ability: 'Saída Triunfal: ganha 1 talento ao deixar o picadeiro.' },
   { id: 'mestre-de-cerimonia', name: 'Mestre de Cerimônia', ability: 'Anúncio Duvidoso: dividindo o picadeiro, escolhe sabotar todos ou dobrar o dano em quem está com ele.' },
-  { id: 'trapezista', name: 'Trapezista', ability: 'Salto Ultra Mortal: no picadeiro, um resultado de 6 pontos de sabotagem na rolagem dos dados garante também 6 pontos de talento!' },
+  { id: 'trapezista', name: 'Trapezista', ability: 'Salto Ultra Mortal: no picadeiro, um resultado de seis pontos de sabotagem na rolagem dos dados garante também 6 pontos de talento!' },
   { id: 'ajudante-de-picadeiro', name: 'Ajudante de Picadeiro', ability: 'Montar Estrutura: dividindo o picadeiro, pode curar o outro artista com sua saúde.' },
   { id: 'monga', name: 'Monga', ability: 'Transformação: dano recebido no picadeiro é reduzido em 1.' },
   { id: 'mulher-barbada', name: 'Mulher Barbada', ability: 'Dado Emaranhado: uma vez por rodada, obriga um jogador a refazer um dado.' },

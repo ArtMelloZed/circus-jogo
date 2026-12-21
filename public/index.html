@@ -1333,7 +1333,14 @@ const comSimbolos = texto => String(texto || '')
   .replace(/\bpontos? de negocia(?:ção|ções)\b/gi, icon('moeda'))
   .replace(/(\d+)\s+talentos?\b/gi, '$1 ' + icon('estrela'))
   .replace(/(\d+)\s+negocia(?:ção|ções)\b/gi, '$1 ' + icon('moeda'))
-  .replace(/(\d+)\s+de sabotagem\b/gi, '$1 ' + icon('tomate'));
+  .replace(/(\d+)\s+de sabotagem\b/gi, '$1 ' + icon('tomate'))
+  /* Resultados numericos de dado: 4=moeda, 5=coracao, 6=tomate. */
+  .replace(/\bpor um 6\b/g, 'por um ' + icon('tomate'))
+  .replace(/\bconsiga um 6\b/g, 'consiga um ' + icon('tomate'))
+  .replace(/\bse for 4 ou 5\b/g, 'se for ' + icon('moeda') + ' ou ' + icon('coracao'))
+  .replace(/\bse for 6\b/g, 'se for ' + icon('tomate'))
+  .replace(/\bresultado seja 5\b/g, 'resultado seja ' + icon('coracao'))
+  .replace(/\b1, 2, 3, 4, 5 e 6\b/g, '1, 2, 3, ' + icon('moeda') + ', ' + icon('coracao') + ' e ' + icon('tomate'));
 document.querySelectorAll('[data-icon]').forEach(el => { el.src = asset('icones/' + el.dataset.icon + '.webp'); });
 document.querySelectorAll('[data-asset]').forEach(el => { el.src = asset(el.dataset.asset); });
 const profName = id => id ? ((S ? (S.professions.find(p => p.id === id) || {}).name : id) || id) : 'Aspirante a artista';
