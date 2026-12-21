@@ -72,7 +72,7 @@ const TREASURES = [
   { id:"furo-na-lona", name:"Furo na Lona", price:3, kind:"manter", text:"O público está irritado com as goteiras do circo. Todos os ganhos de ponto de talento recebidos no picadeiro são reduzidos pela metade (arredondar para baixo) enquanto esta carta estiver na mesa. Se um artista no picadeiro conseguir 3 pontos de saúde, ele pode utilizá-los para consertar a lona, descartando esta carta imediatamente." },
   { id:"o-circo-pegou-fogo", name:"O Circo Pegou Fogo!", price:6, kind:"descartar", text:"Parece que o espetáculo vai ter que esperar. Os pontos de talento e saúde de todos os jogadores devem ser reduzidos pela metade (arredondar para baixo. Mínimo de 1 ponto)." },
   { id:"leia-sua-sorte", name:"Leia Sua Sorte!", price:6, kind:"manter", text:"Consiga o seguinte resultado em sua jogada de dados e receba 7 pontos de talento: 1, 2, 3, 4, 5 e 6." },
-  { id:"trailer-em-falso", name:"Trailer em Falso", price:5, kind:"descartar", text:"Ganhe 3 pontos de talento e cause 4 pontos de dano à saúde de todos os jogadores, incluindo você mesmo." },
+  { id:"trailer-em-falso", name:"Trailer em Falso", price:5, kind:"descartar", text:"Ganhe 3 pontos de talento e cause 3 pontos de dano à saúde de todos os jogadores, incluindo você mesmo." },
   { id:"sentidos-agucados", name:"Sentidos Aguçados", price:4, kind:"manter", text:"Ignora sabotagens de apenas 1 ponto." },
   { id:"tem-algum-palhaco-aqui", name:"Tem Algum Palhaço Aqui?", price:6, kind:"manter", text:"Apenas para palhaços. Sempre que você estiver no picadeiro e algum jogador rir por qualquer motivo, receba 1 ponto de talento.", only:"palhaco" },
   { id:"o-coelho-na-cartola", name:"O Coelho na Cartola", price:3, kind:"manter", text:"Apenas para mágicos. Jamais revele seu segredo. Sua carta de segredo não pode ser revelada por outros jogadores enquanto esta carta estiver em sua posse, independente da carta que usem.", only:"magico" },
@@ -269,8 +269,8 @@ function applyTreasure(room, p, t, body) {
         q.hp = Math.max(1, q.hp - lossHp); q.talent = q.talent ? Math.max(1, q.talent - lossT) : 0; } });
       log(room, `🔥 O Circo Pegou Fogo! Talento e saúde de todos pela metade.`); break;
     case 'trailer-em-falso': gainTalent(room, p, 3, inStage(room, p));
-      room.players.forEach(q => { if (!q.out) damage(room, q, 4, 'tesouro'); });
-      log(room, `🎬 Trailer em Falso! ${p.name} ganhou 4 talentos e todos levaram 4 de dano.`); break;
+      room.players.forEach(q => { if (!q.out) damage(room, q, 3, 'tesouro'); });
+      log(room, `🎬 Trailer em Falso! ${p.name} ganhou 3 talentos e todos levaram 3 de dano.`); break;
     case 'farra-no-dia-anterior': room.players.forEach(q => { if (!q.out) damage(room, q, 3, 'tesouro'); });
       log(room, `🥴 Farra no Dia Anterior! Todos de ressaca: -3 de saúde.`); break;
     case 'sugador-de-energia': if (pick) {
