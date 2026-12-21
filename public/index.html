@@ -1351,6 +1351,7 @@ const comSimbolos = texto => String(texto || '')
   .replace(/\bsaúde\b/gi, icon('coracao'))
   .replace(/\bpontos? de sabotagem\b/gi, icon('tomate'))
   .replace(/\bpontos? de negocia(?:ção|ções)\b/gi, icon('moeda'))
+  .replace(/\bpontos? de energia\b/gi, icon('moeda')) /* energia = negociacao (Adriano) */
   .replace(/(\d+)\s+talentos?\b/gi, '$1 ' + icon('estrela'))
   .replace(/(\d+)\s+negocia(?:ção|ções)\b/gi, '$1 ' + icon('moeda'))
   .replace(/(\d+)\s+de sabotagem\b/gi, '$1 ' + icon('tomate'))
