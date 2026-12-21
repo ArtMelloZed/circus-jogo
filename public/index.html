@@ -2394,7 +2394,7 @@ function dieHtml(d, i) {
   const semEfeito = d.v === 5 && noPicadeiro && !ajudanteCurando;
   const curaOutro = d.v === 5 && noPicadeiro && ajudanteCurando;
   const rotulo = DIE_LABELS[d.v] + (semEfeito ? ' (sem efeito no picadeiro)' : curaOutro ? ' (cura o outro artista)' : '');
-  return `<div class="die v${d.v} ${kept ? 'keep' : ''} ${rolling ? 'rolling' : ''} ${semEfeito ? 'sem-efeito' : ''} ${curaOutro ? 'cura-outro' : ''} ${i >= 6 && !d.cancelled ? 'extra' : ''} ${d.cancelled ? 'cancelado' : ''} ${i % 2 ? 'alt' : ''}" style="--delay:${i * 45}ms" role="button" aria-label="Dado ${rotulo}${kept ? ', guardado' : ''}" title="${rotulo}" onclick="toggleKeep(${i})">${kept ? '<span class="kept-badge">🔒 GUARDADO</span>' : ''}<span class="face">${dieFace(d.v, rolling)}${semEfeito ? `<img class="coracao-cinza" src="${asset('icones/coracao.webp')}" alt="" aria-hidden="true" draggable="false">` : ''}</span><small>${d.cancelled ? 'cancelado' : DIE_LABELS[d.v]}</small></div>`;
+  return `<div class="die v${d.v} ${kept ? 'keep' : ''} ${rolling ? 'rolling' : ''} ${semEfeito ? 'sem-efeito' : ''} ${curaOutro ? 'cura-outro' : ''} ${i >= 6 && !d.cancelled ? 'extra' : ''} ${d.cancelled ? 'cancelado' : ''} ${i % 2 ? 'alt' : ''}" style="--delay:${i * 45}ms" role="button" aria-label="Dado ${rotulo}${kept ? ', guardado' : ''}" title="${rotulo}" onclick="toggleKeep(${i})"><span class="face">${dieFace(d.v, rolling)}${semEfeito ? `<img class="coracao-cinza" src="${asset('icones/coracao.webp')}" alt="" aria-hidden="true" draggable="false">` : ''}</span><small>${d.cancelled ? 'cancelado' : DIE_LABELS[d.v]}</small></div>`;
 }
 function trackDiceRoll() {
   const sig = S ? (S.turn + ':' + S.rolls + ':' + S.dice.map(d=>d.v).join(',')) : '';
