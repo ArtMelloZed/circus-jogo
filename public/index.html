@@ -861,6 +861,35 @@
   body.telao #diceBox .dice { justify-content:center; }
   body.telao #diceBox.dice-center .die { width:clamp(92px,14vh,138px); }
   body.telao #diceBox #controls, body.telao #diceBox #hint { max-width:100%; }
+
+  /* Apresentação no telão, do jeito que o Arthur simplificou: sem
+     nome do jogador nem texto, só os botões de próximo/começar e
+     pular, pequenos e discretos no canto esquerdo, fora da cara
+     do boneco. Banner, reações, título e plaquinha somem para não
+     vazar texto atrás. */
+  body.telao.intro-active .banner,
+  body.telao.intro-active #reactionBar,
+  body.telao.intro-active #stageBox > h2,
+  body.telao.intro-active .stage-plaque { display:none !important; }
+  body.telao.intro-active #introBox { top:12px; left:12px; transform:none;
+    width:auto; margin:0; padding:0; text-align:left;
+    background:transparent; border:none; box-shadow:none; }
+  body.telao.intro-active #introBox .intro-kicker,
+  body.telao.intro-active #introBox .intro-title,
+  body.telao.intro-active #introBox .intro-name,
+  body.telao.intro-active #introBox .intro-ability,
+  body.telao.intro-active #introBox .intro-warn,
+  body.telao.intro-active #introBox .intro-dots,
+  body.telao.intro-active #introBox .wait-note { display:none !important; }
+  body.telao.intro-active #introBox .intro-controls {
+    flex-direction:column; align-items:flex-start; gap:6px; }
+  body.telao.intro-active #introBox .intro-controls button {
+    font-size:clamp(13px,1.8vh,16px); padding:6px 12px; margin:0;
+    opacity:.92; box-shadow:0 6px 16px #0009; }
+  /* Personagem inteiro e centrado, cabeça livre. */
+  body.telao.intro-active .stage-artists { align-items:flex-end; }
+  body.telao.intro-active .ring-scene img.pixel-char {
+    max-width:min(520px,92%); max-height:62vh; margin-bottom:14px; }
 </style>
 </head>
 <body>
@@ -1964,10 +1993,11 @@ function render() {
   $('waitMsg').textContent = isSolo() ? 'Partida solo contra robôs: é só começar!' : isOnline()
     ? (isOnlineHost() ? (S.players.length < 2 ? 'Compartilhe o código e aguarde pelo menos mais 1 artista…' : 'Trupe pronta! Você começa quando quiser.') : 'Você entrou! Aguardando quem criou a sala começar…')
     : (isHost() ? (S.players.length < 2 ? 'Aguardando pelo menos 2 artistas…' : 'Trupe pronta!') : 'Aguardando o telão começar o espetáculo…');
-  if (inLobby) { $('introBox').classList.add('hidden'); stopIntroAudio(); return; }
+  if (inLobby) { document.body.classList.remove('intro-active'); $('introBox').classList.add('hidden'); stopIntroAudio(); return; }
 
   const cur = S.players[S.turn];
   if (S.phase === 'intro') { renderIntro(); return; }
+  document.body.classList.remove('intro-active');
   $('introBox').classList.add('hidden'); stopIntroAudio();
   $('diceBox').classList.remove('hidden'); $('shopTitle').classList.remove('hidden');
   $('shop').classList.remove('hidden'); $('logCard').classList.remove('hidden');
@@ -2197,6 +2227,7 @@ function playIntroNarration(p, sig) {
   introAudio.play().catch(() => { if (controller) introTimer = setTimeout(() => introAdvance(sig), 9000); });
 }
 function renderIntro() {
+  document.body.classList.add('intro-active');
   const i = Math.min(S.introIndex || 0, S.players.length - 1);
   const p = S.players[i];
   const host = isHost() || isOnlineHost();
