@@ -2417,7 +2417,11 @@ async function togglePhoneFullscreen() {
   if (S) render();
 }
 function toggleShop(force) {
-  shopOpen = typeof force === 'boolean' ? force : !shopOpen;
+  // Loja abre direto na carta ampliada (com as 4 embaixo p/ trocar).
+  const abrir = typeof force === 'boolean' ? force : !(zoomTreasure && zoomTreasure.source === 'shop');
+  shopOpen = abrir;
+  if (abrir && S && (S.shop || []).length) openTreasureZoom('shop', 0);
+  else closeTreasureZoom();
   if (S) render();
 }
 function focusDice() {
@@ -2678,7 +2682,7 @@ function treasureCard(t, source, i, size) {
 let zoomTreasure = null, zoomSig = '';
 function openTreasureZoom(source, i) { zoomTreasure = { source, index: i }; zoomSig = ''; renderTreasureZoom(); }
 function closeTreasureZoom() {
-  zoomTreasure = null; zoomSig = '';
+  zoomTreasure = null; zoomSig = ''; shopOpen = false;
   const box = $('cardZoom'); if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
 }
 function zoomCardData() {
@@ -2720,6 +2724,7 @@ function renderTreasureZoom() {
       ? `<button class="gold" ${afford ? '' : 'disabled'} onclick="buyTreasureZoom()">${afford
           ? icon('moeda') + 'Comprar por ' + price + ' negociações'
           : '🤝 Faltam ' + (price - mine.negotiation) + ' negociações'}</button>` : ''}
+      ${zoomTreasure.source === 'shop' && canBuy ? `<button onclick="act('burn')" ${mine.negotiation < (hasProfC(mine, 'malabarista') ? 1 : 2) ? 'disabled' : ''}>🔥 Queimar os 4 tesouros (${hasProfC(mine, 'malabarista') ? 1 : 2} ${icon('moeda')})</button>` : ''}
       <button onclick="closeTreasureZoom()">✖ Fechar</button></div>`;
   box.classList.remove('hidden');
 }
