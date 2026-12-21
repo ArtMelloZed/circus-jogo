@@ -371,10 +371,10 @@ function consumeReactionSecret(room, meId, secretId, msg) {
   log(room, msg); narrateCard(room, secretId, 'segredo', 'usado');
 }
 
-function createRoom(mode, presentation, winTalent) {
+function createRoom(mode, presentation) {
   const roomMode = mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage');
-  // Meta de vitoria: padrao 10 estrelas; so o telao (stage) escolhe 10/15/20.
-  const meta = roomMode === 'stage' && [10, 15, 20].includes(Number(winTalent)) ? Number(winTalent) : 10;
+  // Meta de vitoria fixa: 10 estrelas ou ultimo artista saudavel (sem escolha de meta).
+  const meta = 10;
   const room = {
     code: newCode(), hostToken: uid(), mode: roomMode, winTalent: meta, presentation: presentation !== false, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
     turn: 0, turnCount: 0, stageId: null, stageIds: [], complos: [], dice: [], rolls: 0, phase: 'lobby', pending: null, pendingStageExit: null,
@@ -382,7 +382,6 @@ function createRoom(mode, presentation, winTalent) {
     reactions: [], reactionSeq: 0, cardNarrations: [], cardNarrationSeq: 0,
   };
   rooms.set(room.code, room);
-  if (room.mode === 'stage') log(room, `🏆 Meta da partida: vencer com ${room.winTalent} estrelas ou ser o último artista saudável na sala.`);
   log(room, room.mode === 'online' ? '🌐 Sala online criada. Compartilhe o código com a galera, cada um em sua casa!' : room.mode === 'solo' ? '🤖 Partida solo criada: você contra os robôs. Boa sorte!' : '🎪 Sala criada. Aguardando artistas entrarem com o código.');
   return room;
 }
@@ -1038,7 +1037,7 @@ function botStep(room) {
 function handleAction(body) {
   const { type } = body;
   if (type === 'createRoom') {
-    const room = createRoom(body.mode, body.presentation, body.winTalent);
+    const room = createRoom(body.mode, body.presentation);
     if (room.mode === 'solo') {
       const human = joinPlayer(room, body.name);
       room.hostPlayerId = human.id;

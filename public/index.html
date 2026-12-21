@@ -1171,9 +1171,6 @@
         <h3>Telão + celulares</h3>
         <p>O computador do projetor cria a sala e mostra o espetáculo. Cada artista entra pelo próprio celular com o código.</p>
         <label class="intro-label"><input type="checkbox" id="stagePresentation" checked> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
-        <label>Meta de vitória: <select id="stageWinTalent">
-          <option value="10" selected>10 ⭐ (padrão)</option><option value="15">15 ⭐</option><option value="20">20 ⭐</option>
-        </select></label>
         <button class="gold" onclick="createRoom()"><img class="px-icon" data-icon="telao" alt="">Criar sala no telão</button>
         <button onclick="playRules()"><img class="px-icon" data-icon="som" alt="">Ouvir as regras</button>
       </div>
@@ -1533,7 +1530,7 @@ function saveSession() { localStorage.setItem('circus-session', JSON.stringify(s
 
 async function createRoom() {
   try {
-    const d = await api({ type:'createRoom', presentation: $('stagePresentation').checked, winTalent: Number($('stageWinTalent').value) || 10 });
+    const d = await api({ type:'createRoom', presentation: $('stagePresentation').checked });
     session = { code: d.code, hostToken: d.hostToken };
     saveSession(); entered = true; S = d.state; render();
   } catch (e) { showErr(e); }
