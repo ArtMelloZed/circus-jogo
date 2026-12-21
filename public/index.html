@@ -1864,7 +1864,7 @@ function throwTomatoes(count, delay, victimName, attackerName) {
   // Quem esta no picadeiro e sabota os demais: o tomate sai DELE em
   // direcao a tela (cresce e estoura na tela), nao nele.
   const attacker = (attackerName && S) ? S.players.find(p => p.name === attackerName) : null;
-  const fromStage = !!(attacker && (S.stageIds || []).includes(attacker.id));
+  const fromStage = typeof victimName === 'string' && victimName.startsWith('__picadeiro__');
   for (let i = 0; i < n; i++) {
     if (fromStage) throwTomatoFromStage((delay || 0) + i * 150, attackerName, i);
     else throwTomato((delay || 0) + i * 150, victimName, i);
@@ -3239,8 +3239,9 @@ function soundEvents() {
       } else if (top.includes('sabotou') || top.includes('Trinca de 6')) {
         // Tomate voa em arco e estoura na vítima (sem apito): o splat
         // (fx-tomate) e o espanto caem no impacto, a vaia vem depois.
-        const m = top.match(/sabotou (.+?) com (\d+) de dano/);
-        const victimName = (m && m[1] !== 'todos os outros') ? m[1] : null;
+        const m = top.match(/sabotou (?:do picadeiro|do camarim) (.+?) com (\d+) de dano/);
+        const doPicadeiro = top.includes('sabotou do picadeiro');
+        const victimName = doPicadeiro ? '__picadeiro__' : ((m && m[1] !== 'todos os outros') ? m[1] : null);
         const tomatoes = m ? Number(m[2]) : (top.includes('Trinca de 6') ? 3 : 1);
         const ma = top.match(/^💥 (.+?) sabotou /);
         throwTomatoes(tomatoes, d, victimName, ma ? ma[1] : null);

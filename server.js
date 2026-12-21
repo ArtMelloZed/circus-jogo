@@ -676,7 +676,7 @@ function resolveDice(room) {
         log(room, `🎤 Anúncio Duvidoso! ${p.name} dobrou o dano em quem está com ele no palco: ${sab * 2}!`);
       } else {
         room.players.forEach(q => { if (q.id !== p.id && !q.out && (!inStage(room, q) || (hasTreasure(p, 'amigo-da-onca') && hasProf(p, 'domador')))) { sabTargets.push(q.id); const dealt = damage(room, q, sab, 'sabotage', p.id); dealtByTarget[q.id] = dealt; totalSab += dealt; } });
-        log(room, `💥 ${p.name} sabotou todos os outros com ${sab} de dano!`);
+        log(room, `💥 ${p.name} sabotou do picadeiro todos os outros com ${sab} de dano!`);
       }
       room.ctx.lastStageSabotage = { attackerId: p.id, amount: sab, total: totalSab, targets: sabTargets, turnCount: room.turnCount || 0 };
       room.ctx.lastSabotageBy = { playerId: p.id, turnCount: room.turnCount || 0 };
@@ -686,6 +686,7 @@ function resolveDice(room) {
     } else {
       const victim = byId(room, room.stageId);
       if (sab >= 3) {
+        log(room, `💥 ${p.name} sabotou do camarim ${victim.name} com ${sab} de dano!`);
         const dealt = damage(room, victim, sab, 'sabotage', p.id); room.ctx.lastSabotageBy = { playerId: p.id, turnCount: room.turnCount || 0 };
         const effectiveSab = room.ctx.equilibristaSab != null ? room.ctx.equilibristaSab : sab;
         if (victim.out) { if (!p.out) enterStage(room, p); }
@@ -702,7 +703,7 @@ function resolveDice(room) {
         }
       } else {
         const dealt = damage(room, victim, sab, 'sabotage', p.id); room.ctx.lastSabotageBy = { playerId: p.id, turnCount: room.turnCount || 0 };
-        log(room, `💥 ${p.name} sabotou ${victim.name} com ${sab} de dano!`);
+        log(room, `💥 ${p.name} sabotou do camarim ${victim.name} com ${sab} de dano!`);
         if (victim.out) { if (!p.out) enterStage(room, p); }
         else if (dealt > 0) {
           // Regra do Adriano: a opção de sair só aparece quando terminar o
