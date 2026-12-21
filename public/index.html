@@ -1319,12 +1319,21 @@ const $ = id => document.getElementById(id);
 const asset = path => (window.CIRCUS_ASSETS || {})[path] || path;
 const profImg = id => asset('cartas/carta-' + id + '.jpg');
 const icon = (name, cls) => `<img class="px-icon ${cls||''}" src="${asset('icones/' + name + '.webp')}" alt="" aria-hidden="true" draggable="false">`;
+/* Descricoes das cartas: pontos de talento = estrela, sabotagem = tomate,
+   negociacao = moeda (pedido do Adriano, 2026-12-21). */
+const comSimbolos = texto => String(texto || '')
+  .replace(/\bpontos? de talento\b/gi, icon('estrela'))
+  .replace(/\bpontos? de sabotagem\b/gi, icon('tomate'))
+  .replace(/\bpontos? de negocia(?:ção|ções)\b/gi, icon('moeda'))
+  .replace(/(\d+)\s+talentos?\b/gi, '$1 ' + icon('estrela'))
+  .replace(/(\d+)\s+negocia(?:ção|ções)\b/gi, '$1 ' + icon('moeda'))
+  .replace(/(\d+)\s+de sabotagem\b/gi, '$1 ' + icon('tomate'));
 document.querySelectorAll('[data-icon]').forEach(el => { el.src = asset('icones/' + el.dataset.icon + '.webp'); });
 document.querySelectorAll('[data-asset]').forEach(el => { el.src = asset(el.dataset.asset); });
 const profName = id => id ? ((S ? (S.professions.find(p => p.id === id) || {}).name : id) || id) : 'Aspirante a artista';
 const profLabel = p => profName(p.profession) + (p.profession2 ? ' + ' + profName(p.profession2) : '');
 const hasProfC = (p, id) => !!p && (p.profession === id || p.profession2 === id);
-const profAbility = id => (S ? (S.professions.find(p => p.id === id) || {}).ability : '') || '';
+const profAbility = id => comSimbolos((S ? (S.professions.find(p => p.id === id) || {}).ability : '') || '');
 
 /* ===== Segredo guardado (ícone roxinho público) =====
    O estado público já expõe hasSecret por jogador: é só um sim/não,
@@ -2446,7 +2455,7 @@ function render() {
   if (mine && mine.secret) {
     sb.classList.remove('hidden');
     sb.innerHTML = `<h3>🤫 Seu segredo (só você vê)</h3>
-      <div id="secretText" style="filter:blur(8px)"><img src="${asset(mine.secret.img)}" alt="${mine.secret.name}" style="max-width:240px;border-radius:12px"><p><b>${mine.secret.name}</b><br>${mine.secret.text}</p></div>
+      <div id="secretText" style="filter:blur(8px)"><img src="${asset(mine.secret.img)}" alt="${mine.secret.name}" style="max-width:240px;border-radius:12px"><p><b>${mine.secret.name}</b><br>${comSimbolos(mine.secret.text)}</p></div>
       <button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button>
       <button class="gold" onclick="useSecret()">🤫 Usar segredo</button>
       ${mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar para provocar</button>'}`;
@@ -2472,7 +2481,7 @@ function treasureCard(t, source, i, size) {
   </div>`;
   return `<div class="tcard ${size || ''}"${click} aria-label="Carta de tesouro ${t.name}">
     <div class="tcard-title">${t.name}</div>
-    <div class="tcard-text">${t.text || ''}</div>
+    <div class="tcard-text">${comSimbolos(t.text)}</div>
     <div class="tcard-foot">CIRCUS</div>
   </div>`;
 }
@@ -2728,8 +2737,8 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   const reactionNow = S.reaction && S.reaction.playerId !== mine.id && (
     (mine.secret && mine.secret.id === 'oops' && S.reaction.kind === 'secret') ||
     (mine.secret && mine.secret.id === 'pura-desonestidade' && S.reaction.kind !== 'secret'));
-  if (mine.secret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
-  if (mine.extraSecret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + mine.extraSecret.text + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
+  if (mine.secret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + comSimbolos(mine.secret.text) + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
+  if (mine.extraSecret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + comSimbolos(mine.extraSecret.text) + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
   (mine.treasures || []).forEach((t, ti) => { if (t.kind === 'manter' && t.active) hand.push({ treasure:t, treasureIndex:ti }); }); // DESCARTAR: usou, sumiu da mão
   const detail = selectedHand >= 0 && selectedHand < 100 && hand[selectedHand] && hand[selectedHand].detail
     ? '<div class="shop-backdrop" onclick="closeHandDetail()"></div><div class="hand-detail-sheet" role="dialog" aria-label="Carta selecionada">' +
