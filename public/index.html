@@ -2298,7 +2298,7 @@ function focusDice() {
   if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   // Alem de levar ate os dados, ja faz a rolagem (respeitando os guardados).
   const mine = me();
-  if (mine && S && S.currentId === mine.id && S.phase === 'roll' && S.rolls < (S.maxRolls || 3)) rollDice();
+  if (mine && S && S.currentId === mine.id && S.phase === 'roll' && S.rolls < (mine.maxRolls || 3)) rollDice();
 }
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement) {
