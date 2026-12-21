@@ -2286,7 +2286,10 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   }
   // Mão de cartas: segredo + tesouros que possui (+ loja na fase de negociação)
   const hand = [];
-  if (mine.secret) hand.push({ icon:'🤫', title:'Segredo', detail:'<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
+  const reactionNow = S.reaction && S.reaction.playerId !== mine.id && (
+    (mine.secret && mine.secret.id === 'oops' && S.reaction.kind === 'secret') ||
+    (mine.secret && mine.secret.id === 'pura-desonestidade' && S.reaction.kind !== 'secret'));
+  if (mine.secret) hand.push({ icon:'🤫', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
   if (mine.extraSecret) hand.push({ icon:'🗄️', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + mine.extraSecret.text + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
   (mine.treasures || []).forEach((t, ti) => hand.push({ treasure:t, treasureIndex:ti }));
   /* Loja sempre visível no celular, desde o começo da partida e mesmo
