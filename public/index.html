@@ -2758,6 +2758,14 @@ function useTreasureZoom() {
   act('useTreasure', { index: i, ...extra });
 }
 function refreshTreasureZoom() { if (zoomTreasure) renderTreasureZoom(); }
+function openProfZoom(profId) {
+  const box = $('cardZoom'); if (!box || !profId) return;
+  zoomTreasure = null; zoomSig = '';
+  box.innerHTML = '<img src="' + profImg(profId) + '" alt="' + profName(profId) + '" style="max-width:min(92vw,430px);max-height:78dvh;object-fit:contain">' +
+    '<div class="zoom-note">' + profName(profId) + ' — ' + profAbility(profId) + '</div>' +
+    '<div class="zoom-actions"><button onclick="closeTreasureZoom()">✖ Fechar</button></div>';
+  box.classList.remove('hidden');
+}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTreasureZoom(); });
 
 function selectHand(i) { selectedHand = selectedHand === i ? -1 : i; render(); }
@@ -2896,8 +2904,8 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     ${trupeStripHtml(mine)}`;
   const mainCardHtml = `
     <div class="main-card">
-      <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}">
-      ${mine.profession2 ? '<img src="' + profImg(mine.profession2) + '" alt="' + profName(mine.profession2) + '">' : ''}
+      <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}" onclick="openProfZoom('${mine.profession}')" title="Toque para ampliar">
+      ${mine.profession2 ? '<img src="' + profImg(mine.profession2) + '" alt="' + profName(mine.profession2) + '" onclick="openProfZoom(\'' + mine.profession2 + '\')" title="Toque para ampliar">' : ''}
       <h2>${mine.name}${secretBadge(mine, true)}${manterBadges(mine)} • ${profLabel(mine)}</h2>
       <div class="where-line">${(S.stageId === mine.id || (S.stageIds || []).includes(mine.id)) ? 'Você está NO PICADEIRO' : '🪑 Você está no camarim'}${mine.out ? ' • fora do espetáculo' : ''}</div>
       <div class="hpwrap"><div>${icon('coracao')}Vida ${mine.hp}/10</div><div class="bar"><i style="width:${mine.hp * 10}%"></i></div></div>
