@@ -97,7 +97,7 @@ const TREASURES = [
   { id:"conduzindo-o-espetaculo", name:"Conduzindo o Espetáculo", price:3, kind:"manter", text:"Apenas para mestres de cerimônia. Um mestre de cerimônia com esta carta pode trocar 3 pontos de negociação por 1 ponto de talento.", only:"mestre-de-cerimonia" },
   { id:"disfarce-apropriado", name:"Disfarce Apropriado", price:3, kind:"manter", text:"Apenas para ajudantes de picadeiro. Um ajudante de picadeiro com esta carta pode comprar uma carta de segredo por 3 pontos de negociação.", only:"ajudante-de-picadeiro" },
   { id:"de-olhos-vendados", name:"De Olhos Vendados", price:3, kind:"manter", text:"Apenas para domadores. Um domador com esta carta pode trocar 2 pontos de saúde por 1 ponto de talento.", only:"domador" },
-  { id:"medo-de-palhaco", name:"Medo de Palhaço", price:4, kind:"manter", text:"Nenhum palhaço pode sabotar você enquanto tiver esta carta. Se você for um palhaço, você se torna imune a sabotagens." },
+  { id:"medo-de-palhaco", name:"Medo de Palhaço", price:4, kind:"manter", text:"Escolha outro jogador para desenvolver uma fobia a palhaços. Enquanto houver um palhaço no jogo, este personagem poderá lançar apenas um máximo de 5 dados por tentativa, independente de possuir dados extras ou não." },
   { id:"ultra-secreto", name:"Ultra Secreto", price:5, kind:"manter", text:"Permite que você tenha uma carta de segredo extra." },
   { id:"nao-me-escondam-nada", name:"Não Me Escondam Nada!", price:4, kind:"manter", text:"Você pode revelar a carta de segredo de outro jogador a qualquer momento, mesmo que ele possua a carta O Coelho na Cartola." },
   { id:"troca-troca", name:"Troca-Troca", price:6, kind:"descartar", text:"Todos devem trocar sua carta de profissão, começando por você, em sentido horário." },
@@ -156,6 +156,10 @@ function extraDice(p) { return (hasTreasure(p, 'treinado-em-soleil') ? 1 : 0) + 
 function diceCountFor(room, p) {
   let n = 6 + extraDice(p);
   if (inStage(room, p) && room.players.some(q => hasTreasure(q, 'beto-carrero'))) n -= 1;
+  // Medo de Palhaço: alvo da carta lanca no maximo 5 dados enquanto
+  // houver um palhaco no jogo, independente de dados extras.
+  const comFobia = room.players.some(q => (q.treasures || []).some(x => x.id === 'medo-de-palhaco' && x.active && x.targetId === p.id));
+  if (comFobia && room.players.some(q => !q.out && hasProf(q, 'palhaco'))) n = Math.min(n, 5);
   return Math.max(1, n);
 }
 function maxRolls(p) { return hasProf(p, 'malabarista') && hasTreasure(p, 'dados-para-o-ar') ? 4 : 3; }
@@ -196,7 +200,7 @@ function drawExtraSecret(room, p) {
   }
   drawSecret(room, p); // sem espaço: troca, como nas regras de 1 segredo
 }
-const TARGET_TREASURES = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido'];
+const TARGET_TREASURES = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','medo-de-palhaco'];
 function validateTreasurePlay(room, p, t, body) {
   if (['voluntario-combinado','familia-chinesa-surreal','reviravolta-inesperada'].includes(t.id) && (inStage(room, p) || !room.stageIds.length))
     throw new Error('Número conjunto: precisa haver outro artista no picadeiro e você no camarim.');
@@ -289,6 +293,11 @@ function applyTreasure(room, p, t, body) {
     case 'o-preco-do-segredo': drawExtraSecret(room, p);
       log(room, `🤫 ${p.name} comprou uma carta de segredo.`); break;
     case 'nao-me-escondam-nada': revealSecretOf(room, p, pick, true); break;
+    case 'medo-de-palhaco': {
+      const minha = (p.treasures || []).filter(x => x.id === 'medo-de-palhaco' && x.active).pop();
+      if (minha && pick) minha.targetId = pick.id;
+      log(room, `🤡 Medo de Palhaço! ${pick ? pick.name : 'Alguém'} desenvolveu fobia a palhaços: enquanto houver um palhaço no jogo, lança no máximo 5 dados.`);
+      break; }
     case 'beto-carrero': log(room, `🤠 Beto Carrero na mesa! Quem estiver no picadeiro rolará um dado a menos a partir da próxima rolagem.`); break;
     case 'furo-na-lona': log(room, `🪡 Furo na Lona na mesa! Ganhos de talento no picadeiro valem metade até consertarem a lona.`); break;
     default: break; // cartas MANTER passivas: efeito vale enquanto estiverem ativas na mão
@@ -427,9 +436,6 @@ function damage(room, p, amount, source, attackerId) {
   const attacker = attackerId ? byId(room, attackerId) : null;
   if (source === 'sabotage') {
     if (hasTreasure(p, 'sentidos-agucados') && amount === 1) { log(room, `👁️ Sentidos Aguçados: ${p.name} ignorou a sabotagem de 1 ponto.`); return 0; }
-    if (hasTreasure(p, 'medo-de-palhaco') && (hasProf(p, 'palhaco') || (attacker && hasProf(attacker, 'palhaco')))) {
-      log(room, `🤡 Medo de Palhaço: ${p.name} não foi sabotado.`); return 0;
-    }
   }
   // Transformação da Monga: QUALQUER dano recebido no picadeiro é reduzido
   // em 1 (Queen Kong soma a resistência acumulada), não só sabotagem.

@@ -2564,7 +2564,7 @@ function renderTreasureZoom() {
       <button onclick="closeTreasureZoom()">✖ Fechar</button></div>`;
   box.classList.remove('hidden');
 }
-const TREASURE_TARGET = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','nao-me-escondam-nada'];
+const TREASURE_TARGET = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','nao-me-escondam-nada','medo-de-palhaco'];
 function pickTarget(title) {
   const mine = me();
   const others = (S ? S.players : []).filter(p => !mine || p.id !== mine.id);
