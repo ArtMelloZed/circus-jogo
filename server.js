@@ -308,6 +308,9 @@ function applyTreasure(room, p, t, body) {
       if (minha && pick) minha.targetId = pick.id;
       log(room, `🤡 Medo de Palhaço! ${pick ? pick.name : 'Alguém'} desenvolveu fobia a palhaços: enquanto houver um palhaço no jogo, lança no máximo 5 dados.`);
       break; }
+    case 'tem-algum-palhaco-aqui':
+      log(room, `🤡 Tem Algum Palhaço Aqui? Atenção, plateia: se alguém rir na vida real enquanto ${p.name} estiver no picadeiro, essa pessoa deve mandar a reação de risada 😂 no jogo — e o palhaço ganha 1 talento!`);
+      break;
     case 'beto-carrero': log(room, `🤠 Beto Carrero na mesa! Quem estiver no picadeiro rolará um dado a menos a partir da próxima rolagem.`); break;
     case 'furo-na-lona': log(room, `🪡 Furo na Lona na mesa! Ganhos de talento no picadeiro valem metade até consertarem a lona.`); break;
     default: break; // cartas MANTER passivas: efeito vale enquanto estiverem ativas na mão
@@ -565,6 +568,8 @@ function enterStage(room, p) {
   room.stageId = room.stageIds[0]; gainTalent(room, p, 1, true); p.stageTurns = 0; p.queenResist = 0; st(p).stageEntries += 1;
   room.ctx.lastEnter = { playerId: p.id, turnCount: room.turnCount || 0 };
   log(room, `🎪 ${p.name} entrou no picadeiro: +1 talento.`);
+  if (hasProf(p, 'palhaco') && hasTreasure(p, 'tem-algum-palhaco-aqui'))
+    log(room, `🤡 Tem Algum Palhaço Aqui? Se alguém rir na vida real, mande a reação de risada 😂 no jogo: ${p.name} ganha 1 talento!`);
   if (room.cagarTrap === p.id) room.cagarTrap = null;
   if (room.cagarTrap && room.cagarTrap !== p.id && !inStage(room, byId(room, room.cagarTrap))) {
     const owner = byId(room, room.cagarTrap); room.cagarTrap = null;
