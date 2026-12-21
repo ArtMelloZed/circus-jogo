@@ -1171,6 +1171,9 @@
         <h3>Telão + celulares</h3>
         <p>O computador do projetor cria a sala e mostra o espetáculo. Cada artista entra pelo próprio celular com o código.</p>
         <label class="intro-label"><input type="checkbox" id="stagePresentation" checked> <img class="px-icon" data-icon="microfone" alt="">Apresentação dos artistas antes da partida</label>
+        <label>Meta de vitória: <select id="stageWinTalent">
+          <option value="10" selected>10 ⭐ (padrão)</option><option value="15">15 ⭐</option><option value="20">20 ⭐</option>
+        </select></label>
         <button class="gold" onclick="createRoom()"><img class="px-icon" data-icon="telao" alt="">Criar sala no telão</button>
         <button onclick="playRules()"><img class="px-icon" data-icon="som" alt="">Ouvir as regras</button>
       </div>
@@ -1255,7 +1258,7 @@
       <p><b>Modos:</b> telão + celulares no mesmo lugar, <b>online, cada um em sua casa</b> — quem cria compartilha o código e todos veem o tabuleiro no próprio aparelho — ou <b>sozinho contra robôs</b>, pra testar sem depender de ninguém.</p>
       <p><b>Som:</b> no modo <b>telão/projetor</b>, a narração e os sons do público saem <b>só no telão</b>; o barulho dos dados sai no telão e também no celular de quem está girando. No <b>online</b> e no <b>sozinho contra robôs</b>, a narração e os sons saem <b>no aparelho de cada jogador</b>. Em todos os modos, o botão de som de cada aparelho manda no som dele.</p>
       <p><b>Plateia e sua vez:</b> quando chega a sua vez, o celular mostra um aviso bem grande e vibra. A qualquer momento, toque nos botões de reação da plateia para reagir como plateia: a reação aparece flutuando na tela de todo mundo, sem custo. No fim, <b>Jogar de novo</b> começa a revanche na hora com a mesma trupe.</p>
-      <p><b>Objetivo:</b> completar 10 pontos de talento ou ser o último artista saudável (ativo, com pontos de coração) na sala. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
+      <p><b>Objetivo:</b> completar <span id="rulesWinTalent">10</span> pontos de talento ou ser o último artista saudável (ativo, com pontos de coração) na sala. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
       <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
       <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
       <p><b>Picadeiro:</b> a primeira pessoa da ordem de turno já começa obrigatoriamente no picadeiro; toda entrada dá 1 talento. <b>Sempre tem alguém no picadeiro</b> e ninguém sai por vontade própria. No picadeiro, você sabota todos os outros com os 6s (1 de dano cada), mas também pode ser sabotado por todos. Se quem está no camarim tirar 6 e o artista do picadeiro <b>perder saúde</b>, a opção de sair só aparece <b>quando terminar o turno de quem sabotou</b>: aí o artista decide ficar ou voltar ao camarim — e, se sair, <b>quem sabotou entra obrigatoriamente no lugar dele</b>. Quem está no camarim e tira <b>trinca de 6</b> obriga quem está no picadeiro a se retirar e entra no lugar.</p>
@@ -1431,7 +1434,7 @@ function sidePlayerHtml(p, i) {
     </div>
     <div class="side-stats">
       <span class="stat">${icon('coracao')}<span data-side-stat="hp">${p.hp}/10</span></span>
-      <span class="stat">${icon('estrela')}<span data-side-stat="talent">${p.talent}/10</span></span>
+      <span class="stat">${icon('estrela')}<span data-side-stat="talent">${p.talent}/${S.winTalent || 10}</span></span>
       <span class="stat">${icon('moeda')}<span data-side-stat="negotiation">${p.negotiation}</span></span>
     </div>
   </div>`;
@@ -1462,7 +1465,7 @@ function updateSideRails() {
     const badge = el.querySelector('[data-side-badge]');
     if (badge) badge.textContent = inRing ? '★ NO PICADEIRO' : (p.out ? 'fora do espetáculo' : '');
     const set = (key, val) => { const n = el.querySelector('[data-side-stat="' + key + '"]'); if (n) n.textContent = val; };
-    set('hp', p.hp + '/10'); set('talent', p.talent + '/10'); set('negotiation', p.negotiation);
+    set('hp', p.hp + '/10'); set('talent', p.talent + '/' + (S.winTalent || 10)); set('negotiation', p.negotiation);
   });
 }
 
@@ -1474,7 +1477,7 @@ function stageSceneHtml(stagePlayers, closed) {
              <h3>${p.name}<span data-secret-slot>${secretBadge(p)}</span><span data-manter-slot>${manterBadges(p)}</span></h3>
              <div class="stage-prof">${profLabel(p)}</div>
              <div class="stage-ability">${profAbility(p.profession)}${p.profession2 ? '<br>' + profAbility(p.profession2) : ''}</div>
-             <div class="stage-stats"><span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/10</span></div>
+             <div class="stage-stats"><span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/${S.winTalent || 10}</span></div>
            </div>
          </div>`).join('')}</div>`
     : '<p class="ring-empty">' + icon('circo','lg') + 'Picadeiro vazio<br>Quem tirar 6 entra e ganha 1 talento.</p>';
@@ -1502,7 +1505,7 @@ function renderStage(stagePlayers) {
       stageStatsSig = statsSig;
       stagePlayers.forEach(p => {
         const el = box.querySelector(`.stage-plaque[data-player="${p.id}"] .stage-stats`);
-        if (el) el.innerHTML = `<span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/10</span>`;
+        if (el) el.innerHTML = `<span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/${S.winTalent || 10}</span>`;
         const slot = box.querySelector(`.stage-plaque[data-player="${p.id}"] [data-secret-slot]`);
         if (slot) slot.innerHTML = secretBadge(p);
         const mslot = box.querySelector(`.stage-plaque[data-player="${p.id}"] [data-manter-slot]`);
@@ -1530,7 +1533,7 @@ function saveSession() { localStorage.setItem('circus-session', JSON.stringify(s
 
 async function createRoom() {
   try {
-    const d = await api({ type:'createRoom', presentation: $('stagePresentation').checked });
+    const d = await api({ type:'createRoom', presentation: $('stagePresentation').checked, winTalent: Number($('stageWinTalent').value) || 10 });
     session = { code: d.code, hostToken: d.hostToken };
     saveSession(); entered = true; S = d.state; render();
   } catch (e) { showErr(e); }
@@ -2447,7 +2450,7 @@ function playerCard(p, i) {
     ${inRing || !p.profession ? pixelArt(p.profession || 'ajudante-de-picadeiro') : `<img src="${profImg(p.profession)}" alt="${profName(p.profession)}">`}
     <h3>${turn ? '▶ ' : ''}${p.name}${secretBadge(p)}</h3><div>${profLabel(p)}${inRing ? ' • NO PICADEIRO' : ' • camarim'}</div>
     <div>${icon('coracao')}Saúde ${p.hp}/10</div><div class="bar"><i style="width:${p.hp * 10}%"></i></div>
-    <div>${icon('estrela')}Talento ${p.talent}/10 • ${icon('moeda')}Negociação ${p.negotiation}</div><div class="bar t"><i style="width:${Math.min(100, p.talent * 10)}%"></i></div>
+    <div>${icon('estrela')}Talento ${p.talent}/${S.winTalent || 10} • ${icon('moeda')}Negociação ${p.negotiation}</div><div class="bar t"><i style="width:${Math.min(100, p.talent * 100 / (S.winTalent || 10))}%"></i></div>
     <div class="secret-line">${hasSecretPublic(p) ? (p.secretRevealed && p.secret ? 'Segredo revelado: ' + p.secret.name : 'Carta de segredo guardada') : ''}</div>
   </div>`;
 }
@@ -2503,6 +2506,7 @@ function trackDiceRoll() {
 
 function render() {
   if (!S) return;
+  const rwt = $('rulesWinTalent'); if (rwt) rwt.textContent = S.winTalent || 10;
   document.body.classList.toggle('telao', isTelao());
   document.body.classList.toggle('has-player', !!me());
   document.body.classList.toggle('in-game', !!S.started);
@@ -2914,7 +2918,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
       <h2>${mine.name}${secretBadge(mine, true)}${manterBadges(mine)} • ${profLabel(mine)}</h2>
       <div class="where-line">${(S.stageId === mine.id || (S.stageIds || []).includes(mine.id)) ? 'Você está NO PICADEIRO' : '🪑 Você está no camarim'}${mine.out ? ' • fora do espetáculo' : ''}</div>
       <div class="hpwrap"><div>${icon('coracao')}Vida ${mine.hp}/10</div><div class="bar"><i style="width:${mine.hp * 10}%"></i></div></div>
-      <div class="chips"><span class="chip">${icon('estrela')}Talento ${mine.talent}/10</span><span class="chip">${icon('moeda')}Negociação ${mine.negotiation}</span></div>
+      <div class="chips"><span class="chip">${icon('estrela')}Talento ${mine.talent}/${S.winTalent || 10}</span><span class="chip">${icon('moeda')}Negociação ${mine.negotiation}</span></div>
     </div>`;
   const actionHtml = (controls || hint)
     ? '<div class="action-bar">' + (controls || '') +

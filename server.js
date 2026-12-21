@@ -48,6 +48,8 @@ const SECRETS = [
   { id:'maldade-reversa', name:'Maldade Reversa', text:'Revele quando um artista no picadeiro sabotar os demais: some o dano total, divida pela metade (arredondar para cima) e retire de quem tentou sabotar.' },
 ];
 const secretById = id => SECRETS.find(x => x.id === id) || null;
+const secretView = (room, id) => { const c = secretById(id); if (!c) return null;
+  return id === 'ainda-nao' ? { ...c, text: c.text.replace('10 talentos', (room.winTalent || 10) + ' talentos') } : { ...c }; };
 
 // As 51 cartas de tesouro oficiais (baralho completo do Adriano), com custo impresso na carta.
 const TREASURES = [
@@ -369,14 +371,18 @@ function consumeReactionSecret(room, meId, secretId, msg) {
   log(room, msg); narrateCard(room, secretId, 'segredo', 'usado');
 }
 
-function createRoom(mode, presentation) {
+function createRoom(mode, presentation, winTalent) {
+  const roomMode = mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage');
+  // Meta de vitoria: padrao 10 estrelas; so o telao (stage) escolhe 10/15/20.
+  const meta = roomMode === 'stage' && [10, 15, 20].includes(Number(winTalent)) ? Number(winTalent) : 10;
   const room = {
-    code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage'), presentation: presentation !== false, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
+    code: newCode(), hostToken: uid(), mode: roomMode, winTalent: meta, presentation: presentation !== false, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
     turn: 0, turnCount: 0, stageId: null, stageIds: [], complos: [], dice: [], rolls: 0, phase: 'lobby', pending: null, pendingStageExit: null,
     shop: [], deck: shuffle([...TREASURES]), domadorUsed: false, log: [], secretDeck: shuffle(SECRETS.map(x => x.id)), secretDiscard: [], ctx: {}, cagarTrap: null,
     reactions: [], reactionSeq: 0, cardNarrations: [], cardNarrationSeq: 0,
   };
   rooms.set(room.code, room);
+  if (room.mode === 'stage') log(room, `🏆 Meta da partida: vencer com ${room.winTalent} estrelas ou ser o último artista saudável na sala.`);
   log(room, room.mode === 'online' ? '🌐 Sala online criada. Compartilhe o código com a galera, cada um em sua casa!' : room.mode === 'solo' ? '🤖 Partida solo criada: você contra os robôs. Boa sorte!' : '🎪 Sala criada. Aguardando artistas entrarem com o código.');
   return room;
 }
@@ -510,7 +516,7 @@ function damage(room, p, amount, source, attackerId) {
 }
 
 function checkEnd(room) {
-  const rich = room.players.find(p => p.talent >= 10);
+  const rich = room.players.find(p => p.talent >= (room.winTalent || 10));
   if (rich) {
     const holder = room.players.find(p => p.id !== rich.id && !p.out && (p.secret === 'ainda-nao' || p.extraSecret === 'ainda-nao'));
     if (holder) {
@@ -520,7 +526,7 @@ function checkEnd(room) {
     }
   }
   const alive = room.players.filter(p => !p.out);
-  const w = room.players.find(p => p.talent >= 10) || (room.started && alive.length === 1 ? alive[0] : null);
+  const w = room.players.find(p => p.talent >= (room.winTalent || 10)) || (room.started && alive.length === 1 ? alive[0] : null);
   if (w && !room.finished) {
     room.finished = true; room.winnerId = w.id; room.phase = 'finished';
     log(room, `🏆 ${w.name} venceu o espetáculo!`);
@@ -723,7 +729,7 @@ function resolveDice(room) {
 
 function publicState(room, viewer) {
   return {
-    code: room.code, mode: room.mode, presentation: !!room.presentation, introIndex: room.introIndex, hostPlayerId: room.hostPlayerId, started: room.started, finished: room.finished, winnerId: room.winnerId,
+    code: room.code, mode: room.mode, winTalent: room.winTalent || 10, presentation: !!room.presentation, introIndex: room.introIndex, hostPlayerId: room.hostPlayerId, started: room.started, finished: room.finished, winnerId: room.winnerId,
     turn: room.turn, turnCount: room.turnCount || 0, stageId: room.stageId, dice: room.dice, rolls: room.rolls, phase: room.phase, diceCount: room.players[room.turn] ? diceCountFor(room, room.players[room.turn]) : 6,
     reactions: room.reactions || [], cardNarrations: room.cardNarrations || [], cardNarrationSeq: room.cardNarrationSeq || 0,
     pending: room.pending, pendingStageExit: room.pendingStageExit || null, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
@@ -735,8 +741,8 @@ function publicState(room, viewer) {
     players: room.players.map(p => ({
       id: p.id, name: p.name, isBot: !!p.isBot, profession: p.profession, profession2: p.profession2 || null, hp: p.hp, talent: p.talent,
       negotiation: p.negotiation, out: p.out, hasSecret: !!p.secret, secretRevealed: p.secretRevealed || segredoVirado(room, p),
-      secret: ((viewer && viewer.id === p.id) || p.secretRevealed || segredoVirado(room, p)) && p.secret ? { ...secretById(p.secret), img: 'segredos/segredo-' + p.secret + '.jpg' } : null,
-      extraSecret: ((viewer && viewer.id === p.id) || segredoVirado(room, p)) && p.extraSecret ? { ...secretById(p.extraSecret), img: 'segredos/segredo-' + p.extraSecret + '.jpg' } : null,
+      secret: ((viewer && viewer.id === p.id) || p.secretRevealed || segredoVirado(room, p)) && p.secret ? { ...secretView(room, p.secret), img: 'segredos/segredo-' + p.secret + '.jpg' } : null,
+      extraSecret: ((viewer && viewer.id === p.id) || segredoVirado(room, p)) && p.extraSecret ? { ...secretView(room, p.extraSecret), img: 'segredos/segredo-' + p.extraSecret + '.jpg' } : null,
       maxRolls: maxRolls(p), barbadaUsed: !!p.barbadaUsed,
       treasures: viewer && viewer.id === p.id ? (p.treasures || []) : [],
       activeTreasures: (p.treasures || []).map((t, ti) => ({ index: ti, id: t.id, name: t.name, text: t.text, price: t.price, kind: t.kind, img: t.img, active: !!t.active })).filter(t => t.active && t.kind === 'manter'),
@@ -1005,7 +1011,7 @@ function botStep(room) {
     const p = byId(room, room.pending.playerId);
     if (!p || !p.isBot || p.out) return;
     if (room.pending.type === 'stageChoice') {
-      const wantSecret = !p.secret && p.talent < 9 && Math.random() < 0.65; // com 9/10, pega o +1 que vence
+      const wantSecret = !p.secret && p.talent < (room.winTalent || 10) - 1 && Math.random() < 0.65; // a 1 da meta, pega o +1 que vence
       actAs(room, p, 'stageChoice', { choice: wantSecret ? 'secret' : 'talent' });
     } else if (room.pending.type === 'victimChoice' || room.pending.type === 'magicoChoice') {
       const dmg = room.pending.damage || 1;
@@ -1032,7 +1038,7 @@ function botStep(room) {
 function handleAction(body) {
   const { type } = body;
   if (type === 'createRoom') {
-    const room = createRoom(body.mode, body.presentation);
+    const room = createRoom(body.mode, body.presentation, body.winTalent);
     if (room.mode === 'solo') {
       const human = joinPlayer(room, body.name);
       room.hostPlayerId = human.id;
