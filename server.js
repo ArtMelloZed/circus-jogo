@@ -29,7 +29,7 @@ const SECRETS = [
   { id:'a-verdadeira-sabotagem', name:'A Verdadeira Sabotagem', text:'Revele ao receber dano: os pontos que seriam subtraídos da sua saúde são subtraídos da saúde de quem tentou sabotar você. Descarte após o uso.' },
   { id:'masoquista', name:'Masoquista', text:'Revele ao receber dano: os pontos que seriam subtraídos da sua saúde são adicionados como cura.' },
   { id:'carta-explosiva', name:'Carta Explosiva', text:'Quando alguém tentar revelar ou destruir esta carta, quem fez isso perde 4 de saúde e este segredo é descartado. (Automática)' },
-  { id:'a-fenix', name:'A Fênix', text:'Ao atingir 0 de saúde, revele: recupere TODOS os pontos de saúde e perca 5 talentos. (Automática)' },
+  { id:'a-fenix', name:'A Fênix', text:'Ao atingir 0 de saúde, revele: recupere TODOS os pontos de saúde e perca 3 talentos. (Automática)' },
   { id:'se-eu-fosse-voce', name:'Se Eu Fosse Você...', text:'Quando alguém tentar revelar ou destruir esta carta, troque todas as suas cartas com as dele. Talento e saúde continuam os mesmos.' },
   { id:'dado-viciado', name:'Dado Viciado', text:'Revele após a rolagem de qualquer jogador: escolha um resultado fixo e incontestável para dois dados e descarte.' },
   { id:'exibido', name:'Exibido(a)!', text:'Se permanecer no picadeiro por 2 turnos, no início do segundo receba 2 talentos e troque esta carta pela próxima da pilha de segredos.' },
@@ -71,8 +71,8 @@ const TREASURES = [
   { id:"caiu-na-quina", name:"Caiu na Quina!", price:4, kind:"manter", text:"Permite que o jogador escolha um dado para ser rolado novamente por outro jogador. Caso o resultado seja 5, esta carta deve ser descartada. Pode ser usada uma vez por turno." },
   { id:"furo-na-lona", name:"Furo na Lona", price:3, kind:"manter", text:"O público está irritado com as goteiras do circo. Todos os ganhos de ponto de talento recebidos no picadeiro são reduzidos pela metade (arredondar para baixo) enquanto esta carta estiver na mesa. Se um artista no picadeiro conseguir 3 pontos de saúde, ele pode utilizá-los para consertar a lona, descartando esta carta imediatamente." },
   { id:"o-circo-pegou-fogo", name:"O Circo Pegou Fogo!", price:6, kind:"descartar", text:"Parece que o espetáculo vai ter que esperar. Os pontos de talento e saúde de todos os jogadores devem ser reduzidos pela metade (arredondar para baixo. Mínimo de 1 ponto)." },
-  { id:"leia-sua-sorte", name:"Leia Sua Sorte!", price:6, kind:"manter", text:"Consiga o seguinte resultado em sua jogada de dados e receba 9 pontos de talento: 1, 2, 3, 4, 5 e 6." },
-  { id:"trailer-em-falso", name:"Trailer em Falso", price:5, kind:"descartar", text:"Ganhe 4 pontos de talento e cause 4 pontos de dano à saúde de todos os jogadores, incluindo você mesmo." },
+  { id:"leia-sua-sorte", name:"Leia Sua Sorte!", price:6, kind:"manter", text:"Consiga o seguinte resultado em sua jogada de dados e receba 7 pontos de talento: 1, 2, 3, 4, 5 e 6." },
+  { id:"trailer-em-falso", name:"Trailer em Falso", price:5, kind:"descartar", text:"Ganhe 3 pontos de talento e cause 4 pontos de dano à saúde de todos os jogadores, incluindo você mesmo." },
   { id:"sentidos-agucados", name:"Sentidos Aguçados", price:4, kind:"manter", text:"Ignora sabotagens de apenas 1 ponto." },
   { id:"tem-algum-palhaco-aqui", name:"Tem Algum Palhaço Aqui?", price:6, kind:"manter", text:"Apenas para palhaços. Sempre que você estiver no picadeiro e algum jogador rir por qualquer motivo, receba 1 ponto de talento.", only:"palhaco" },
   { id:"o-coelho-na-cartola", name:"O Coelho na Cartola", price:3, kind:"manter", text:"Apenas para mágicos. Jamais revele seu segredo. Sua carta de segredo não pode ser revelada por outros jogadores enquanto esta carta estiver em sua posse, independente da carta que usem.", only:"magico" },
@@ -268,7 +268,7 @@ function applyTreasure(room, p, t, body) {
         const lossT = q.talent - Math.floor(q.talent / 2);
         q.hp = Math.max(1, q.hp - lossHp); q.talent = q.talent ? Math.max(1, q.talent - lossT) : 0; } });
       log(room, `🔥 O Circo Pegou Fogo! Talento e saúde de todos pela metade.`); break;
-    case 'trailer-em-falso': gainTalent(room, p, 4, inStage(room, p));
+    case 'trailer-em-falso': gainTalent(room, p, 3, inStage(room, p));
       room.players.forEach(q => { if (!q.out) damage(room, q, 4, 'tesouro'); });
       log(room, `🎬 Trailer em Falso! ${p.name} ganhou 4 talentos e todos levaram 4 de dano.`); break;
     case 'farra-no-dia-anterior': room.players.forEach(q => { if (!q.out) damage(room, q, 3, 'tesouro'); });
@@ -488,8 +488,8 @@ function damage(room, p, amount, source, attackerId) {
   if (p.hp <= 0) {
     if (p.secret === 'a-fenix' || p.extraSecret === 'a-fenix') {
       if (p.secret === 'a-fenix') discardSecret(room, p); else { room.secretDiscard.push(p.extraSecret); p.extraSecret = null; }
-      p.hp = 10; loseTalent(room, p, 5);
-      log(room, `🔥 A Fênix! ${p.name} renasceu com a saúde cheia e perdeu 5 talentos.`); narrateCard(room, 'a-fenix', 'segredo', 'automatico');
+      p.hp = 10; loseTalent(room, p, 3);
+      log(room, `🔥 A Fênix! ${p.name} renasceu com a saúde cheia e perdeu 3 talentos.`); narrateCard(room, 'a-fenix', 'segredo', 'automatico');
       return amount;
     }
     if (hasProf(p, 'cigana') && !p.ciganaUsed) {
@@ -629,7 +629,7 @@ function resolveDice(room) {
     if (extra > 0) { sab += extra; log(room, `🥸 Disfarce Apropriado! ${p.name} somou ${extra} de dano extra à sabotagem.`); }
   }
   if (hasTreasure(p, 'leia-sua-sorte') && [1,2,3,4,5,6].every(v => count(v) >= 1)) {
-    gainTalent(room, p, 9, inStage(room, p)); log(room, `🔮 Leia Sua Sorte! ${p.name} tirou 1, 2, 3, 4, 5 e 6: +9 talentos!`);
+    gainTalent(room, p, 7, inStage(room, p)); log(room, `🔮 Leia Sua Sorte! ${p.name} tirou 1, 2, 3, 4, 5 e 6: +7 talentos!`);
   }
   room.phase = 'shop';
   if (sab > 0) {
@@ -1094,10 +1094,9 @@ function handleAction(body) {
     closeReaction(room);
     if (!room.pending || room.pending.type !== 'stageChoice' || room.pending.playerId !== me.id) throw new Error('Não é sua escolha agora.');
     if (body.choice === 'secret') {
-      gainTalent(room, me, 1, true);
       drawExtraSecret(room, me); // com Ultra Secreto, guarda o segundo sem trocar o primeiro
-      log(room, `🤫 ${me.name} pegou +1 talento e uma carta de segredo.`);
-    } else { const g = gainTalent(room, me, 2, true); log(room, `⭐ ${me.name} brilhou no palco: +${g} talentos.`); }
+      log(room, `🤫 ${me.name} pegou uma carta de segredo.`);
+    } else { const g = gainTalent(room, me, 1, true); log(room, `⭐ ${me.name} brilhou no palco: +${g} talento.`); }
     room.pending = null; room.phase = 'roll';
     checkEnd(room);
   } else if (type === 'roll') {
