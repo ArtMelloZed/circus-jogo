@@ -1113,7 +1113,7 @@ function handleAction(body) {
       // (X vermelho na tela) e fora de qualquer efeito.
       room.dice.forEach((d, i) => { d.cancelled = i >= alvo; if (d.cancelled) keep[i] = false; });
       // Dado Viciado é fixo e incontestável: nem rerolagem muda o resultado.
-      room.dice = room.dice.map((d, i) => (d.locked || keep[i]) ? { v: d.v, keep: true, locked: !!d.locked, cancelled: !!d.cancelled } : { v: 1 + Math.floor(Math.random() * 6), keep: false, cancelled: !!d.cancelled });
+      room.dice = room.dice.map((d, i) => (d.locked || keep[i] || d.cancelled) ? { v: d.v, keep: !!keep[i], locked: !!d.locked, cancelled: !!d.cancelled } : { v: 1 + Math.floor(Math.random() * 6), keep: false, cancelled: false });
     }
     log(room, `🎲 ${me.name} rolou (${room.rolls}/${maxRolls(me)}): ${room.dice.map(d => d.v).join(' · ')}`);
   } else if (type === 'domador') {

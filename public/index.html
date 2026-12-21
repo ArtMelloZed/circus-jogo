@@ -428,7 +428,10 @@
   /* ===== Ícones pixel art + tela inicial ilustrada + apresentação alinhada ===== */
   /* Dado sem efeito (ex.: coracao/descansar com o artista no picadeiro):
      cinza e apagado, indicando que vale rerrolar. */
-  .die.sem-efeito .face, .die.sem-efeito small { filter:grayscale(1); opacity:.5; }
+  .die.sem-efeito small { opacity:.55; }
+  .die .coracao-cinza { position:absolute; left:50%; top:50%; width:58%; height:58%;
+    transform:translate(-50%,-50%); object-fit:contain; filter:grayscale(1);
+    pointer-events:none; }
   /* Ajudante de Picadeiro dividindo o picadeiro: o coracao cura o OUTRO
      artista, nao ele mesmo -> coracao rosa em vez de vermelho. */
   .die.cura-outro .face { filter:hue-rotate(-18deg) saturate(.55) brightness(1.45); }
@@ -436,7 +439,7 @@
   .die.extra .face { filter:hue-rotate(85deg) saturate(1.15); }
   /* Dado cancelado (um a menos): cinza com X vermelho, sem efeito. */
   .die.cancelado .face, .die.cancelado small { filter:grayscale(1); opacity:.55; }
-  .die.cancelado .face { position:relative; }
+  .die .face { position:relative; display:block; }
   .die.cancelado .face::after { content:'✕'; position:absolute; inset:0; display:flex;
     align-items:center; justify-content:center; color:#e01e1e; font-weight:900;
     font-size:clamp(44px,9vw,76px); text-shadow:0 2px 6px #000c; pointer-events:none; }
@@ -2335,7 +2338,7 @@ function dieFace(v, rolling) {
 }
 function dieHtml(d, i) {
   const kept = !!keep[i];
-  const rolling = diceRolling && !kept;
+  const rolling = diceRolling && !kept && !d.cancelled;
   // No picadeiro nao descansa: o coracao (5) nao surte efeito e fica cinza,
   // exceto o Ajudante de Picadeiro dividindo o picadeiro (Montar Estrutura
   // cura o outro artista com esses dados).
@@ -2345,7 +2348,7 @@ function dieHtml(d, i) {
   const semEfeito = d.v === 5 && noPicadeiro && !ajudanteCurando;
   const curaOutro = d.v === 5 && noPicadeiro && ajudanteCurando;
   const rotulo = DIE_LABELS[d.v] + (semEfeito ? ' (sem efeito no picadeiro)' : curaOutro ? ' (cura o outro artista)' : '');
-  return `<div class="die v${d.v} ${kept ? 'keep' : ''} ${rolling ? 'rolling' : ''} ${semEfeito ? 'sem-efeito' : ''} ${curaOutro ? 'cura-outro' : ''} ${i >= 6 && !d.cancelled ? 'extra' : ''} ${d.cancelled ? 'cancelado' : ''} ${i % 2 ? 'alt' : ''}" style="--delay:${i * 45}ms" role="button" aria-label="Dado ${rotulo}${kept ? ', guardado' : ''}" title="${rotulo}" onclick="toggleKeep(${i})">${kept ? '<span class="kept-badge">🔒 GUARDADO</span>' : ''}<span class="face">${dieFace(d.v, rolling)}</span><small>${d.cancelled ? 'cancelado' : DIE_LABELS[d.v]}</small></div>`;
+  return `<div class="die v${d.v} ${kept ? 'keep' : ''} ${rolling ? 'rolling' : ''} ${semEfeito ? 'sem-efeito' : ''} ${curaOutro ? 'cura-outro' : ''} ${i >= 6 && !d.cancelled ? 'extra' : ''} ${d.cancelled ? 'cancelado' : ''} ${i % 2 ? 'alt' : ''}" style="--delay:${i * 45}ms" role="button" aria-label="Dado ${rotulo}${kept ? ', guardado' : ''}" title="${rotulo}" onclick="toggleKeep(${i})">${kept ? '<span class="kept-badge">🔒 GUARDADO</span>' : ''}<span class="face">${dieFace(d.v, rolling)}${semEfeito ? `<img class="coracao-cinza" src="${asset('icones/coracao.webp')}" alt="" aria-hidden="true" draggable="false">` : ''}</span><small>${d.cancelled ? 'cancelado' : DIE_LABELS[d.v]}</small></div>`;
 }
 function trackDiceRoll() {
   const sig = S ? (S.turn + ':' + S.rolls + ':' + S.dice.map(d=>d.v).join(',')) : '';
