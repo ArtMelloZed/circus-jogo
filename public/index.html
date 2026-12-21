@@ -2508,7 +2508,7 @@ function render() {
     $('secretBox').classList.add('hidden');
     $('players').innerHTML = S.players.map(playerCard).join('');
     $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
-    $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
+    $('log').innerHTML = S.log.map(l => '<div>' + comSimbolos(l) + '</div>').join('');
     $('gameHostControls').innerHTML = (isOnlineHost() ? '<button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
     soundEvents(); cardNarrationEvents(); return;
   }
@@ -2529,7 +2529,7 @@ function render() {
 
   $('players').innerHTML = S.players.map(playerCard).join('');
   $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
-  $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
+  $('log').innerHTML = S.log.map(l => '<div>' + comSimbolos(l) + '</div>').join('');
   soundEvents(); cardNarrationEvents();
   $('gameHostControls').innerHTML = (isHost()
     ? '<button onclick="toggleProjector()"><img class="px-icon" data-icon="telao" alt="">Modo projetor</button><button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
