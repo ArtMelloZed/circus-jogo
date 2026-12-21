@@ -575,7 +575,7 @@ function leaveStage(room, p, noBonus) {
 function resolveDice(room) {
   const p = current(room);
   room.ctx.resolvingDice = true;
-  const count = v => room.dice.filter(d => d.v === v).length;
+  const count = v => room.dice.filter(d => !d.cancelled && d.v === v).length;
   // Rede de Segurança antes de resolver: o dado extra conta para tudo
   // (trinca, negociação, cura, Leia Sua Sorte e sabotagem).
   if (count(6) === 5 && inStage(room, p) && hasProf(p, 'trapezista') && hasTreasure(p, 'rede-de-seguranca')) {
@@ -805,7 +805,7 @@ function botSecretReaction(room) {
   return false;
 }
 function botKeepDice(room, bot) {
-  const count = v => room.dice.filter(d => d.v === v).length;
+  const count = v => room.dice.filter(d => !d.cancelled && d.v === v).length;
   const stageEmpty = room.stageId === null, mine = inStage(room, bot);
   return room.dice.map(d => {
     const c = count(d.v);
@@ -821,7 +821,7 @@ function botKeepDice(room, bot) {
 }
 function botRollStep(room, bot) {
   if (!room.dice.length) { actAs(room, bot, 'roll'); return; }
-  const count = v => room.dice.filter(d => d.v === v).length;
+  const count = v => room.dice.filter(d => !d.cancelled && d.v === v).length;
   const rollsLeft = room.rolls < maxRolls(bot);
   // Dado Viciado: garante a entrada/sabotagem quando as rolagens acabaram
   if (!rollsLeft && bot.secret === 'dado-viciado' && count(6) === 0 && (room.stageId === null || inStage(room, bot))) {
@@ -1094,7 +1094,8 @@ function handleAction(body) {
     if (room.rolls >= maxRolls(me)) throw new Error('Você já rolou todas as vezes deste turno.');
     room.rolls += 1;
     if (!room.dice.length) {
-      room.dice = Array.from({ length: diceCountFor(room, me) }, () => ({ v: 1 + Math.floor(Math.random() * 6), keep: false }));
+      const alvo0 = diceCountFor(room, me);
+      room.dice = Array.from({ length: Math.max(6, alvo0) }, (_, i) => ({ v: 1 + Math.floor(Math.random() * 6), keep: false, cancelled: i >= alvo0 }));
     }
     else {
       const keep = Array.isArray(body.keep) ? body.keep : [];
@@ -1103,19 +1104,16 @@ function handleAction(body) {
       // Justo): ajusta a rolagem atual para a quantidade correta antes
       // de rerrolar. Ao diminuir, retira primeiro os dados nao guardados.
       const alvo = diceCountFor(room, me);
-      while (room.dice.length > alvo) {
-        let idx = -1;
-        for (let i = room.dice.length - 1; i >= 0; i--) {
-          if (!keep[i] && !room.dice[i].locked) { idx = i; break; }
-        }
-        if (idx < 0) idx = room.dice.length - 1;
-        room.dice.splice(idx, 1); keep.splice(idx, 1);
-      }
-      while (room.dice.length < alvo) {
+      const totalVisivel = Math.max(6, alvo);
+      while (room.dice.length > totalVisivel) { room.dice.pop(); keep.pop(); }
+      while (room.dice.length < totalVisivel) {
         room.dice.push({ v: 1 + Math.floor(Math.random() * 6), keep: false });
       }
+      // Dados alem da quantidade permitida ficam visiveis, cancelados
+      // (X vermelho na tela) e fora de qualquer efeito.
+      room.dice.forEach((d, i) => { d.cancelled = i >= alvo; if (d.cancelled) keep[i] = false; });
       // Dado Viciado é fixo e incontestável: nem rerolagem muda o resultado.
-      room.dice = room.dice.map((d, i) => (d.locked || keep[i]) ? { v: d.v, keep: true, locked: !!d.locked } : { v: 1 + Math.floor(Math.random() * 6), keep: false });
+      room.dice = room.dice.map((d, i) => (d.locked || keep[i]) ? { v: d.v, keep: true, locked: !!d.locked, cancelled: !!d.cancelled } : { v: 1 + Math.floor(Math.random() * 6), keep: false, cancelled: !!d.cancelled });
     }
     log(room, `🎲 ${me.name} rolou (${room.rolls}/${maxRolls(me)}): ${room.dice.map(d => d.v).join(' · ')}`);
   } else if (type === 'domador') {
