@@ -259,6 +259,35 @@ function newCode() {
 }
 function log(room, msg) { room.log.unshift(msg); room.log = room.log.slice(0, 60); room.logSeq = (room.logSeq || 0) + 1; }
 
+/* Janela de reação (Oops! / Pura Desonestidade): antes de um segredo ou
+   tesouro aplicar o efeito, guardamos uma foto do estado da partida.
+   Se alguém reagir antes da próxima ação que muda o jogo, restauramos a
+   foto — o efeito é desfeito de verdade — e só então a carta de reação
+   resolve (descarta o segredo cancelado / rouba o tesouro). */
+function snapshotRoom(room) {
+  return JSON.parse(JSON.stringify({
+    players: room.players, turn: room.turn, turnCount: room.turnCount, stageId: room.stageId, stageIds: room.stageIds,
+    complos: room.complos, dice: room.dice, rolls: room.rolls, phase: room.phase, pending: room.pending,
+    pendingStageExit: room.pendingStageExit, pendingMagico: room.pendingMagico || null, domadorUsed: room.domadorUsed,
+    shop: room.shop, deck: room.deck, secretDeck: room.secretDeck, secretDiscard: room.secretDiscard,
+    ctx: room.ctx, cagarTrap: room.cagarTrap, finished: room.finished, winnerId: room.winnerId, introIndex: room.introIndex,
+  }));
+}
+function restoreRoom(room, snap) { Object.assign(room, JSON.parse(JSON.stringify(snap))); }
+function closeReaction(room) { if (room.ctx) room.ctx.reaction = null; }
+function discardSecretById(room, p, id) {
+  if (!p) return;
+  if (p.secret === id) discardSecret(room, p);
+  else if (p.extraSecret === id) { room.secretDiscard.push(p.extraSecret); p.extraSecret = null; }
+}
+function consumeReactionSecret(room, meId, secretId, msg) {
+  const me = byId(room, meId);
+  if (me) { st(me).secretsUsed += 1; discardSecretById(room, me, secretId); }
+  room.ctx.reaction = null;
+  room.ctx.lastSecretUsed = { playerId: meId, secretId, turnCount: room.turnCount || 0 };
+  log(room, msg);
+}
+
 function createRoom(mode, presentation) {
   const room = {
     code: newCode(), hostToken: uid(), mode: mode === 'online' ? 'online' : (mode === 'solo' ? 'solo' : 'stage'), presentation: presentation !== false, introIndex: null, hostPlayerId: null, players: [], started: false, finished: false, winnerId: null,
@@ -521,6 +550,7 @@ function publicState(room, viewer) {
     turn: room.turn, turnCount: room.turnCount || 0, stageId: room.stageId, dice: room.dice, rolls: room.rolls, phase: room.phase,
     reactions: room.reactions || [],
     pending: room.pending, pendingStageExit: room.pendingStageExit || null, domadorUsed: room.domadorUsed, secretDeckCount: room.secretDeck.length,
+    reaction: room.ctx && room.ctx.reaction ? { kind: room.ctx.reaction.kind, playerId: room.ctx.reaction.playerId, secretId: room.ctx.reaction.secretId || null, treasureName: room.ctx.reaction.treasureName || null } : null,
     shop: room.shop.map(t => ({ id: t.id, name: t.name, price: t.price, text: t.text, kind: t.kind, only: t.only || null, img: treasureImg(t) })), stageIds: room.stageIds,
     deckTop: (viewer && hasProf(viewer, 'cigana') && hasTreasure(viewer, 'clarividencia-conveniente') && room.deck.length)
       ? (() => { const t = room.deck[room.deck.length - 1]; return { id: t.id, name: t.name, price: t.price, text: t.text, kind: t.kind, only: t.only || null, img: treasureImg(t) }; })() : null,
@@ -602,7 +632,7 @@ function actAs(room, bot, type, extra) {
 }
 function botCtxSig(room) {
   const c = room.ctx || {};
-  return JSON.stringify([c.lastDamage, c.lastHeal, c.lastBuy, c.lastBurn, c.lastStageSabotage, c.lastSecretUsed, c.lastEnter]);
+  return JSON.stringify([c.lastDamage, c.lastHeal, c.lastBuy, c.lastBurn, c.lastStageSabotage, c.lastSecretUsed, c.lastEnter, c.reaction && [c.reaction.kind, c.reaction.playerId, c.reaction.turnCount]]);
 }
 function botNeedsStep(room) {
   if (!room || room.mode !== 'solo' || !room.started || room.finished || room.phase === 'intro') return false;
@@ -638,16 +668,13 @@ function botSecretReaction(room) {
       if (id === 'esta-tudo-bem' && ctx.lastHeal && ctx.lastHeal.playerId === bot.id && bot.hp < 10) { actAs(room, bot, 'useSecret'); return true; }
       if (id === 'golpe-traicoeiro' && ctx.lastHeal && ctx.lastHeal.amount === 3 && ctx.lastHeal.playerId !== bot.id) { actAs(room, bot, 'useSecret'); return true; }
       if (id === 'maldade-reversa' && ctx.lastStageSabotage && ctx.lastStageSabotage.attackerId !== bot.id) { actAs(room, bot, 'useSecret'); return true; }
-      if ((id === 'obrigado-e-volte-sempre' || id === 'pura-desonestidade') && ctx.lastBuy && ctx.lastBuy.buyerId !== bot.id && Math.random() < 0.85) { actAs(room, bot, 'useSecret'); return true; }
+      if ((id === 'obrigado-e-volte-sempre' || id === 'pura-desonestidade') && ((ctx.lastBuy && ctx.lastBuy.buyerId !== bot.id) || (id === 'pura-desonestidade' && ctx.reaction && ctx.reaction.kind === 'treasure-use' && ctx.reaction.playerId !== bot.id)) && Math.random() < 0.85) { actAs(room, bot, 'useSecret'); return true; }
       if (id === 'queima-de-estoque' && ctx.lastBurn && ctx.lastBurn.byId !== bot.id) {
         const idx = ctx.lastBurn.shop.findIndex(t => bot.negotiation >= Math.ceil(t.price / 2));
         if (idx >= 0) { actAs(room, bot, 'useSecret', { index: idx }); return true; }
       }
       if (id === 'a-usurpadora' && ctx.lastEnter && ctx.lastEnter.playerId !== bot.id && !inStage(room, bot) && bot.hp >= 4 && room.stageId) { actAs(room, bot, 'useSecret'); return true; }
-      if (id === 'oops' && ctx.lastSecretUsed && ctx.lastSecretUsed.playerId !== bot.id) {
-        const other = byId(room, ctx.lastSecretUsed.playerId);
-        if (other && other.secret) { actAs(room, bot, 'useSecret'); return true; }
-      }
+      if (id === 'oops' && ctx.reaction && ctx.reaction.kind === 'secret' && ctx.reaction.playerId !== bot.id) { actAs(room, bot, 'useSecret'); return true; }
     } catch (e) { /* gatilho já passou: segue o jogo */ }
   }
   return false;
@@ -738,7 +765,6 @@ function botShopStep(room, bot) {
   for (let i = 0; i < cards.length; i++) {
     const c = cards[i]; if (!c.active) continue;
     try {
-      if (c.id === 'tem-algum-palhaco-aqui' && inStage(room, bot)) { actAs(room, bot, 'useTreasure', { index: i }); return; }
       if (c.id === 'humanamente-impossivel' && bot.negotiation >= 3) { actAs(room, bot, 'useTreasure', { index: i }); return; }
       if (c.id === 'conduzindo-o-espetaculo' && bot.negotiation >= 7) { actAs(room, bot, 'useTreasure', { index: i }); return; }
       if (c.id === 'de-olhos-vendados' && bot.hp >= 8 && bot.talent >= 12) { actAs(room, bot, 'useTreasure', { index: i }); return; }
@@ -906,6 +932,20 @@ function handleAction(body) {
     who._lastReactAt = now; if (me) st(me).reactions += 1;
     room.reactionSeq = (room.reactionSeq || 0) + 1;
     room.reactions = [...(room.reactions || []), { id: room.reactionSeq, kind: body.kind, emoji: kinds[body.kind], name: who.name, at: now }].slice(-12);
+    // Tem Algum Palhaço Aqui? é automática: jogador riu (reação 😂) e o
+    // Palhaço está no picadeiro com a carta ativa, ele ganha 1 talento.
+    // Teto de 1 por turno por Palhaço pra risada não virar fazenda de talento.
+    if (body.kind === 'risada' && me && room.started && !room.finished) {
+      room.players.forEach(q => {
+        if (q.id !== me.id && !q.out && hasProf(q, 'palhaco') && hasTreasure(q, 'tem-algum-palhaco-aqui') && inStage(room, q)
+          && room.ctx.palhacoLaughTurn !== (room.turnCount || 0) + ':' + q.id) {
+          room.ctx.palhacoLaughTurn = (room.turnCount || 0) + ':' + q.id;
+          const g = gainTalent(room, q, 1, true);
+          log(room, `🤡 ${me.name} riu! Tem Algum Palhaço Aqui? ${q.name} ganhou +${g} talento no picadeiro.`);
+        }
+      });
+      checkEnd(room);
+    }
     return { state: publicState(room, me) };
   }
 
@@ -914,6 +954,7 @@ function handleAction(body) {
   const myTurn = p && p.id === me.id;
 
   if (type === 'stageChoice') {
+    closeReaction(room);
     if (!room.pending || room.pending.type !== 'stageChoice' || room.pending.playerId !== me.id) throw new Error('Não é sua escolha agora.');
     if (body.choice === 'secret') {
       gainTalent(room, me, 1, true);
@@ -923,6 +964,7 @@ function handleAction(body) {
     room.pending = null; room.phase = 'roll';
     checkEnd(room);
   } else if (type === 'roll') {
+    closeReaction(room);
     if (!myTurn || room.phase !== 'roll') throw new Error('Não é sua vez de rolar.');
     if (room.rolls >= maxRolls(me)) throw new Error('Você já rolou todas as vezes deste turno.');
     room.rolls += 1;
@@ -937,16 +979,19 @@ function handleAction(body) {
     }
     log(room, `🎲 ${me.name} rolou (${room.rolls}/${maxRolls(me)}): ${room.dice.map(d => d.v).join(' · ')}`);
   } else if (type === 'domador') {
+    closeReaction(room);
     if (!myTurn || room.phase !== 'roll' || !hasProf(me, 'domador') || room.domadorUsed || !room.dice.length) throw new Error('Habilidade indisponível agora.');
     const i = Number(body.index);
     if (!(i >= 0 && i < room.dice.length)) throw new Error('Dado inválido.');
     room.dice[i] = { v: 6, keep: true }; room.domadorUsed = true;
     log(room, `🦁 ${me.name} soltou os leões: um dado virou 6!`);
   } else if (type === 'confirm') {
+    closeReaction(room);
     if (!myTurn || room.phase !== 'roll' || !room.dice.length) throw new Error('Role os dados primeiro.');
     room.ctx.mestreChoice = body.mestreChoice === 'dobro' ? 'dobro' : 'todos';
     resolveDice(room);
   } else if (type === 'barbada') {
+    closeReaction(room);
     if (!hasProf(me, 'mulher-barbada') || me.barbadaUsed) throw new Error('Dado Emaranhado indisponível: uma vez por rodada.');
     if (room.phase !== 'roll' || !room.dice.length || myTurn) throw new Error('Use durante a rolagem de outro jogador.');
     const i = Number(body.index);
@@ -955,6 +1000,7 @@ function handleAction(body) {
     room.dice[i] = { v: 1 + Math.floor(Math.random() * 6), keep: false };
     log(room, `🧔 Dado Emaranhado! ${me.name} obrigou ${p.name} a refazer um dado: caiu ${room.dice[i].v}.`);
   } else if (type === 'victimChoice') {
+    closeReaction(room);
     if (!room.pending || !['victimChoice','magicoChoice'].includes(room.pending.type) || room.pending.playerId !== me.id) throw new Error('Não é sua decisão agora.');
     if (room.pending.type === 'magicoChoice' && body.choice === 'leave') throw new Error('Dividindo o picadeiro, o Mágico só pode ficar ou desaparecer.');
     const attacker = byId(room, room.pending.attackerId);
@@ -992,19 +1038,23 @@ function handleAction(body) {
     if (t.only && !hasProf(me, t.only)) throw new Error(`Esta carta é apenas para ${profName(t.only)}.`);
     if (['voluntario-combinado','familia-chinesa-surreal','reviravolta-inesperada'].includes(t.id) && (inStage(room, me) || !room.stageIds.length)) throw new Error('Número conjunto: precisa haver outro artista no picadeiro e você no camarim.');
     if (['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido'].includes(t.id) && !room.players.some(q => q.id !== me.id && !q.out)) throw new Error('Não há outro artista para usar esta carta.');
+    const buySnap = snapshotRoom(room);
     me.negotiation -= t.price; st(me).treasuresBought += 1; st(me).treasureSpent += t.price;
     log(room, `🛒 ${me.name} comprou ${t.name} por ${t.price} negociações.`); room.ctx.lastBuy = { buyerId: me.id, name: t.name, text: t.text, price: t.price, turnCount: room.turnCount || 0 };
     (me.treasures = me.treasures || []).push({ id: t.id, name: t.name, text: t.text, price: t.price, kind: t.kind, img: treasureImg(t), active: t.kind === 'manter' });
     applyTreasure(room, me, t, body);
     room.shop.splice(Number(body.index), 1); refillShop(room);
+    room.ctx.reaction = { kind: 'treasure-buy', playerId: me.id, treasureId: t.id, treasureName: t.name, turnCount: room.turnCount || 0, snap: buySnap };
     checkEnd(room);
   } else if (type === 'burn') {
+    closeReaction(room);
     if (!myTurn || room.phase !== 'shop') throw new Error('Só na sua fase de negociação.');
     const cost = hasProf(me, 'malabarista') ? 1 : 2;
     if (me.negotiation < cost) throw new Error('Negociação insuficiente.');
     me.negotiation -= cost; room.ctx.lastBurn = { byId: me.id, turnCount: room.turnCount || 0, shop: room.shop.map(t => ({ id: t.id, name: t.name, price: t.price, text: t.text, kind: t.kind, img: treasureImg(t) })) }; room.shop = []; refillShop(room);
     log(room, `🔥 ${me.name} queimou os tesouros da mesa por ${cost} negociação.`);
   } else if (type === 'contorcionista') {
+    closeReaction(room);
     if (!myTurn || room.phase !== 'shop' || !hasProf(me, 'contorcionista') || inStage(room, me)) throw new Error('Habilidade indisponível agora.');
     if (me.negotiation < 2) throw new Error('Precisa de 2 negociações.');
     me.negotiation -= 2; heal(room, me, 1, 'profession');
@@ -1014,7 +1064,9 @@ function handleAction(body) {
   } else if (type === 'revealSecret') {
     if (me.out) throw new Error('Você já saiu do espetáculo.');
     if (!me.secret) throw new Error('Você não tem segredo.');
+    const revealSnap = snapshotRoom(room);
     me.secretRevealed = true; room.ctx.lastSecretUsed = { playerId: me.id, secretId: me.secret, turnCount: room.turnCount || 0 };
+    room.ctx.reaction = { kind: 'secret', playerId: me.id, secretId: me.secret, turnCount: room.turnCount || 0, snap: revealSnap };
     log(room, `🤫 ${me.name} revelou o segredo para provocar: ${secretById(me.secret).name}`);
   } else if (type === 'useSecret') {
     if (me.out) throw new Error('Você já saiu do espetáculo.');
@@ -1022,7 +1074,11 @@ function handleAction(body) {
     if (!me.secret) throw new Error('Você não tem segredo.');
     const id = me.secret, ctx = room.ctx || {};
     const target = body.targetId ? byId(room, body.targetId) : null;
-    const consume = msg => { st(me).secretsUsed += 1; discardSecret(room, me); log(room, msg); room.ctx.lastSecretUsed = { playerId: me.id, secretId: id, turnCount: room.turnCount || 0 }; };
+    // Foto antes do efeito: se outro jogador tiver Oops!, ele desfaz tudo.
+    // Só vira janela de reação quando o efeito realmente acontece (consume).
+    const secretSnap = snapshotRoom(room);
+    const consume = msg => { st(me).secretsUsed += 1; discardSecret(room, me); log(room, msg); room.ctx.lastSecretUsed = { playerId: me.id, secretId: id, turnCount: room.turnCount || 0 };
+      if (!['oops','pura-desonestidade','obrigado-e-volte-sempre'].includes(id)) room.ctx.reaction = { kind: 'secret', playerId: me.id, secretId: id, turnCount: room.turnCount || 0, snap: secretSnap }; };
     if (id === 'a-verdadeira-sabotagem') {
       if (!ctx.lastDamage || ctx.lastDamage.turnCount !== (room.turnCount || 0) || ctx.lastDamage.victimId !== me.id || !ctx.lastDamage.attackerId) throw new Error('Use ao receber dano de sabotagem.');
       const atk = byId(room, ctx.lastDamage.attackerId), amt = ctx.lastDamage.amount;
@@ -1050,18 +1106,40 @@ function handleAction(body) {
       consume(`🥊 Abordagem Agressiva! ${me.name} somou +2 à sabotagem.`);
       (ctx.lastStageSabotage.targets || []).forEach(tid => { const q = byId(room, tid); if (q && !q.out) damage(room, q, 2, 'sabotage', me.id); });
     } else if (id === 'oops') {
-      const last = ctx.lastSecretUsed;
-      if (!last || last.turnCount !== (room.turnCount || 0) || last.playerId === me.id) throw new Error('Use quando outro jogador revelar/usar um segredo.');
-      const other = byId(room, last.playerId);
-      if (other && other.secret) discardSecret(room, other);
-      consume(`🙊 Oops! ${me.name} cancelou o segredo de ${other ? other.name : 'outro artista'} (efeito já aplicado não é desfeito).`);
-    } else if (id === 'pura-desonestidade' || id === 'obrigado-e-volte-sempre') {
-      if (!ctx.lastBuy || ctx.lastBuy.turnCount !== (room.turnCount || 0) || ctx.lastBuy.buyerId === me.id) throw new Error('Use quando outro jogador comprar/usar um tesouro.');
+      const r = ctx.reaction;
+      if (!r || r.kind !== 'secret' || r.turnCount !== (room.turnCount || 0) || r.playerId === me.id) throw new Error('Use logo que outro jogador revelar/usar um segredo, antes de o jogo andar.');
+      const otherName = (byId(room, r.playerId) || {}).name || 'outro artista';
+      const cancelledName = secretById(r.secretId) ? secretById(r.secretId).name : 'segredo';
+      restoreRoom(room, r.snap); // desfaz o efeito já aplicado
+      discardSecretById(room, byId(room, r.playerId), r.secretId); // segredo cancelado é descartado
+      consumeReactionSecret(room, me.id, 'oops', `🙊 Oops! ${me.name} cancelou ${cancelledName} de ${otherName}: o efeito foi desfeito e as duas cartas foram descartadas.`);
+    } else if (id === 'pura-desonestidade') {
+      const r = ctx.reaction;
+      if (!r || !['treasure-buy','treasure-use'].includes(r.kind) || r.turnCount !== (room.turnCount || 0) || r.playerId === me.id) throw new Error('Use logo que outro jogador comprar/usar um tesouro, antes de o jogo andar.');
+      const ownerName = (byId(room, r.playerId) || {}).name || 'outro artista';
+      restoreRoom(room, r.snap); // desfaz o efeito já aplicado
+      const meNow = byId(room, me.id);
+      let stolen = null;
+      if (r.kind === 'treasure-buy') {
+        const idx = room.shop.findIndex(t => t.id === r.treasureId);
+        if (idx >= 0) { const t = room.shop.splice(idx, 1)[0];
+          stolen = { id: t.id, name: t.name, text: t.text, price: t.price, kind: t.kind, img: treasureImg(t), active: t.kind === 'manter' };
+          refillShop(room); }
+      } else {
+        const owner = byId(room, r.playerId);
+        const idx = owner ? (owner.treasures || []).map(t => t.id).lastIndexOf(r.treasureId) : -1;
+        if (idx >= 0) stolen = owner.treasures.splice(idx, 1)[0];
+      }
+      if (stolen && meNow) { (meNow.treasures = meNow.treasures || []).push(stolen);
+        if (stolen.id === 'ultra-secreto') drawExtraSecret(room, meNow); syncProfessions(room); }
+      consumeReactionSecret(room, me.id, 'pura-desonestidade', `🦹 Pura Desonestidade! ${me.name} cancelou o efeito de ${r.treasureName} de ${ownerName}, desfez o que ele fez e roubou o tesouro.`);
+    } else if (id === 'obrigado-e-volte-sempre') {
+      if (!ctx.lastBuy || ctx.lastBuy.turnCount !== (room.turnCount || 0) || ctx.lastBuy.buyerId === me.id) throw new Error('Use quando outro jogador comprar um tesouro.');
       const buyer = byId(room, ctx.lastBuy.buyerId);
       const idx = buyer ? (buyer.treasures || []).map(t => t.name).lastIndexOf(ctx.lastBuy.name) : -1;
       if (idx < 0) throw new Error('Tesouro não está mais com o comprador.');
       const stolen = buyer.treasures.splice(idx, 1)[0]; (me.treasures = me.treasures || []).push(stolen); if (stolen.id === 'ultra-secreto') drawExtraSecret(room, me); syncProfessions(room);
-      consume(id === 'oops' ? '' : `🦹 ${secretById(id).name}! ${me.name} roubou ${stolen.name} de ${buyer.name}.`);
+      consume(`🦹 ${secretById(id).name}! ${me.name} roubou ${stolen.name} de ${buyer.name}.`);
     } else if (id === 'cagar-no-chao') {
       if (!inStage(room, me)) throw new Error('Use ao deixar o picadeiro.');
       room.cagarTrap = me.id; consume(`💩 Cagar no Chão! Quem tomar o lugar de ${me.name} no picadeiro recebe 2 de sabotagem.`);
@@ -1100,6 +1178,7 @@ function handleAction(body) {
     const card = (me.treasures || [])[Number(body.index)];
     if (!card || !card.active) throw new Error('Carta de tesouro não está ativa na sua mão.');
     const target = body.targetId ? byId(room, body.targetId) : null;
+    const treasureSnap = snapshotRoom(room); // Pura Desonestidade pode desfazer
     if (card.id === 'banda-de-um-homem-so') {
       if (!room.ctx.banda || room.ctx.banda.playerId !== me.id) throw new Error('Use ao tirar uma trinca de 1.');
       me.talent = Math.max(0, me.talent - room.ctx.banda.gain); me.negotiation += 3; room.ctx.banda = null;
@@ -1150,15 +1229,19 @@ function handleAction(body) {
     } else if (card.id === 'lap-dance' || card.id === 'rumbeira-buy') {
       throw new Error('Use o botão de comprar carta de outro jogador.');
     } else if (card.id === 'tem-algum-palhaco-aqui') {
+      // Automática quando um jogador usa a reação 😂; este botão fica pra
+      // risada de verdade na mesa (telão). Mesmo teto: 1 talento por turno.
       if (!inStage(room, me)) throw new Error('Precisa estar no picadeiro.');
-      if (room.ctx.palhacoLaughTurn === room.turn + ':' + room.rolls + ':' + me.id) throw new Error('Já contou a risada deste momento.');
-      room.ctx.palhacoLaughTurn = room.turn + ':' + room.rolls + ':' + me.id;
+      if (room.ctx.palhacoLaughTurn === (room.turnCount || 0) + ':' + me.id) throw new Error('Já contou a risada deste turno.');
+      room.ctx.palhacoLaughTurn = (room.turnCount || 0) + ':' + me.id;
       gainTalent(room, me, 1, true); log(room, `🤡 Alguém riu! ${me.name} ganhou 1 talento no picadeiro.`);
     } else {
       throw new Error('Esta carta vale enquanto estiver na sua mão, sem botão de usar.');
     }
+    room.ctx.reaction = { kind: 'treasure-use', playerId: me.id, treasureId: card.id, treasureName: card.name, turnCount: room.turnCount || 0, snap: treasureSnap };
     checkEnd(room);
   } else if (type === 'buyFromPlayer') {
+    closeReaction(room);
     if (!myTurn || room.phase !== 'shop') throw new Error('Compras só na sua fase de negociação.');
     const seller = body.targetId ? byId(room, body.targetId) : null;
     if (!seller || seller.id === me.id) throw new Error('Escolha de quem comprar.');
@@ -1178,6 +1261,7 @@ function handleAction(body) {
     log(room, `💃 ${me.name} comprou ${card.name} de ${seller.name} por ${price} negociações${lap ? ' (Lap Dance: valor normal)' : ' (dobro do preço)'}.`);
     checkEnd(room);
   } else if (type === 'endTurn') {
+    closeReaction(room);
     if (!myTurn || room.phase !== 'shop') throw new Error('Confirme sua jogada antes de encerrar.');
     if (me.ciganaPending && me.hp <= 0) { me.ciganaPending = false; me.out = true;
       log(room, `🔮 A Cigana ${me.name} não se curou e saiu do jogo.`);
