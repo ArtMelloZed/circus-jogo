@@ -1907,41 +1907,9 @@ function throwTomatoFromStage(delay, attackerName, index) {
 }
 
 /* ===== Cagar no Chao: coco balancando + pum (caso unico, sem tomate) ===== */
-let pumCtx = null;
 function playPum(delay) {
-  if (!soundOn || !audioHere()) return;
-  setTimeout(() => {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      pumCtx = pumCtx || new AC();
-      if (pumCtx.state === 'suspended') pumCtx.resume();
-      const t0 = pumCtx.currentTime;
-      const dur = 0.9;
-      // Pum trombeta classica (opcao 1 aprovada): pulsos graves
-      // descendentes de desenho animado.
-      const buffer = pumCtx.createBuffer(1, pumCtx.sampleRate * dur, pumCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        const t = i / pumCtx.sampleRate;
-        const f = 95 - 45 * t;
-        const fase = (f * t) % 1;
-        const onda = fase < 0.42 ? 1 : -0.7;
-        data[i] = onda * 0.5 * Math.exp(-t * 2.4) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 18 * t));
-      }
-      const src = pumCtx.createBufferSource(); src.buffer = buffer;
-      const filtro = pumCtx.createBiquadFilter(); filtro.type = 'lowpass';
-      filtro.frequency.setValueAtTime(900, t0);
-      filtro.frequency.exponentialRampToValueAtTime(220, t0 + dur);
-      const ganho = pumCtx.createGain();
-      ganho.gain.setValueAtTime(0.0001, t0);
-      ganho.gain.exponentialRampToValueAtTime(Math.min(1, fxVol) * 0.5, t0 + 0.06);
-      ganho.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      src.connect(filtro); filtro.connect(ganho);
-      ganho.connect(pumCtx.destination);
-      src.start(t0); src.stop(t0 + dur);
-    } catch (e) { /* pum e enfeite: sem audio, segue o jogo */ }
-  }, delay || 0);
+  // Som de pum enviado por Adriano (arquivo fx-pum).
+  playFx('fx-pum', delay || 0);
 }
 function cagarAnimation(delay) {
   const layer = $('tomatoLayer');
