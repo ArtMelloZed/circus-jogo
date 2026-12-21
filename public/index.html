@@ -916,17 +916,18 @@
   .side-name-row .side-name { min-width:0; }
   .side-name-row .secret-badge { font-size:12.5px; }
   .secret-line { color:#7b2cbf; font-weight:bold; margin-top:3px; }
-  /* Cartas MANTER ativas: ícone discreto na cor da carta (celular e telão).
+  /* Cartas MANTER ativas: ícone SEMPRE dourado/amarelo (celular e telão),
+     bem distinto do roxo do segredo — Arthur confundia os dois.
      No celular é clicável e abre a carta pra ler o efeito. */
   .manter-row { display:inline-flex; gap:4px; align-items:center; vertical-align:middle; margin-left:.3em; flex-wrap:wrap; }
   .manter-badge { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
     width:1.45em; height:1.95em; position:relative; vertical-align:middle; cursor:pointer;
-    background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--card-color) 55%, #fff), var(--card-color) 58%, color-mix(in srgb, var(--card-color) 55%, #000));
-    border:2px solid color-mix(in srgb, var(--card-color) 45%, #fff); border-radius:.3em; color:#fff;
+    background:radial-gradient(circle at 50% 30%, #fff3b0, #ffd60a 45%, #f59e0b 78%, #b45309);
+    border:2px solid #ffe873; border-radius:.3em; color:#713f12;
     font-size:13px; font-weight:bold; line-height:1; padding:0; margin:0;
-    box-shadow:0 0 0 2px #00000055,0 0 10px color-mix(in srgb, var(--card-color) 65%, transparent),0 4px 10px #000a; }
-  .manter-badge::before { content:''; position:absolute; inset:2px; border:1px dashed #ffffff88; border-radius:.22em; }
-  .manter-badge > span { position:relative; text-shadow:0 2px 4px #000c; }
+    box-shadow:0 0 0 2px #92400e,0 0 12px #ffd60acc,0 4px 10px #000a; }
+  .manter-badge::before { content:''; position:absolute; inset:2px; border:1px dashed #92400e88; border-radius:.22em; }
+  .manter-badge > span { position:relative; text-shadow:0 1px 0 #fff8; }
   .side-name-row .manter-badge { font-size:11.5px; }
   .stage-plaque .manter-badge { font-size:15px; }
   .trupe-chip .manter-badge { font-size:10.5px; }
@@ -1294,6 +1295,14 @@
 <script src="assets-falas-14.js"></script>
 <script src="assets-falas-15.js"></script>
 <script src="assets-falas-16.js"></script>
+<script src="assets-narracao-cartas-1.js"></script>
+<script src="assets-narracao-cartas-2.js"></script>
+<script src="assets-narracao-cartas-3.js"></script>
+<script src="assets-narracao-cartas-4.js"></script>
+<script src="assets-narracao-cartas-5.js"></script>
+<script src="assets-narracao-cartas-6.js"></script>
+<script src="assets-narracao-cartas-7.js"></script>
+<script src="assets-narracao-cartas-8.js"></script>
 <script src="assets-icones-1.js"></script>
 <script src="assets-dados-1.js"></script>
 <script>
@@ -1333,16 +1342,16 @@ function secretBadge(p, isMine) {
 }
 
 
-/* ===== Cartas MANTER ativas: ícone na cor da carta =====
+/* ===== Cartas MANTER ativas: ícone dourado/amarelo =====
+   Dourado sempre, pra nunca confundir com a cartinha roxa do segredo.
    Ícone discreto ao lado do nome no celular e no telão; clicável no
    celular pra abrir a carta e ler o efeito. Carta DESCARTAR nunca
    aparece aqui nem na mão: usou o efeito, sumiu. */
-const TREASURE_COLORS = {"voluntario-combinado": "#eb8f34", "familia-chinesa-surreal": "#eb8f34", "reviravolta-inesperada": "#eb8f34", "bola-de-cristal": "#8f34eb", "mudanca-de-planos": "#eb8f34", "complo": "#eb8f34", "banda-de-um-homem-so": "#eb8f34", "a-muler-golira": "#eb8f34", "globo-da-morte": "#eb8f34", "arcos-flamejantes": "#eb8f34", "usar-gatinhos-como-cobaias": "#eb8f34", "erro-proposital": "#eb8f34", "a-carta-na-manga": "#eb8f34", "boicote": "#eb8f34", "treinado-em-soleil": "#eb8f34", "dado-na-manga": "#eb8f34", "justo-e-justo": "#eb8f34", "caiu-na-quina": "#eb8f34", "furo-na-lona": "#eb8f34", "o-circo-pegou-fogo": "#eb8f34", "leia-sua-sorte": "#eb8f34", "trailer-em-falso": "#eb8f34", "sentidos-agucados": "#eb8f34", "tem-algum-palhaco-aqui": "#eb8f34", "o-coelho-na-cartola": "#eb8f34", "dados-para-o-ar": "#eb8f34", "rede-de-seguranca": "#eb8f34", "lap-dance": "#eb8f34", "inveja-mata": "#eb8f34", "queen-kong": "#eb8f34", "amigo-da-onca": "#eb8f34", "clarividencia-conveniente": "#eb8f34", "camera-escondida": "#eb8f34", "beto-carrero": "#34eb8f", "estrela-do-circo": "#eb8f34", "multifuncional": "#34ebeb", "tudo-eu": "#eb8f34", "farra-no-dia-anterior": "#eb8f34", "sugador-de-energia": "#eb8f34", "tapa-buraco": "#eb8f34", "demitido": "#eb8f34", "remanejando-a-trupe": "#eb8f34", "humanamente-impossivel": "#eb8f34", "conduzindo-o-espetaculo": "#eb8f34", "disfarce-apropriado": "#eb8f34", "de-olhos-vendados": "#eb8f34", "medo-de-palhaco": "#eb8f34", "ultra-secreto": "#eb8f34", "nao-me-escondam-nada": "#eb8f34", "troca-troca": "#eb8f34", "o-preco-do-segredo": "#eb8f34"};
 function manterBadges(p) {
   const list = (p && p.activeTreasures) || [];
   if (!list.length) return '';
   return '<span class="manter-row">' + list.map(t =>
-    '<button type="button" class="manter-badge" style="--card-color:' + (TREASURE_COLORS[t.id] || '#eb8f34') + '" ' +
+    '<button type="button" class="manter-badge" ' +
     'title="MANTER ativa: ' + t.name + '" aria-label="Carta MANTER ativa: ' + t.name + '" ' +
     'onclick="event.stopPropagation();openActiveTreasure(\'' + p.id + '\',' + t.index + ')"><span aria-hidden="true">★</span></button>'
   ).join('') + '</span>';
@@ -2425,11 +2434,11 @@ function render() {
     $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
     $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
     $('gameHostControls').innerHTML = (isOnlineHost() ? '<button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
-    soundEvents(); return;
+    soundEvents(); cardNarrationEvents(); return;
   }
   $('controls').innerHTML = controls;
   $('hint').textContent = hint;
-  if (mine && !isHost()) { renderPhone(mine, cur, myTurn, controls, hint); soundEvents(); return; }
+  if (mine && !isHost()) { renderPhone(mine, cur, myTurn, controls, hint); soundEvents(); cardNarrationEvents(); return; }
   $('phone').classList.add('hidden'); $('game').classList.remove('hidden');
 
   const sb = $('secretBox');
@@ -2445,7 +2454,7 @@ function render() {
   $('players').innerHTML = S.players.map(playerCard).join('');
   $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
   $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
-  soundEvents();
+  soundEvents(); cardNarrationEvents();
   $('gameHostControls').innerHTML = (isHost()
     ? '<button onclick="toggleProjector()"><img class="px-icon" data-icon="telao" alt="">Modo projetor</button><button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
 }
@@ -3009,6 +3018,33 @@ function pickNarration(event) {
   narrationLast[event] = n;
   return n === 1 ? event : event + '-' + n;
 }
+/* Narração de ativação de carta pública (tesouro/segredo revelado ou
+   usado): o mestre anuncia o que a carta faz. Prioridade sobre falas
+   genéricas pendentes; mesma carta não repete em menos de 25s pra não
+   enjoar com robôs rápidos. Segredo escondido nunca chega aqui: o
+   servidor só emite evento de carta pública. */
+let prevCardNarrationSeq = null, prevCardNarrationCode = '';
+const cardNarrationLastAt = {};
+function enqueueCardNarration(cardId) {
+  if (!soundOn || !audioHere() || !cardId) return;
+  const now = Date.now();
+  if (now - (cardNarrationLastAt[cardId] || 0) < 25000) return;
+  cardNarrationLastAt[cardId] = now;
+  if (audioQueue.length >= 2) audioQueue = audioQueue.filter(q => q.cardNarration);
+  audioQueue.push({ src: asset('audios/cartas-narracao/' + cardId + '.mp3'), kind: 'narration', cardNarration: true });
+  if (!audioPlaying) playNextAudio();
+}
+function cardNarrationEvents() {
+  if (!S) return;
+  if (prevCardNarrationCode !== S.code) { prevCardNarrationCode = S.code; prevCardNarrationSeq = null; }
+  const seq = S.cardNarrationSeq || 0;
+  if (prevCardNarrationSeq === null) { prevCardNarrationSeq = seq; return; }
+  if (seq > prevCardNarrationSeq) {
+    (S.cardNarrations || []).filter(e => e.seq > prevCardNarrationSeq)
+      .sort((a, b) => a.seq - b.seq).forEach(e => enqueueCardNarration(e.cardId));
+    prevCardNarrationSeq = seq;
+  }
+}
 function enqueueNarration(event) {
   if (!soundOn || !audioHere()) return;
   // Robôs jogam rápido: se a fila já está cheia, pula a fala de turno pra
@@ -3085,7 +3121,7 @@ function soundEvents() {
         enqueueNarration('sabotagem');
       } else if (top.includes('comprou') && top.includes('🛒')) {
         playFx('fx-prato', d); playFx('fx-moeda', d + 200); coinToCard(d);
-        enqueueNarration('compra-tesouro');
+        // sem fala genérica de compra: o mestre anuncia a própria carta
       } else if (top.includes('trinca de')) {
         playFx('fx-boing', d); playCrowd('publico-aplausos', d + 150); playCrowd('publico-risada', d + 700); confettiBurst(d + 80, false);
         enqueueNarration('trinca');
