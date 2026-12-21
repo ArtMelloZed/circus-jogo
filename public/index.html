@@ -1859,9 +1859,48 @@ function throwTomato(delay, victimName, index) {
     setTimeout(impact, TOMATO_FLIGHT_MS + 250); // rede de segurança
   }, delay || 0);
 }
-function throwTomatoes(count, delay, victimName) {
+function throwTomatoes(count, delay, victimName, attackerName) {
   const n = Math.max(1, Math.min(3, count || 1));
-  for (let i = 0; i < n; i++) throwTomato((delay || 0) + i * 150, victimName, i);
+  // Quem esta no picadeiro e sabota os demais: o tomate sai DELE em
+  // direcao a tela (cresce e estoura na tela), nao nele.
+  const attacker = (attackerName && S) ? S.players.find(p => p.name === attackerName) : null;
+  const fromStage = !!(attacker && (S.stageIds || []).includes(attacker.id));
+  for (let i = 0; i < n; i++) {
+    if (fromStage) throwTomatoFromStage((delay || 0) + i * 150, attackerName, i);
+    else throwTomato((delay || 0) + i * 150, victimName, i);
+  }
+}
+function throwTomatoFromStage(delay, attackerName, index) {
+  const layer = $('tomatoLayer');
+  if (!layer || layer.childElementCount > 16) return;
+  setTimeout(() => {
+    if (!$('tomatoLayer')) return;
+    const origin = tomatoTarget(attackerName);
+    const tx = window.innerWidth / 2 + (Math.random() * 120 - 60);
+    const ty = window.innerHeight * 0.55 + (Math.random() * 80 - 40);
+    if (tomatoReducedMotion()) { tomatoSplat(tx, ty, null, true); return; }
+    const el = document.createElement('div');
+    el.className = 'flying-tomato';
+    el.innerHTML = '<img src="' + asset('icones/tomate.webp') + '" alt="" aria-hidden="true" draggable="false">';
+    layer.appendChild(el);
+    const size = el.getBoundingClientRect().width || 72;
+    const frames = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12;
+      const x = origin.x + (tx - origin.x) * t;
+      const y = origin.y + (ty - origin.y) * t - 60 * Math.sin(Math.PI * t);
+      frames.push({
+        transform: 'translate(' + (x - size / 2) + 'px,' + (y - size / 2) + 'px)' +
+          ' rotate(' + (t * 560) + 'deg) scale(' + (0.45 + 1.9 * t) + ')',
+        opacity: t === 0 ? 0 : 1, offset: t
+      });
+    }
+    const anim = el.animate(frames, { duration: TOMATO_FLIGHT_MS, easing: 'linear', fill: 'forwards' });
+    let done = false;
+    const impact = () => { if (done) return; done = true; el.remove(); tomatoSplat(tx, ty, null, false); };
+    anim.onfinish = impact;
+    setTimeout(impact, TOMATO_FLIGHT_MS + 250);
+  }, delay || 0);
 }
 
 /* ===== Tremidinha da plateia + vaia passando =====
@@ -3203,7 +3242,8 @@ function soundEvents() {
         const m = top.match(/sabotou (.+?) com (\d+) de dano/);
         const victimName = (m && m[1] !== 'todos os outros') ? m[1] : null;
         const tomatoes = m ? Number(m[2]) : (top.includes('Trinca de 6') ? 3 : 1);
-        throwTomatoes(tomatoes, d, victimName);
+        const ma = top.match(/^💥 (.+?) sabotou /);
+        throwTomatoes(tomatoes, d, victimName, ma ? ma[1] : null);
         playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
         playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
         playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
