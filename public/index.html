@@ -1914,33 +1914,29 @@ function playPum(delay) {
       pumCtx = pumCtx || new AC();
       if (pumCtx.state === 'suspended') pumCtx.resume();
       const t0 = pumCtx.currentTime;
-      const dur = 0.55;
-      // Ruido grave descendente com tremulacao: pum de desenho animado.
+      const dur = 0.9;
+      // Pum trombeta classica (opcao 1 aprovada): pulsos graves
+      // descendentes de desenho animado.
       const buffer = pumCtx.createBuffer(1, pumCtx.sampleRate * dur, pumCtx.sampleRate);
       const data = buffer.getChannelData(0);
-      let last = 0;
       for (let i = 0; i < data.length; i++) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.08 * white) / 1.08; // passa-baixa simples
-        const t = i / data.length;
-        data[i] = last * 3.2 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (0.75 + 0.25 * Math.sin(t * 90));
+        const t = i / pumCtx.sampleRate;
+        const f = 95 - 45 * t;
+        const fase = (f * t) % 1;
+        const onda = fase < 0.42 ? 1 : -0.7;
+        data[i] = onda * 0.5 * Math.exp(-t * 2.4) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 18 * t));
       }
       const src = pumCtx.createBufferSource(); src.buffer = buffer;
       const filtro = pumCtx.createBiquadFilter(); filtro.type = 'lowpass';
-      filtro.frequency.setValueAtTime(420, t0);
-      filtro.frequency.exponentialRampToValueAtTime(90, t0 + dur);
-      const osc = pumCtx.createOscillator(); osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(110, t0);
-      osc.frequency.exponentialRampToValueAtTime(42, t0 + dur);
+      filtro.frequency.setValueAtTime(900, t0);
+      filtro.frequency.exponentialRampToValueAtTime(220, t0 + dur);
       const ganho = pumCtx.createGain();
       ganho.gain.setValueAtTime(0.0001, t0);
       ganho.gain.exponentialRampToValueAtTime(Math.min(1, fxVol) * 0.5, t0 + 0.06);
       ganho.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       src.connect(filtro); filtro.connect(ganho);
-      const ganhoOsc = pumCtx.createGain(); ganhoOsc.gain.value = 0.35;
-      osc.connect(ganhoOsc); ganhoOsc.connect(ganho);
       ganho.connect(pumCtx.destination);
-      src.start(t0); osc.start(t0); src.stop(t0 + dur); osc.stop(t0 + dur);
+      src.start(t0); src.stop(t0 + dur);
     } catch (e) { /* pum e enfeite: sem audio, segue o jogo */ }
   }, delay || 0);
 }
