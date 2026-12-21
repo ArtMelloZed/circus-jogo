@@ -33,7 +33,7 @@ const SECRETS = [
   { id:'se-eu-fosse-voce', name:'Se Eu Fosse Você...', text:'Quando alguém tentar revelar ou destruir esta carta, troque todas as suas cartas com as dele. Talento e saúde continuam os mesmos.' },
   { id:'dado-viciado', name:'Dado Viciado', text:'Revele após a rolagem de qualquer jogador: escolha um resultado fixo e incontestável para dois dados e descarte.' },
   { id:'exibido', name:'Exibido(a)!', text:'Se permanecer no picadeiro por 2 turnos, no início do segundo receba 2 talentos e troque esta carta pela próxima da pilha de segredos.' },
-  { id:'ainda-nao', name:'Ainda Não!', text:'Quando outro jogador atingir 20 talentos, revele e roube 2 desses pontos. (Automática)' },
+  { id:'ainda-nao', name:'Ainda Não!', text:'Quando outro jogador atingir 10 talentos, revele e roube 2 desses pontos. (Automática)' },
   { id:'esta-tudo-bem', name:'Está Tudo Bem', text:'Revele ao receber cura: dobre os pontos recebidos e descarte.' },
   { id:'abordagem-agressiva', name:'Abordagem Agressiva', text:'Estando no picadeiro, ao sabotar os demais, revele e some mais 2 pontos ao valor de sabotagem.' },
   { id:'oops', name:'Oops!', text:'Revele quando outro jogador revelar um segredo: aquela carta é cancelada e descartada junto a esta.' },
@@ -507,7 +507,7 @@ function damage(room, p, amount, source, attackerId) {
 }
 
 function checkEnd(room) {
-  const rich = room.players.find(p => p.talent >= 20);
+  const rich = room.players.find(p => p.talent >= 10);
   if (rich) {
     const holder = room.players.find(p => p.id !== rich.id && !p.out && (p.secret === 'ainda-nao' || p.extraSecret === 'ainda-nao'));
     if (holder) {
@@ -517,7 +517,7 @@ function checkEnd(room) {
     }
   }
   const alive = room.players.filter(p => !p.out);
-  const w = room.players.find(p => p.talent >= 20) || (room.started && alive.length === 1 ? alive[0] : null);
+  const w = room.players.find(p => p.talent >= 10) || (room.started && alive.length === 1 ? alive[0] : null);
   if (w && !room.finished) {
     room.finished = true; room.winnerId = w.id; room.phase = 'finished';
     log(room, `🏆 ${w.name} venceu o espetáculo!`);
