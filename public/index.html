@@ -2035,10 +2035,10 @@ function render() {
     const victim = S.players.find(p => p.id === (S.pending || {}).playerId);
     const attacker = S.players.find(p => p.id === (S.pending || {}).attackerId);
     if (mine && S.pending && S.pending.playerId === mine.id) {
-      controls = `<button class="gold" onclick="act('victimChoice',{choice:'stay'})">💪 Ficar no picadeiro</button>
-                  <button onclick="act('victimChoice',{choice:'leave'})">👋 Voltar ao camarim (${attacker ? attacker.name : 'quem sabotou'} entra no meu lugar)</button>` +
+      controls = `<button class="gold" onclick="act('victimChoice',{choice:'stay'})">💪 Ficar no picadeiro</button>` +
+        (S.pending.type === 'magicoChoice' ? '' : `<button onclick="act('victimChoice',{choice:'leave'})">👋 Voltar ao camarim (${attacker ? attacker.name : 'quem sabotou'} entra no meu lugar)</button>`) +
         (hasProfC(mine, 'magico') ? `<button onclick="act('victimChoice',{choice:'magico'})">🎩 Desaparecer (pagar em talento)</button>` : '');
-      hint = 'Quem sabotou você terminou o turno. Fica no picadeiro ou volta ao camarim? Se sair, ' + (attacker ? attacker.name : 'quem sabotou') + ' entra obrigatoriamente no seu lugar.';
+      hint = S.pending.type === 'magicoChoice' ? 'Você foi sabotado dividindo o picadeiro. Fica ou desaparece pagando em talento?' : 'Quem sabotou você terminou o turno. Fica no picadeiro ou volta ao camarim? Se sair, ' + (attacker ? attacker.name : 'quem sabotou') + ' entra obrigatoriamente no seu lugar.';
     } else hint = (victim ? victim.name : 'O artista') + ' foi sabotado e está decidindo se fica no picadeiro…';
   } else if (S.phase === 'roll') {
     if (myTurn) {
@@ -2056,7 +2056,8 @@ function render() {
   } else if (S.phase === 'shop') {
     if (myTurn) {
       controls = `<button onclick="act('burn')">🔥 Queimar os 4 tesouros (${hasProfC(mine, 'malabarista') ? 1 : 2} negociações)</button>` +
-        (hasProfC(mine, 'contorcionista') && S.stageId !== mine.id ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
+        (hasProfC(mine, 'contorcionista') && !(S.stageIds || []).includes(mine.id) ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
+        (hasProfC(mine, 'rumbeira') ? '<button onclick="rumbeiraBuy()">💃 Comprar tesouro de outro artista</button>' : '') +
         '<button class="gold" onclick="endTurn()">⏭ Encerrar turno</button>';
       hint = S.pendingStageExit
         ? 'Você sabotou ' + ((S.players.find(p => p.id === S.pendingStageExit.playerId) || {}).name || 'o artista') + '! Compre tesouros e, ao encerrar seu turno, ele decide se sai do picadeiro — se sair, você entra obrigatoriamente no lugar.'
@@ -2296,7 +2297,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   const shopMode = myTurn && S.phase === 'shop' && !S.finished;
   let shopHtml = '';
   if ((S.shop || []).length && !S.finished && (!combined || shopMode)) {
-    shopHtml = '<h3 style="text-align:center">' + icon('moeda') + (shopMode
+    shopHtml = (S.deckTop ? '<p class="wait-note">👁️ Clarividência: topo da pilha é <b>' + S.deckTop.name + '</b> (' + S.deckTop.price + ' negociações). Use a carta na sua mão para comprar.</p>' : '') + '<h3 style="text-align:center">' + icon('moeda') + (shopMode
       ? 'Tesouros na mesa — toque numa carta para ampliar e comprar'
       : 'Tesouros na mesa — toque numa carta para ampliar') + '</h3><div class="hand" style="flex-wrap:wrap">' +
       S.shop.map((t, i) => treasureCard(t, 'shop', i, 'mini')).join('') + '</div>';
@@ -2333,16 +2334,21 @@ function toggleKeep(i) {
 }
 function rollDice() { act('roll', { keep }); } // o som toca junto com a animação (trackDiceRoll)
 function endTurn() { keep = [false,false,false,false,false,false]; act('endTurn'); }
+function rumbeiraBuy() {
+  const mine = me(); if (!mine) return;
+  const options = [];
+  S.players.filter(q => q.id !== mine.id && !q.out).forEach(q => (q.activeTreasures || []).forEach(t => options.push({ q, t })));
+  if (!options.length) { alert('Nenhum outro artista tem carta MANTER ativa na mesa.'); return; }
+  const lap = (mine.treasures || []).some(t => t.id === 'lap-dance' && t.active);
+  const list = options.map((o, i) => (i + 1) + ' - ' + o.t.name + ' de ' + o.q.name + ' por ' + (lap ? o.t.price : o.t.price * 2) + ' negociações').join('\n');
+  const pick = prompt('Comprar qual tesouro?\n' + list, '1');
+  const o = options[Number(pick) - 1]; if (!o) return;
+  act('buyFromPlayer', { targetId: o.q.id, index: o.t.index });
+}
 function useSecretExtra() { act('useSecret', { which: 'extra' }); }
 function useSecret() {
   const mine = me(); if (!mine || !mine.secret) return;
   const id = mine.secret.id; const extra = {};
-  if (id === 'se-eu-fosse-voce') {
-    const others = S.players.filter(p => p.id !== mine.id && !p.out);
-    const names = others.map((p, i) => (i + 1) + ' - ' + p.name).join('\n');
-    const pick = prompt('Trocar todas as cartas com quem?\n' + names);
-    const t = others[Number(pick) - 1]; if (!t) return; extra.targetId = t.id;
-  }
   if (id === 'dado-viciado') {
     const v = prompt('Resultado fixo para dois dados (1 a 6):', '6');
     if (!v) return; extra.value = Number(v);
