@@ -426,6 +426,23 @@
   @media (prefers-reduced-motion: reduce) { .die.rolling { animation:none; } }
 
   /* ===== Ícones pixel art + tela inicial ilustrada + apresentação alinhada ===== */
+  /* Dado sem efeito (ex.: coracao/descansar com o artista no picadeiro):
+     cinza e apagado, indicando que vale rerrolar. */
+  .die.sem-efeito small { opacity:.55; }
+  .die .coracao-cinza { position:absolute; left:50%; top:50%; width:58%; height:58%;
+    transform:translate(-50%,-50%); object-fit:contain; filter:grayscale(1);
+    pointer-events:none; }
+  /* Ajudante de Picadeiro dividindo o picadeiro: o coracao cura o OUTRO
+     artista, nao ele mesmo -> coracao rosa em vez de vermelho. */
+  .die.cura-outro .face { filter:hue-rotate(-18deg) saturate(.55) brightness(1.45); }
+  /* Dado extra (alem dos 6): azul em vez de verde. */
+  .die.extra .face { filter:hue-rotate(85deg) saturate(1.15); }
+  /* Dado cancelado (um a menos): cinza com X vermelho, sem efeito. */
+  .die.cancelado .face, .die.cancelado small { filter:grayscale(1); opacity:.55; }
+  .die .face { position:relative; display:block; }
+  .die.cancelado .face::after { content:'✕'; position:absolute; inset:0; display:flex;
+    align-items:center; justify-content:center; color:#e01e1e; font-weight:900;
+    font-size:clamp(44px,9vw,76px); text-shadow:0 2px 6px #000c; pointer-events:none; }
   .px-icon { width:1.35em; height:1.35em; object-fit:contain; vertical-align:-0.32em; margin-right:.28em;
     filter:drop-shadow(0 2px 3px #000a); }
   .px-icon.lg { width:2.1em; height:2.1em; vertical-align:-0.55em; }
@@ -536,7 +553,7 @@
   .stage-plaque .stage-stats .stat { display:inline-flex; align-items:center; justify-content:center;
     gap:.28em; white-space:nowrap; min-width:0; max-width:100%; }
   /* A regra antiga `.stage img` inflava os ícones da plaquinha (coração/estrela
-     em caixinha dourada gigante), empurrando "Saúde 10/10" e "Talento 0/20"
+     em caixinha dourada gigante), empurrando "Saúde 10/10" e "Talento 0/10"
      para fora à direita no celular. Ícone da plaquinha é pequeno e sem moldura. */
   .stage-plaque img.px-icon { width:1.35em; height:1.35em; max-width:1.35em; flex:0 0 auto;
     border:none; border-radius:0; margin:0; vertical-align:middle; }
@@ -1238,13 +1255,13 @@
       <p><b>Modos:</b> telão + celulares no mesmo lugar, <b>online, cada um em sua casa</b> — quem cria compartilha o código e todos veem o tabuleiro no próprio aparelho — ou <b>sozinho contra robôs</b>, pra testar sem depender de ninguém.</p>
       <p><b>Som:</b> no modo <b>telão/projetor</b>, a narração e os sons do público saem <b>só no telão</b>; o barulho dos dados sai no telão e também no celular de quem está girando. No <b>online</b> e no <b>sozinho contra robôs</b>, a narração e os sons saem <b>no aparelho de cada jogador</b>. Em todos os modos, o botão de som de cada aparelho manda no som dele.</p>
       <p><b>Plateia e sua vez:</b> quando chega a sua vez, o celular mostra um aviso bem grande e vibra. A qualquer momento, toque nos botões de reação da plateia para reagir como plateia: a reação aparece flutuando na tela de todo mundo, sem custo. No fim, <b>Jogar de novo</b> começa a revanche na hora com a mesma trupe.</p>
-      <p><b>Objetivo:</b> completar 20 pontos de talento ou ser o último artista saudável no picadeiro. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
+      <p><b>Objetivo:</b> completar <span id="rulesWinTalent">10</span> pontos de talento ou ser o último artista saudável (ativo, com pontos de coração) na sala. Todos começam com 0 de talento e 10 de saúde, e recebem 1 carta de profissão revelada. 4 cartas de tesouro ficam viradas na mesa.</p>
       <p><b>Dados:</b> no seu turno, lance 6 dados, podendo repetir até 2 vezes guardando os resultados que quiser. 1/2/3 pontuar, 4 negociar, 5 descansar, 6 sabotar.</p>
       <p><b>Pontuar:</b> trinca de 1, 2 ou 3 dá o valor da trinca, +1 por dado adicional. <b>Negociar:</b> cada 4 dá 1 negociação; trinca de 4 garante 5. <b>Descansar:</b> cada 5 cura 1 de saúde; trinca de 5 garante 5. Artista no picadeiro não descansa.</p>
       <p><b>Picadeiro:</b> a primeira pessoa da ordem de turno já começa obrigatoriamente no picadeiro; toda entrada dá 1 talento. <b>Sempre tem alguém no picadeiro</b> e ninguém sai por vontade própria. No picadeiro, você sabota todos os outros com os 6s (1 de dano cada), mas também pode ser sabotado por todos. Se quem está no camarim tirar 6 e o artista do picadeiro <b>perder saúde</b>, a opção de sair só aparece <b>quando terminar o turno de quem sabotou</b>: aí o artista decide ficar ou voltar ao camarim — e, se sair, <b>quem sabotou entra obrigatoriamente no lugar dele</b>. Quem está no camarim e tira <b>trinca de 6</b> obriga quem está no picadeiro a se retirar e entra no lugar.</p>
-      <p><b>Começar o turno no picadeiro:</b> escolha 2 talentos, ou 1 talento e uma carta de segredo — menos no primeiríssimo turno da partida, que já começa direto, sem essa escolha. Só 1 segredo por jogador; já tendo um, pode trocar por outro. O segredo fica só no seu celular, como carta na sua mão: segure para espiar e toque em Usar segredo quando o gatilho da carta acontecer. Quem está guardando um segredo aparece com uma cartinha roxa do lado do nome no placar e na trupe — todo mundo sabe que tem segredo, ninguém sabe qual é. São as 20 cartas oficiais, embaralhadas sem repetir; depois de usadas vão para o descarte.</p>
+      <p><b>Começar o turno no picadeiro:</b> escolha 1 talento ou uma carta de segredo — menos no primeiríssimo turno da partida, que já começa direto, sem essa escolha. Só 1 segredo por jogador: ao conseguir outro, ele substitui o que você estava segurando e o antigo é descartado. O segredo fica só no seu celular, como carta na sua mão: clique para ver (e clique de novo para ocultar) e toque em Usar segredo quando o gatilho da carta acontecer. Quem está guardando um segredo aparece com uma cartinha roxa do lado do nome no placar e na trupe — todo mundo sabe que tem segredo, ninguém sabe qual é. São as 20 cartas oficiais, embaralhadas sem repetir; depois de usadas vão para o descarte.</p>
       <p><b>Celular deitado:</b> toque em <b>Virar tela cheia</b> para jogar em paisagem numa tela só, sem rolar: sua carta, sua mão e o status ficam à vista, a loja abre pelo ícone de moeda na lateral (e fecha escondendo as 4 cartas) e o ícone de dados da lateral só acende na hora de rolar.</p>
-      <p><b>Tesouros:</b> são as <b>51 cartas oficiais</b> do baralho completo, cada uma com o <b>custo impresso na carta</b> (moeda dourada no canto, em pontos de negociação). Pontos de negociação compram as cartas da mesa; carta <b>DESCARTAR</b> aplica o efeito na compra e carta <b>MANTER</b> fica ativa na sua mão. Toque numa carta para ampliar e ler tudo. Por 2 negociações (Malabarista paga 1), você queima as 4 cartas e repõe com as próximas. <b>0 de saúde:</b> o artista sai do jogo, salvo carta que contrarie.</p>
+      <p><b>Tesouros:</b> são as <b>51 cartas oficiais</b> do baralho completo, cada uma com o <b>custo impresso na carta</b> (moeda dourada no canto, em pontos de negociação). Pontos de negociação compram as cartas da mesa; carta <b>DESCARTAR</b> aplica o efeito na compra e carta <b>MANTER</b> fica ativa na sua mão — sem limite: você pode segurar quantas cartas MANTER conseguir comprar. Toque numa carta para ampliar e ler tudo. Por 2 negociações (Malabarista paga 1), você queima as 4 cartas e repõe com as próximas. <b>0 de saúde:</b> o artista sai do jogo, salvo carta que contrarie.</p>
       <h3><img class="px-icon" data-icon="moeda" alt="">As 51 cartas de tesouro oficiais</h3>
       <div class="profgrid" id="rulesTreasures"></div>
       <div class="profgrid" id="rulesProfs"></div>
@@ -1320,12 +1337,38 @@ const $ = id => document.getElementById(id);
 const asset = path => (window.CIRCUS_ASSETS || {})[path] || path;
 const profImg = id => asset('cartas/carta-' + id + '.jpg');
 const icon = (name, cls) => `<img class="px-icon ${cls||''}" src="${asset('icones/' + name + '.webp')}" alt="" aria-hidden="true" draggable="false">`;
+/* Descricoes das cartas: pontos de talento = estrela, sabotagem = tomate,
+   negociacao = moeda (pedido do Adriano, 2026-12-21). */
+const comSimbolos = texto => String(texto || '')
+  .replace(/\bpontos? de talento\b/gi, icon('estrela'))
+  .replace(/\bpontos? de saúde\b/gi, icon('coracao'))
+  .replace(/(\d+)\s+de saúde\b/gi, '$1 ' + icon('coracao'))
+  .replace(/\b(e|ou) saúde\b/gi, '$1 ' + icon('coracao'))
+  /* Saude solta tambem vira coracao (com ajuste de genero: o coracao). */
+  .replace(/\bda sua saúde\b/gi, 'do seu ' + icon('coracao'))
+  .replace(/\bda saúde\b/gi, 'do ' + icon('coracao'))
+  .replace(/\bsua saúde\b/gi, 'seu ' + icon('coracao'))
+  .replace(/\bà saúde\b/gi, 'ao ' + icon('coracao'))
+  .replace(/\bsaúde\b/gi, icon('coracao'))
+  .replace(/\bpontos? de sabotagem\b/gi, icon('tomate'))
+  .replace(/\bpontos? de negocia(?:ção|ções)\b/gi, icon('moeda'))
+  .replace(/\bpontos? de energia\b/gi, icon('moeda')) /* energia = negociacao (Adriano) */
+  .replace(/(\d+)\s+talentos?\b/gi, '$1 ' + icon('estrela'))
+  .replace(/(\d+)\s+negocia(?:ção|ções)\b/gi, '$1 ' + icon('moeda'))
+  .replace(/(\d+)\s+de sabotagem\b/gi, '$1 ' + icon('tomate'))
+  /* Resultados numericos de dado: 4=moeda, 5=coracao, 6=tomate. */
+  .replace(/\bpor um 6\b/g, 'por um ' + icon('tomate'))
+  .replace(/\bconsiga um 6\b/g, 'consiga um ' + icon('tomate'))
+  .replace(/\bse for 4 ou 5\b/g, 'se for ' + icon('moeda') + ' ou ' + icon('coracao'))
+  .replace(/\bse for 6\b/g, 'se for ' + icon('tomate'))
+  .replace(/\bresultado seja 5\b/g, 'resultado seja ' + icon('coracao'))
+  .replace(/\b1, 2, 3, 4, 5 e 6\b/g, '1, 2, 3, ' + icon('moeda') + ', ' + icon('coracao') + ' e ' + icon('tomate'));
 document.querySelectorAll('[data-icon]').forEach(el => { el.src = asset('icones/' + el.dataset.icon + '.webp'); });
 document.querySelectorAll('[data-asset]').forEach(el => { el.src = asset(el.dataset.asset); });
 const profName = id => id ? ((S ? (S.professions.find(p => p.id === id) || {}).name : id) || id) : 'Aspirante a artista';
 const profLabel = p => profName(p.profession) + (p.profession2 ? ' + ' + profName(p.profession2) : '');
 const hasProfC = (p, id) => !!p && (p.profession === id || p.profession2 === id);
-const profAbility = id => (S ? (S.professions.find(p => p.id === id) || {}).ability : '') || '';
+const profAbility = id => comSimbolos((S ? (S.professions.find(p => p.id === id) || {}).ability : '') || '');
 
 /* ===== Segredo guardado (ícone roxinho público) =====
    O estado público já expõe hasSecret por jogador: é só um sim/não,
@@ -1389,7 +1432,7 @@ function sidePlayerHtml(p, i) {
     </div>
     <div class="side-stats">
       <span class="stat">${icon('coracao')}<span data-side-stat="hp">${p.hp}/10</span></span>
-      <span class="stat">${icon('estrela')}<span data-side-stat="talent">${p.talent}/20</span></span>
+      <span class="stat">${icon('estrela')}<span data-side-stat="talent">${p.talent}/${S.winTalent || 10}</span></span>
       <span class="stat">${icon('moeda')}<span data-side-stat="negotiation">${p.negotiation}</span></span>
     </div>
   </div>`;
@@ -1420,7 +1463,7 @@ function updateSideRails() {
     const badge = el.querySelector('[data-side-badge]');
     if (badge) badge.textContent = inRing ? '★ NO PICADEIRO' : (p.out ? 'fora do espetáculo' : '');
     const set = (key, val) => { const n = el.querySelector('[data-side-stat="' + key + '"]'); if (n) n.textContent = val; };
-    set('hp', p.hp + '/10'); set('talent', p.talent + '/20'); set('negotiation', p.negotiation);
+    set('hp', p.hp + '/10'); set('talent', p.talent + '/' + (S.winTalent || 10)); set('negotiation', p.negotiation);
   });
 }
 
@@ -1432,7 +1475,7 @@ function stageSceneHtml(stagePlayers, closed) {
              <h3>${p.name}<span data-secret-slot>${secretBadge(p)}</span><span data-manter-slot>${manterBadges(p)}</span></h3>
              <div class="stage-prof">${profLabel(p)}</div>
              <div class="stage-ability">${profAbility(p.profession)}${p.profession2 ? '<br>' + profAbility(p.profession2) : ''}</div>
-             <div class="stage-stats"><span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/20</span></div>
+             <div class="stage-stats"><span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/${S.winTalent || 10}</span></div>
            </div>
          </div>`).join('')}</div>`
     : '<p class="ring-empty">' + icon('circo','lg') + 'Picadeiro vazio<br>Quem tirar 6 entra e ganha 1 talento.</p>';
@@ -1460,7 +1503,7 @@ function renderStage(stagePlayers) {
       stageStatsSig = statsSig;
       stagePlayers.forEach(p => {
         const el = box.querySelector(`.stage-plaque[data-player="${p.id}"] .stage-stats`);
-        if (el) el.innerHTML = `<span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/20</span>`;
+        if (el) el.innerHTML = `<span class="stat">${icon('coracao')}Saúde ${p.hp}/10</span><span class="stat">${icon('estrela')}Talento ${p.talent}/${S.winTalent || 10}</span>`;
         const slot = box.querySelector(`.stage-plaque[data-player="${p.id}"] [data-secret-slot]`);
         if (slot) slot.innerHTML = secretBadge(p);
         const mslot = box.querySelector(`.stage-plaque[data-player="${p.id}"] [data-manter-slot]`);
@@ -1580,6 +1623,9 @@ async function poll() {
   }
 }
 setInterval(poll, 1200);
+setInterval(() => { const el = document.getElementById('dieCountdown');
+  if (el && S && S.pending && S.pending.deadline)
+    el.textContent = Math.max(0, Math.ceil((S.pending.deadline - Date.now()) / 1000)) + 's'; }, 250);
 
 function me() { return S && session && session.playerId ? S.players.find(p => p.id === session.playerId) : null; }
 function isHost() { return !!(session && session.hostToken); }
@@ -1814,9 +1860,101 @@ function throwTomato(delay, victimName, index) {
     setTimeout(impact, TOMATO_FLIGHT_MS + 250); // rede de segurança
   }, delay || 0);
 }
-function throwTomatoes(count, delay, victimName) {
+function throwTomatoes(count, delay, victimName, attackerName) {
   const n = Math.max(1, Math.min(3, count || 1));
-  for (let i = 0; i < n; i++) throwTomato((delay || 0) + i * 150, victimName, i);
+  // Quem esta no picadeiro e sabota os demais: o tomate sai DELE em
+  // direcao a tela (cresce e estoura na tela), nao nele.
+  const attacker = (attackerName && S) ? S.players.find(p => p.name === attackerName) : null;
+  const fromStage = typeof victimName === 'string' && victimName.startsWith('__picadeiro__');
+  for (let i = 0; i < n; i++) {
+    if (fromStage) throwTomatoFromStage((delay || 0) + i * 150, attackerName, i);
+    else throwTomato((delay || 0) + i * 150, victimName, i);
+  }
+}
+function throwTomatoFromStage(delay, attackerName, index) {
+  const layer = $('tomatoLayer');
+  if (!layer || layer.childElementCount > 16) return;
+  setTimeout(() => {
+    if (!$('tomatoLayer')) return;
+    const origin = tomatoTarget(attackerName);
+    const tx = window.innerWidth / 2 + (Math.random() * 120 - 60);
+    const ty = window.innerHeight * 0.55 + (Math.random() * 80 - 40);
+    if (tomatoReducedMotion()) { tomatoSplat(tx, ty, null, true); return; }
+    const el = document.createElement('div');
+    el.className = 'flying-tomato';
+    el.innerHTML = '<img src="' + asset('icones/tomate.webp') + '" alt="" aria-hidden="true" draggable="false">';
+    layer.appendChild(el);
+    const size = el.getBoundingClientRect().width || 72;
+    const frames = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12;
+      const x = origin.x + (tx - origin.x) * t;
+      const y = origin.y + (ty - origin.y) * t - 60 * Math.sin(Math.PI * t);
+      frames.push({
+        transform: 'translate(' + (x - size / 2) + 'px,' + (y - size / 2) + 'px)' +
+          ' rotate(' + (t * 560) + 'deg) scale(' + (0.45 + 1.9 * t) + ')',
+        opacity: t === 0 ? 0 : 1, offset: t
+      });
+    }
+    const anim = el.animate(frames, { duration: TOMATO_FLIGHT_MS, easing: 'linear', fill: 'forwards' });
+    let done = false;
+    const impact = () => { if (done) return; done = true; el.remove(); tomatoSplat(tx, ty, null, false); };
+    anim.onfinish = impact;
+    setTimeout(impact, TOMATO_FLIGHT_MS + 250);
+  }, delay || 0);
+}
+
+/* ===== Cagar no Chao: coco balancando + pum (caso unico, sem tomate) ===== */
+function playPum(delay) {
+  // Som de pum enviado por Adriano (arquivo fx-pum).
+  playFx('fx-pum', delay || 0);
+}
+function cagarAnimation(delay) {
+  const layer = $('tomatoLayer');
+  if (!layer) return;
+  setTimeout(() => {
+    if (!$('tomatoLayer')) return;
+    const alvo = tomatoTarget(null);
+    const el = document.createElement('div');
+    el.setAttribute('aria-hidden', 'true');
+    el.textContent = '💩';
+    el.style.cssText = 'position:absolute;left:0;top:0;font-size:clamp(72px,14vw,150px);line-height:1;' +
+      'filter:drop-shadow(0 10px 14px #000a);pointer-events:none;';
+    layer.appendChild(el);
+    const w = el.getBoundingClientRect().width || 110;
+    const base = 'translate(' + (alvo.x - w / 2) + 'px,' + (alvo.y - w / 2) + 'px)';
+    const reduzido = tomatoReducedMotion();
+    const frames = reduzido
+      ? [{ transform: base, opacity: 0 }, { transform: base, opacity: 1, offset: .25 },
+         { transform: base, opacity: 1, offset: .75 }, { transform: base, opacity: 0 }]
+      : [{ transform: base + ' translateY(-70px) scale(.4) rotate(-14deg)', opacity: 0 },
+         { transform: base + ' translateY(0) scale(1.15) rotate(10deg)', opacity: 1, offset: .22 },
+         { transform: base + ' scale(1) rotate(-16deg)', opacity: 1, offset: .38 },
+         { transform: base + ' scale(1) rotate(16deg)', opacity: 1, offset: .54 },
+         { transform: base + ' scale(1) rotate(-12deg)', opacity: 1, offset: .70 },
+         { transform: base + ' scale(1) rotate(8deg)', opacity: 1, offset: .84 },
+         { transform: base + ' translateY(26px) scale(.92) rotate(0deg)', opacity: 0 }];
+    const dur = reduzido ? 1100 : 1900;
+    el.animate(frames, { duration: dur, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(() => el.remove(), dur + 80);
+    if (!reduzido) {
+      // Nuvenzinhas de fedor subindo ao redor.
+      for (let i = 0; i < 5; i++) {
+        const nuvem = document.createElement('div');
+        nuvem.setAttribute('aria-hidden', 'true');
+        nuvem.textContent = '💨';
+        nuvem.style.cssText = 'position:absolute;left:0;top:0;font-size:34px;pointer-events:none;opacity:0;';
+        layer.appendChild(nuvem);
+        const dx = (Math.random() * 190 - 95), dy = -(70 + Math.random() * 90);
+        nuvem.animate([
+          { transform: 'translate(' + alvo.x + 'px,' + alvo.y + 'px) scale(.6)', opacity: 0 },
+          { transform: 'translate(' + (alvo.x + dx * .6) + 'px,' + (alvo.y + dy * .6) + 'px) scale(1)', opacity: .85, offset: .45 },
+          { transform: 'translate(' + (alvo.x + dx) + 'px,' + (alvo.y + dy) + 'px) scale(1.35)', opacity: 0 }
+        ], { duration: 1300, delay: 250 + i * 160, easing: 'ease-out', fill: 'forwards' });
+        setTimeout(() => nuvem.remove(), 2300);
+      }
+    }
+  }, delay || 0);
 }
 
 /* ===== Tremidinha da plateia + vaia passando =====
@@ -2248,12 +2386,19 @@ async function togglePhoneFullscreen() {
   if (S) render();
 }
 function toggleShop(force) {
-  shopOpen = typeof force === 'boolean' ? force : !shopOpen;
+  // Loja abre direto na carta ampliada (com as 4 embaixo p/ trocar).
+  const abrir = typeof force === 'boolean' ? force : !(zoomTreasure && zoomTreasure.source === 'shop');
+  shopOpen = abrir;
+  if (abrir && S && (S.shop || []).length) openTreasureZoom('shop', 0);
+  else closeTreasureZoom();
   if (S) render();
 }
 function focusDice() {
   const box = document.querySelector('#phone .phone-dice');
   if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // Alem de levar ate os dados, ja faz a rolagem (respeitando os guardados).
+  const mine = me();
+  if (mine && S && S.currentId === mine.id && S.phase === 'roll' && S.rolls < (mine.maxRolls || 3)) rollDice();
 }
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement) {
@@ -2271,13 +2416,13 @@ function playerCard(p, i) {
     ${inRing || !p.profession ? pixelArt(p.profession || 'ajudante-de-picadeiro') : `<img src="${profImg(p.profession)}" alt="${profName(p.profession)}">`}
     <h3>${turn ? '▶ ' : ''}${p.name}${secretBadge(p)}</h3><div>${profLabel(p)}${inRing ? ' • NO PICADEIRO' : ' • camarim'}</div>
     <div>${icon('coracao')}Saúde ${p.hp}/10</div><div class="bar"><i style="width:${p.hp * 10}%"></i></div>
-    <div>${icon('estrela')}Talento ${p.talent}/20 • ${icon('moeda')}Negociação ${p.negotiation}</div><div class="bar t"><i style="width:${Math.min(100, p.talent * 5)}%"></i></div>
+    <div>${icon('estrela')}Talento ${p.talent}/${S.winTalent || 10} • ${icon('moeda')}Negociação ${p.negotiation}</div><div class="bar t"><i style="width:${Math.min(100, p.talent * 100 / (S.winTalent || 10))}%"></i></div>
     <div class="secret-line">${hasSecretPublic(p) ? (p.secretRevealed && p.secret ? 'Segredo revelado: ' + p.secret.name : 'Carta de segredo guardada') : ''}</div>
   </div>`;
 }
 
 let lastDiceSig = '', diceRolling = false;
-const DIE_LABELS = ['', '1 • pontuar', '2 • pontuar', '3 • pontuar', '4 • negociar', '5 • descansar', '6 • sabotar'];
+const DIE_LABELS = ['', 'pontuar', 'pontuar', 'pontuar', 'negociar', 'descansar', 'sabotar'];
 function dieFace(v, rolling) {
   const img = (n, cls) => `<img class="die-art ${cls}" src="${asset('dados/dado-' + n + '.webp')}" alt="" aria-hidden="true" draggable="false">`;
   if (!rolling) return '<span class="die-spin">' + img(v, 'final-face') + '</span>';
@@ -2297,8 +2442,17 @@ function dieFace(v, rolling) {
 }
 function dieHtml(d, i) {
   const kept = !!keep[i];
-  const rolling = diceRolling && !kept;
-  return `<div class="die v${d.v} ${kept ? 'keep' : ''} ${rolling ? 'rolling' : ''} ${i % 2 ? 'alt' : ''}" style="--delay:${i * 45}ms" role="button" aria-label="Dado ${DIE_LABELS[d.v]}${kept ? ', guardado' : ''}" title="${DIE_LABELS[d.v]}" onclick="toggleKeep(${i})">${kept ? '<span class="kept-badge">🔒 GUARDADO</span>' : ''}<span class="face">${dieFace(d.v, rolling)}</span><small>${DIE_LABELS[d.v]}</small></div>`;
+  const rolling = diceRolling && !kept && !d.cancelled;
+  // No picadeiro nao descansa: o coracao (5) nao surte efeito e fica cinza,
+  // exceto o Ajudante de Picadeiro dividindo o picadeiro (Montar Estrutura
+  // cura o outro artista com esses dados).
+  const cur = S && S.players ? S.players[S.turn] : null;
+  const noPicadeiro = !!(cur && (S.stageIds || []).includes(cur.id));
+  const ajudanteCurando = !!(cur && (cur.profession === 'ajudante-de-picadeiro' || cur.profession2 === 'ajudante-de-picadeiro') && (S.stageIds || []).length > 1);
+  const semEfeito = d.v === 5 && noPicadeiro && !ajudanteCurando;
+  const curaOutro = d.v === 5 && noPicadeiro && ajudanteCurando;
+  const rotulo = DIE_LABELS[d.v] + (semEfeito ? ' (sem efeito no picadeiro)' : curaOutro ? ' (cura o outro artista)' : '');
+  return `<div class="die v${d.v} ${kept ? 'keep' : ''} ${rolling ? 'rolling' : ''} ${semEfeito ? 'sem-efeito' : ''} ${curaOutro ? 'cura-outro' : ''} ${i >= 6 && !d.cancelled ? 'extra' : ''} ${d.cancelled ? 'cancelado' : ''} ${i % 2 ? 'alt' : ''}" style="--delay:${i * 45}ms" role="button" aria-label="Dado ${rotulo}${kept ? ', guardado' : ''}" title="${rotulo}" onclick="toggleKeep(${i})"><span class="face">${dieFace(d.v, rolling)}${semEfeito ? `<img class="coracao-cinza" src="${asset('icones/coracao.webp')}" alt="" aria-hidden="true" draggable="false">` : ''}</span><small>${d.cancelled ? 'cancelado' : DIE_LABELS[d.v]}</small></div>`;
 }
 function trackDiceRoll() {
   const sig = S ? (S.turn + ':' + S.rolls + ':' + S.dice.map(d=>d.v).join(',')) : '';
@@ -2318,6 +2472,7 @@ function trackDiceRoll() {
 
 function render() {
   if (!S) return;
+  const rwt = $('rulesWinTalent'); if (rwt) rwt.textContent = S.winTalent || 10;
   document.body.classList.toggle('telao', isTelao());
   document.body.classList.toggle('has-player', !!me());
   document.body.classList.toggle('in-game', !!S.started);
@@ -2387,8 +2542,8 @@ function render() {
       hint = myTurn ? 'Primeiro turno do espetáculo: sem escolha de recompensa — já vai começar a rolagem!'
         : cur.name + ' está abrindo o espetáculo…';
     } else if (mine && S.pending && S.pending.playerId === mine.id) {
-      controls = `<button class="gold" onclick="act('stageChoice',{choice:'talent'})">${icon('estrela')}+2 talentos</button>
-                  <button onclick="act('stageChoice',{choice:'secret'})">🤫 +1 talento e segredo</button>`;
+      controls = `<button class="gold" onclick="act('stageChoice',{choice:'talent'})">${icon('estrela')}+1 talento</button>
+                  <button onclick="act('stageChoice',{choice:'secret'})">🤫 Carta de segredo</button>`;
       hint = 'Você começou o turno no picadeiro. Escolha sua recompensa.';
     } else hint = cur.name + ' está escolhendo a recompensa do picadeiro…';
   } else if (S.phase === 'victimChoice') {
@@ -2417,6 +2572,23 @@ function render() {
         ? '<button onclick="barbadaMode()">🧔 Dado Emaranhado: tocar num dado pra refazer</button>' : '');
       hint = 'Aguardando ' + cur.name + ' rolar…';
     }
+  } else if (S.phase === 'dieReaction') {
+    const pend = S.pending || {};
+    const elegivel = mine && (pend.eligible || []).includes(mine.id) && !(pend.decided || {})[mine.id];
+    const restante = Math.max(0, Math.ceil(((pend.deadline || 0) - Date.now()) / 1000));
+    if (elegivel) {
+      controls = '<span class="wait-note">⏳ Janela de reação: <b id="dieCountdown">' + restante + 's</b> pra alterar um dado!</span>' +
+        (hasProfC(mine, 'mulher-barbada') && !mine.barbadaUsed ? '<button class="gold" onclick="barbadaMode()">🧔 Dado Emaranhado: tocar num dado pra refazer</button>' : '') +
+        ((mine.treasures || []).some(t => t.id === 'caiu-na-quina' && t.active)
+          ? '<button class="gold" onclick="caiMode()">🎲 Caiu na Quina!: tocar num dado pra rolar de novo</button>' : '') +
+        ((mine.secret && mine.secret.id === 'dado-viciado') || (mine.extraSecret && mine.extraSecret.id === 'dado-viciado')
+          ? '<button class="gold" onclick="useSecret()">🎲 Usar Dado Viciado</button>' : '') +
+        '<button onclick="act(\'passDieReaction\')">Não usar</button>';
+      hint = 'Decida em 5 segundos: use sua habilidade/carta de alterar dado ou toque em Não usar. Sem decidir, o jogo segue.';
+    } else {
+      controls = '<span class="wait-note">⏳ Aguardando decisão de quem pode alterar um dado… <b id="dieCountdown">' + restante + 's</b></span>';
+      hint = cur.name + ' confirmou a jogada. Janela de reação aberta por 5 segundos.';
+    }
   } else if (S.phase === 'shop') {
     if (myTurn) {
       controls = (hasProfC(mine, 'contorcionista') && !(S.stageIds || []).includes(mine.id) ? '<button onclick="act(\'contorcionista\')">🤸 Trocar 2 negociações por 1 de saúde</button>' : '') +
@@ -2434,7 +2606,7 @@ function render() {
     $('secretBox').classList.add('hidden');
     $('players').innerHTML = S.players.map(playerCard).join('');
     $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
-    $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
+    $('log').innerHTML = S.log.map(l => '<div>' + comSimbolos(l) + '</div>').join('');
     $('gameHostControls').innerHTML = (isOnlineHost() ? '<button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
     soundEvents(); cardNarrationEvents(); return;
   }
@@ -2447,15 +2619,15 @@ function render() {
   if (mine && mine.secret) {
     sb.classList.remove('hidden');
     sb.innerHTML = `<h3>🤫 Seu segredo (só você vê)</h3>
-      <div id="secretText" style="filter:blur(8px)"><img src="${asset(mine.secret.img)}" alt="${mine.secret.name}" style="max-width:240px;border-radius:12px"><p><b>${mine.secret.name}</b><br>${mine.secret.text}</p></div>
-      <button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button>
+      <div id="secretText" style="filter:${secretPeeked ? 'none' : 'blur(8px)'}"><img src="${asset(mine.secret.img)}" alt="${mine.secret.name}" style="max-width:240px;border-radius:12px"><p><b>${mine.secret.name}</b><br>${comSimbolos(mine.secret.text)}</p></div>
+      <button id="peekBtn" onclick="peek()">${secretPeeked ? '🙈 Clicar para ocultar' : '👁 Clicar para ver'}</button>
       <button class="gold" onclick="useSecret()">🤫 Usar segredo</button>
       ${mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar para provocar</button>'}`;
   } else sb.classList.add('hidden');
 
   $('players').innerHTML = S.players.map(playerCard).join('');
   $('shop').innerHTML = S.shop.map((t, i) => treasureCard(t, 'shop', i)).join('');
-  $('log').innerHTML = S.log.map(l => '<div>' + l + '</div>').join('');
+  $('log').innerHTML = S.log.map(l => '<div>' + comSimbolos(l) + '</div>').join('');
   soundEvents(); cardNarrationEvents();
   $('gameHostControls').innerHTML = (isHost()
     ? '<button onclick="toggleProjector()"><img class="px-icon" data-icon="telao" alt="">Modo projetor</button><button onclick="act(\'restart\')">🔄 Reiniciar sala</button>' : '') + leaveButtonsHtml();
@@ -2473,14 +2645,14 @@ function treasureCard(t, source, i, size) {
   </div>`;
   return `<div class="tcard ${size || ''}"${click} aria-label="Carta de tesouro ${t.name}">
     <div class="tcard-title">${t.name}</div>
-    <div class="tcard-text">${t.text || ''}</div>
+    <div class="tcard-text">${comSimbolos(t.text)}</div>
     <div class="tcard-foot">CIRCUS</div>
   </div>`;
 }
 let zoomTreasure = null, zoomSig = '';
 function openTreasureZoom(source, i) { zoomTreasure = { source, index: i }; zoomSig = ''; renderTreasureZoom(); }
 function closeTreasureZoom() {
-  zoomTreasure = null; zoomSig = '';
+  zoomTreasure = null; zoomSig = ''; shopOpen = false;
   const box = $('cardZoom'); if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
 }
 function zoomCardData() {
@@ -2515,17 +2687,18 @@ function renderTreasureZoom() {
     `<div class="zoom-actions">${zoomTreasure.source === 'hand' || zoomTreasure.source === 'active'
       ? (t.active
           ? '<span class="zoom-note">🃏 Carta MANTER ativa na sua mão</span>' +
-            (['banda-de-um-homem-so','furo-na-lona','humanamente-impossivel','conduzindo-o-espetaculo','de-olhos-vendados','disfarce-apropriado','clarividencia-conveniente','nao-me-escondam-nada','caiu-na-quina','tem-algum-palhaco-aqui'].includes(t.id)
+            (['banda-de-um-homem-so','furo-na-lona','humanamente-impossivel','conduzindo-o-espetaculo','clarividencia-conveniente','caiu-na-quina','tem-algum-palhaco-aqui'].includes(t.id)
               ? `<button class="gold" onclick="useTreasureZoom()">▶ Usar carta</button>` : '')
           : '<span class="zoom-note">✔ Carta DESCARTAR: efeito já aplicado quando você comprou</span>')
       : ''}${canBuy
       ? `<button class="gold" ${afford ? '' : 'disabled'} onclick="buyTreasureZoom()">${afford
-          ? icon('moeda') + 'Comprar por ' + price + ' negociações'
-          : '🤝 Faltam ' + (price - mine.negotiation) + ' negociações'}</button>` : ''}
+          ? icon('moeda') + 'Comprar por ' + price + ' ' + icon('moeda')
+          : '🤝 Faltam ' + (price - mine.negotiation) + ' ' + icon('moeda')}</button>` : ''}
+      ${zoomTreasure.source === 'shop' && canBuy ? `<button onclick="act('burn')" ${mine.negotiation < (hasProfC(mine, 'malabarista') ? 1 : 2) ? 'disabled' : ''}>🔥 Queimar os 4 tesouros (${hasProfC(mine, 'malabarista') ? 1 : 2} ${icon('moeda')})</button>` : ''}
       <button onclick="closeTreasureZoom()">✖ Fechar</button></div>`;
   box.classList.remove('hidden');
 }
-const TREASURE_TARGET = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','nao-me-escondam-nada'];
+const TREASURE_TARGET = ['bola-de-cristal','camera-escondida','mudanca-de-planos','complo','sugador-de-energia','demitido','medo-de-palhaco','remanejando-a-trupe'];
 function pickTarget(title) {
   const mine = me();
   const others = (S ? S.players : []).filter(p => !mine || p.id !== mine.id);
@@ -2551,7 +2724,7 @@ function useTreasureZoom() {
   const mine = me();
   const t = mine ? (mine.treasures || [])[i] : null;
   const extra = {};
-  if (t && t.id === 'nao-me-escondam-nada') extra.targetId = pickTarget('Revelar o segredo de quem?');
+  if (t && t.id === 'humanamente-impossivel') extra.modo = confirm('Trocar 1 negociação por 1 de saúde? (Cancelar = trocar 2 de saúde por 1 negociação)') ? 'saude' : 'energia';
   if (t && t.id === 'caiu-na-quina') {
     const pick = prompt('Qual dado rolar de novo? (1 a ' + ((S.dice || []).length || 6) + ')', '1');
     extra.dieIndex = Math.max(0, (parseInt(pick, 10) || 1) - 1);
@@ -2560,6 +2733,14 @@ function useTreasureZoom() {
   act('useTreasure', { index: i, ...extra });
 }
 function refreshTreasureZoom() { if (zoomTreasure) renderTreasureZoom(); }
+function openProfZoom(profId) {
+  const box = $('cardZoom'); if (!box || !profId) return;
+  zoomTreasure = null; zoomSig = '';
+  box.innerHTML = '<img src="' + profImg(profId) + '" alt="' + profName(profId) + '" style="max-width:min(92vw,430px);max-height:78dvh;object-fit:contain">' +
+    '<div class="zoom-note">' + profName(profId) + ' — ' + profAbility(profId) + '</div>' +
+    '<div class="zoom-actions"><button onclick="closeTreasureZoom()">✖ Fechar</button></div>';
+  box.classList.remove('hidden');
+}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTreasureZoom(); });
 
 function selectHand(i) { selectedHand = selectedHand === i ? -1 : i; render(); }
@@ -2648,11 +2829,10 @@ function trupeStripHtml(mine) {
 /* Trilho lateral do celular: loja (abre/fecha o painel das 4 cartas),
    dados (só acende e habilita na hora de rolar) e virar tela cheia. */
 function phoneRailHtml(diceMode, shopMode) {
-  const shopCount = (S.shop || []).length;
   return '<nav class="phone-rail" aria-label="Atalhos do celular">' +
     '<button class="rail-btn' + (shopOpen ? ' open' : '') + (shopMode ? ' active' : '') + '" onclick="toggleShop()" ' +
       'aria-expanded="' + shopOpen + '" aria-label="' + (shopOpen ? 'Fechar a loja' : 'Abrir a loja com os tesouros da mesa') + '">' +
-      icon('moeda') + '<span>Loja</span>' + (shopCount ? '<b class="rail-count">' + shopCount + '</b>' : '') + '</button>' +
+      icon('moeda') + '<span>Loja</span></button>' +
     '<button class="rail-btn' + (diceMode ? ' active' : '') + '" onclick="focusDice()" ' + (diceMode ? '' : 'disabled ') +
       'aria-label="' + (diceMode ? 'Dados: é a sua hora de rolar' : 'Dados: acende na sua hora de rolar') + '">' +
       icon('dado') + '<span>Dados</span></button>' +
@@ -2663,7 +2843,7 @@ function phoneRailHtml(diceMode, shopMode) {
 /* Painel da loja: as 4 cartas da mesa, clicáveis (toque amplia e, na
    fase de negociação, compra). Fechar esconde o painel de volta. */
 function shopPanelHtml(mine, shopMode) {
-  if (!shopOpen || !(S.shop || []).length || S.finished) return '';
+  return ''; // tela intermediaria da loja removida: abre direto na carta ampliada
   return '<div class="shop-backdrop" onclick="toggleShop(false)"></div>' +
     '<div class="shop-panel" role="dialog" aria-label="Loja: tesouros na mesa">' +
     '<div class="shop-panel-head"><h3>' + icon('moeda') + 'Tesouros na mesa</h3>' +
@@ -2699,12 +2879,12 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     ${trupeStripHtml(mine)}`;
   const mainCardHtml = `
     <div class="main-card">
-      <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}">
-      ${mine.profession2 ? '<img src="' + profImg(mine.profession2) + '" alt="' + profName(mine.profession2) + '">' : ''}
+      <img src="${profImg(mine.profession)}" alt="${profName(mine.profession)}" onclick="openProfZoom('${mine.profession}')" title="Toque para ampliar">
+      ${mine.profession2 ? '<img src="' + profImg(mine.profession2) + '" alt="' + profName(mine.profession2) + '" onclick="openProfZoom(\'' + mine.profession2 + '\')" title="Toque para ampliar">' : ''}
       <h2>${mine.name}${secretBadge(mine, true)}${manterBadges(mine)} • ${profLabel(mine)}</h2>
       <div class="where-line">${(S.stageId === mine.id || (S.stageIds || []).includes(mine.id)) ? 'Você está NO PICADEIRO' : '🪑 Você está no camarim'}${mine.out ? ' • fora do espetáculo' : ''}</div>
       <div class="hpwrap"><div>${icon('coracao')}Vida ${mine.hp}/10</div><div class="bar"><i style="width:${mine.hp * 10}%"></i></div></div>
-      <div class="chips"><span class="chip">${icon('estrela')}Talento ${mine.talent}/20</span><span class="chip">${icon('moeda')}Negociação ${mine.negotiation}</span></div>
+      <div class="chips"><span class="chip">${icon('estrela')}Talento ${mine.talent}/${S.winTalent || 10}</span><span class="chip">${icon('moeda')}Negociação ${mine.negotiation}</span></div>
     </div>`;
   const actionHtml = (controls || hint)
     ? '<div class="action-bar">' + (controls || '') +
@@ -2729,8 +2909,8 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   const reactionNow = S.reaction && S.reaction.playerId !== mine.id && (
     (mine.secret && mine.secret.id === 'oops' && S.reaction.kind === 'secret') ||
     (mine.secret && mine.secret.id === 'pura-desonestidade' && S.reaction.kind !== 'secret'));
-  if (mine.secret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:blur(8px)"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + mine.secret.text + '</div><button onmousedown="peek(true)" onmouseup="peek(false)" ontouchstart="peek(true)" ontouchend="peek(false)">👁 Segurar para espiar</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
-  if (mine.extraSecret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + mine.extraSecret.text + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
+  if (mine.secret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo', detail:(reactionNow ? '<p class="wait-note">⚡ Janela de reação aberta! Use seu segredo agora para cancelar e desfazer o efeito, antes de o jogo andar.</p>' : '') + '<div id="secretText" style="filter:' + (secretPeeked ? 'none' : 'blur(8px)') + '"><img src="' + asset(mine.secret.img) + '" alt="' + mine.secret.name + '" style="max-width:230px;border-radius:12px"><br><b>' + mine.secret.name + '</b><br>' + comSimbolos(mine.secret.text) + '</div><button id="peekBtn" onclick="peek()">' + (secretPeeked ? '🙈 Clicar para ocultar' : '👁 Clicar para ver') + '</button><button class="gold" onclick="useSecret()">🤫 Usar segredo</button>' + (mine.secretRevealed ? '' : '<button onclick="act(\'revealSecret\')">😏 Revelar</button>') });
+  if (mine.extraSecret) hand.push({ icon:'<span class="secret-badge" aria-hidden="true"><span>?</span></span>', title:'Segredo extra', detail:'<b>' + mine.extraSecret.name + '</b><br>' + comSimbolos(mine.extraSecret.text) + '<br><button class="gold" onclick="useSecretExtra()">🤫 Usar segredo extra</button>' });
   (mine.treasures || []).forEach((t, ti) => { if (t.kind === 'manter' && t.active) hand.push({ treasure:t, treasureIndex:ti }); }); // DESCARTAR: usou, sumiu da mão
   const detail = selectedHand >= 0 && selectedHand < 100 && hand[selectedHand] && hand[selectedHand].detail
     ? '<div class="shop-backdrop" onclick="closeHandDetail()"></div><div class="hand-detail-sheet" role="dialog" aria-label="Carta selecionada">' +
@@ -2749,12 +2929,16 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     phoneRailHtml(false, shopMode) + shopPanelHtml(mine, shopMode) + detail;
 }
 
-let barbadaArmed = false;
+let barbadaArmed = false, caiArmed = false;
+function caiMode() { caiArmed = true; const h = $('hint'); if (h) h.textContent = '🎲 Toque no dado que vai rolar de novo (Caiu na Quina!).'; }
 function barbadaMode() { barbadaArmed = true; const h = $('hint'); if (h) h.textContent = '🧔 Toque no dado que vai ser refeito.'; }
 function domadorMode() { domadorArmed = true; $('hint').textContent = '🦁 Toque no dado que vai virar 6.'; }
 function toggleKeep(i) {
   if (domadorArmed) { domadorArmed = false; playFx('fx-sucesso'); act('domador', { index: i }); return; }
   if (barbadaArmed) { barbadaArmed = false; playFx('fx-sucesso'); act('barbada', { index: i }); return; }
+  if (caiArmed) { caiArmed = false; playFx('fx-sucesso');
+    const mine = me(); const idx = mine ? (mine.treasures || []).findIndex(t => t.id === 'caiu-na-quina' && t.active) : -1;
+    if (idx >= 0) act('useTreasure', { index: idx, dieIndex: i }); return; }
   keep[i] = !keep[i]; playFx(keep[i] ? 'fx-boing' : 'fx-sair'); render();
 }
 function rollDice() { act('roll', { keep }); } // o som toca junto com a animação (trackDiceRoll)
@@ -2787,7 +2971,12 @@ function useSecret() {
   if (!confirm('Usar o segredo "' + mine.secret.name + '" agora? Ele será revelado e descartado.')) return;
   playFx('fx-segredo'); act('useSecret', extra);
 }
-function peek(on) { const el = $('secretText'); if (el) el.style.filter = on ? 'none' : 'blur(8px)'; }
+let secretPeeked = false; // revelado fica revelado ate clicar p/ ocultar
+function peek() { const el = $('secretText'); if (!el) return;
+  secretPeeked = !secretPeeked;
+  el.style.filter = secretPeeked ? 'none' : 'blur(8px)';
+  const b = $('peekBtn'); if (b) b.textContent = secretPeeked ? '🙈 Clicar para ocultar' : '👁 Clicar para ver';
+}
 
 const PROFS = ['magico','malabarista','domador','rumbeira','contorcionista','palhaco','mestre-de-cerimonia','trapezista','ajudante-de-picadeiro','monga','mulher-barbada','cigana','equilibrista'];
 $('rulesProfs').innerHTML = PROFS.map(id => `<img src="${profImg(id)}" alt="${id}">`).join('');
@@ -2853,7 +3042,7 @@ const TIPS = [
   { title: '🎲 Guardar dado', text: 'Na sua vez, toque nos dados que quer guardar antes de rolar de novo. Dado guardado fica com borda dourada e não muda.' },
   { title: '✔ Confirmar a jogada', text: 'Quando estiver feliz com os dados, toque em Confirmar jogada. Aí o jogo resolve talentos, moedas, corações e tomates.' },
   { title: '🪙 Comprar tesouro', text: 'Moeda dourada é negociação. Na fase de negociação, toque num tesouro da mesa para ampliar, ler tudo e comprar pelo custo da carta.' },
-  { title: '🤫 Seu segredo', text: 'Começando o turno no picadeiro, você pode pegar uma carta de segredo. Ela fica só no seu aparelho: segure para espiar e use quando o gatilho acontecer.' },
+  { title: '🤫 Seu segredo', text: 'Começando o turno no picadeiro, você pode pegar uma carta de segredo. Ela fica só no seu aparelho: clique para ver (e clique de novo para ocultar) e use quando o gatilho acontecer.' },
 ];
 let tipStep = 0;
 function tipsDone() { return localStorage.getItem('circus-tips-done') === '1'; }
@@ -3205,13 +3394,51 @@ function soundEvents() {
       if (top.includes('entrou no picadeiro') || top.includes('obrigado a se retirar')) {
         consider('curta-entrou-picadeiro', 85, 3);
         playFx('fx-fanfarra', d); playCrowd('publico-aplausos', d + 250); spotlightSweep(d + 150);
+      } else if (top.includes('Cagar no Chão!')) {
+        // Caso unico: coco balancando no picadeiro + pum, sem tomate.
+        cagarAnimation(d); playPum(d + 180);
+        playCrowd('publico-risada', d + 700);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('Anúncio Duvidoso!')) {
+        const m = top.match(/dobrou o dano em (.+?) no palco: (\d+)!/);
+        const vitimas = m ? m[1].split(' e ') : [null];
+        vitimas.forEach((nome, vi) => throwTomatoes(2, d + vi * 260, nome, null));
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
+        playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('Golpe Traiçoeiro!')) {
+        const m = top.match(/A cura de (.+?) virou sabotagem/) || top.match(/Golpe Traiçoeiro! (.+?) recebeu 3 de dano/);
+        throwTomatoes(3, d, m ? m[1] : null, null);
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
+        playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('Abordagem Agressiva!')) {
+        const m = top.match(/somou \+2 à sabotagem em (.+?)\./);
+        const vitimas = (m && m[1] !== 'todos os demais') ? m[1].split(' e ') : [null];
+        vitimas.forEach((nome, vi) => throwTomatoes(2, d + vi * 260, nome, null));
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
+        playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
+        enqueueNarration('sabotagem');
+      } else if (top.includes('Inveja Mata:')) {
+        const m = top.match(/Inveja Mata: (\d+) de sabotagem em ([^;.]+)/);
+        const vitimas = m ? m[2].split(' e ') : [null];
+        vitimas.forEach((nome, vi) => throwTomatoes(m ? Number(m[1]) : 1, d + vi * 260, nome, null));
+        playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
+        playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
+        playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
+        enqueueNarration('sabotagem');
       } else if (top.includes('sabotou') || top.includes('Trinca de 6')) {
         // Tomate voa em arco e estoura na vítima (sem apito): o splat
         // (fx-tomate) e o espanto caem no impacto, a vaia vem depois.
-        const m = top.match(/sabotou (.+?) com (\d+) de dano/);
-        const victimName = (m && m[1] !== 'todos os outros') ? m[1] : null;
+        const m = top.match(/sabotou (?:do picadeiro|do camarim) (.+?) com (\d+) de dano/);
+        const doPicadeiro = top.includes('sabotou do picadeiro');
+        const victimName = doPicadeiro ? '__picadeiro__' : ((m && m[1] !== 'todos os outros') ? m[1] : null);
         const tomatoes = m ? Number(m[2]) : (top.includes('Trinca de 6') ? 3 : 1);
-        throwTomatoes(tomatoes, d, victimName);
+        const ma = top.match(/^💥 (.+?) sabotou /);
+        throwTomatoes(tomatoes, d, victimName, ma ? ma[1] : null);
         playFx('fx-tomate', d + TOMATO_FLIGHT_MS);
         playCrowd('publico-espanto', d + TOMATO_FLIGHT_MS - 30);
         playCrowd('publico-vaia', d + TOMATO_FLIGHT_MS + 600);
@@ -3230,7 +3457,7 @@ function soundEvents() {
         playCrowd('publico-espanto', d + 150);
       } else if (top.includes('não perdeu saúde com a sabotagem')) {
         playCrowd('publico-risada', d + 200); playCrowd('publico-aplausos', d + 700);
-      } else if (top.includes('brilhou no palco') || top.includes('pegou +1 talento e uma carta de segredo')) {
+      } else if (top.includes('brilhou no palco') || top.includes('pegou uma carta de segredo')) {
         playFx('fx-sucesso', d); playCrowd('publico-aplausos', d + 200); consider('pontuacao', 62, 2);
       } else if (top.includes('voltou ao camarim') || top.includes('saiu sob aplausos') || top.includes('desapareceu')) {
         playFx('fx-sair', d); playCrowd('publico-aplausos', d + 250); consider('curta-caiu-picadeiro', 84, 3);
@@ -3256,5 +3483,7 @@ syncVolumeUI();
 
 renderResume();
 </script>
+<div id="versionStamp" title="Versão publicada do Circus" style="position:fixed;right:8px;bottom:6px;z-index:5;font-size:11px;opacity:.45;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000"></div>
+<script>fetch('/api/version').then(r=>r.json()).then(d=>{document.getElementById('versionStamp').textContent='v '+d.short;}).catch(()=>{});</script>
 </body>
 </html>
