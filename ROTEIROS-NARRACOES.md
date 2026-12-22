@@ -6,65 +6,65 @@ Roteiros reescritos bem mais engraçados, com piadas de circo e do dia a dia, se
 
 ### Mágico — `audios/apresentacao-magico.mp3`
 
-Respeitável público, abram alas para o Mágico! Ele some mais rápido que dinheiro no fim do mês e reaparece fingindo que nada aconteceu. Se for sabotado no picadeiro, ele pode perder talento no lugar da saúde e voltar ao camarim num passe de mágica. Ou seja: você joga o tomate, ele some, e quem fica com cara de bobo é você. Cuidado, pessoal!
+Abram alas para o Mágico! Sabotado no picadeiro, ele pode perder talento no lugar da saúde e sumir pro camarim. Você joga o tomate e fica com cara de bobo. Cuidado, pessoal!
 
 ### Malabarista — `audios/apresentacao-malabarista.mp3`
 
-Com vocês, o Malabarista! Ele equilibra bolas, pinos, pratos e, pelo visto, também as contas da casa. A habilidade dele é cuspir fogo e queimar os tesouros da mesa pagando só uma negociação. Achou a loja sem graça? Ele troca tudo rapidinho, igual quem troca de canal quando começa o comercial. Cuidado, pessoal, que esse aí renova o estoque na base do sopro!
+Com vocês, o Malabarista! Ele queima os tesouros da mesa pagando só uma negociação. Loja sem graça? Ele renova tudo no sopro. Cuidado, pessoal!
 
 ### Domador — `audios/apresentacao-domador.mp3`
 
-Segurem as cadeiras, porque chegou o Domador! Ele encara leão, tigre e até fila de banco sem piscar. Uma vez por turno, ele pode trocar o resultado de um dado por seis, na maior cara de pau. O dado cai errado, ele estala o chicote e pronto: virou sabotagem. Cuidado, pessoal, porque com ele até o azar obedece!
+Segurem as cadeiras: chegou o Domador! Uma vez por turno, ele troca um dado por seis. Com ele, até o azar obedece. Cuidado, pessoal!
 
 ### Rumbeira — `audios/apresentacao-rumbeira.mp3`
 
-Aplausos para a Rumbeira, que entra dançando e sai com o que quiser da loja! Com seu charme irresistível, ela pode comprar tesouros dos outros jogadores pagando o dobro do preço. Ela não rouba, não: ela negocia com estilo, e você ainda agradece sorrindo. Cuidado, pessoal, segurem seus tesouros e suas carteiras!
+Aplausos para a Rumbeira! Ela compra tesouros dos outros pelo dobro do preço, com tanto charme que você ainda agradece. Cuidado, pessoal!
 
 ### Contorcionista — `audios/apresentacao-contorcionista.mp3`
 
-Preparem o pescoço, porque a Contorcionista chegou! Ela se dobra tanto que já foi confundida com uma mala de viagem. No camarim, ela troca cada duas negociações por um ponto de saúde, se recuperando toda enroladinha. É o único plano de saúde que funciona sem fila e sem senha. Cuidado, pessoal, que ela volta inteira quando menos esperam!
+Preparem o pescoço: a Contorcionista chegou! No camarim, troca duas negociações por um de saúde, toda enroladinha. Cuidado, pessoal!
 
 ### Palhaço — `audios/apresentacao-palhaco.mp3`
 
-Olha ele aí, o Palhaço! Nariz vermelho, sapato gigante e uma confiança que não cabe na lona. Quando ele deixa o picadeiro, sai sob aplausos e ainda ganha um talento de presente. Todo mundo sai de cena cansado; ele sai mais famoso do que entrou. Cuidado, pessoal, porque até a despedida dele rende ponto!
+Olha ele aí, o Palhaço! Ao deixar o picadeiro, sai sob aplausos e ganha um talento. Até a despedida dele rende ponto. Cuidado, pessoal!
 
 ### Mestre de Cerimônia — `audios/apresentacao-mestre-de-cerimonia.mp3`
 
-Com o microfone na mão e a lábia afiada, o Mestre de Cerimônia! Ele anuncia tudo com tanta convicção que até mentira parece promoção. Dividindo o picadeiro, ele escolhe: sabota todo mundo ou dobra o dano em quem está com ele no palco. É o único apresentador que também apresenta o problema. Cuidado, pessoal!
+Com microfone e lábia afiada, o Mestre de Cerimônia! Dividindo o picadeiro, sabota todo mundo ou dobra o dano no parceiro. Cuidado, pessoal!
 
 ### Trapezista — `audios/apresentacao-trapezista.mp3`
 
-Lá no alto, balançando sem medo e sem juízo, a Trapezista! Quando ela está no picadeiro e tira um seis de sabotagem, ainda garante seis talentos de uma vez. Ela voa, acerta o alvo e ainda sai pontuando igual quem achou dinheiro no bolso da calça. Cuidado, pessoal, porque essa aí não cai: ela fatura!
+Lá no alto, a Trapezista! No picadeiro, seis pontos de sabotagem garantem também seis talentos. Ela não cai: ela fatura. Cuidado, pessoal!
 
 ### Ajudante de Picadeiro — `audios/apresentacao-ajudante-de-picadeiro.mp3`
 
-Uma salva de palmas para o Ajudante de Picadeiro, o herói que monta tudo, varre tudo e ninguém lembra de agradecer! Dividindo o picadeiro, ele pode curar o outro artista usando a própria saúde. Ele é tipo carregador de celular emprestado: salva todo mundo e fica sem bateria. Cuidado, pessoal, que generosidade também ganha jogo!
+Uma salva de palmas para o Ajudante de Picadeiro! Dividindo o palco, ele pode curar o outro artista com a própria saúde. Cuidado, pessoal!
 
 ### Monga — `audios/apresentacao-monga.mp3`
 
-Tremam as lonas, porque a Monga entrou! No picadeiro ela vira um gorila enorme, daqueles que abraço vira exame de coluna. Todo dano que ela recebe no picadeiro é reduzido em um. Você joga o tomate, ela nem pisca, e o tomate pede desculpa. Cuidado, pessoal, sabotar essa aí é cansar o braço à toa!
+Tremam as lonas: a Monga entrou! No picadeiro, todo dano nela é reduzido em um. O tomate bate e pede desculpa. Cuidado, pessoal!
 
 ### Mulher Barbada — `audios/apresentacao-mulher-barbada.mp3`
 
-Recebam a Mulher Barbada, dona da barba mais respeitada do circo e de um olhar que desmonta qualquer um! Uma vez por rodada, ela obriga um jogador a rolar um dado de novo. Você comemora o resultado, ela só levanta a sobrancelha e diz: de novo, querido. Cuidado, pessoal, porque a sorte de vocês passa pelo crivo dela!
+Recebam a Mulher Barbada! Uma vez por rodada, ela obriga um jogador a rolar um dado de novo. De novo, querido. Cuidado, pessoal!
 
 ### Cigana — `audios/apresentacao-cigana.mp3`
 
-Silêncio e mistério para a Cigana, que lê a bola de cristal, a palma da mão e até a sua cara de quem vai perder! Na primeira vez em que a saúde dela chegaria a zero, ela continua viva, porque já tinha previsto esse momento e trouxe um plano B. Cuidado, pessoal, que o futuro dela não inclui sair cedo!
+Silêncio e mistério para a Cigana! Na primeira vez em que chegaria a zero de saúde, ela continua viva. Ela já tinha previsto. Cuidado, pessoal!
 
 ### Equilibrista — `audios/apresentacao-equilibrista.mp3`
 
-Prendam a respiração para a Equilibrista, andando na corda bamba como quem atravessa a sala sem acordar o gato! Se uma jogada fosse zerar a saúde dela no picadeiro, ela obriga o jogador a rolar os seis dados de novo, sem contestação. Você comemora, ela balança, e o destino tem que tentar outra vez. Cuidado, pessoal!
+Prendam a respiração para a Equilibrista! Se uma jogada fosse zerar sua saúde no picadeiro, o jogador rola os seis dados de novo. Cuidado, pessoal!
 
 ## Narrações de evento
 
 ### Abertura — `audios/abertura.mp3`
 
-Respeitável público, boa noite! A lona está de pé, a pipoca está cara e os artistas estão perigosamente confiantes! Hoje tem dado verde, moeda dourada, coração de descanso e tomate voando pra todo lado. Quem fizer vinte talentos vira estrela; quem ficar sem saúde vira história pra contar no camarim. Que comece o espetáculo, e que a amizade sobreviva até o fim!
+Respeitável público, boa noite! Quem fizer dez talentos vira estrela; quem ficar sem saúde vira história no camarim. Que comece o espetáculo!
 
 ### Próximo jogador — `audios/proximo-jogador.mp3`
 
-E lá vem o próximo artista, com a coragem de quem não leu as regras, mas vai fingir que leu! A plateia prende a respiração, os dados tremem na mão e o tomate já está sendo escolhido. Vai lá, estrela: o picadeiro é seu, a vergonha é opcional!
+Lá vem o próximo artista, fingindo que leu as regras! Vai lá, estrela: a vergonha é opcional!
 
 ### Entrada no picadeiro — `audios/entrada-picadeiro.mp3`
 
@@ -84,7 +84,7 @@ Tesouro comprado! Negociação bem feita, sorriso de quem achou promoção e inv
 
 ### Vitória — `audios/vitoria.mp3`
 
-Temos um vencedor! A lona treme, a plateia levanta e o artista campeão faz a pose de quem sempre soube que ia ganhar, mesmo tendo suado frio o jogo inteiro! Foram dados, tomates, segredos e muita cara de pau até aqui. Aplausos para a estrela da noite, e para os outros: o camarim tem água, sombra e uma revanche esperando!
+Temos um vencedor! Foram dados, tomates, segredos e muita cara de pau! Aplausos para a estrela da noite!
 
 ## Voz, eco e efeitos sonoros
 
@@ -113,7 +113,7 @@ Pedido do Arthur: com robôs jogando rápido, o narrador repetia sempre a mesma 
 
 - `abertura-2`: Alô, alô, testando! Respeitável público, a lona subiu, os dados acordaram e os tomates já estão fazendo alongamento. Que comece o espetáculo!
 - `abertura-3`: Respeitável público, boa noite! Hoje tem artista confiante, dado traiçoeiro e amizade sendo testada em público. Segurem a pipoca!
-- `abertura-4`: Senhoras e senhores, o picadeiro está pronto! Vinte talentos para a glória, dez de saúde para não virar lenda do camarim. Vamos nessa!
+- `abertura-4`: Senhoras e senhores, o picadeiro está pronto! Dez talentos para a glória, dez de saúde para não virar lenda do camarim. Vamos nessa!
 - `abertura-5`: Alô, alô! Respeitável público, preparem os aplausos e escondam os tomates, porque aqui ninguém é inocente por muito tempo!
 - `abertura-6`: Respeitável público, a cortina vai abrir! Tem moeda, coração, trinca e sabotagem esperando. Quem piscar primeiro perde o holofote!
 - `abertura-7`: Boa noite, plateia linda! Os artistas entraram sorrindo, mas a gente sabe: daqui a pouco alguém vai sair abraçado com um tomate!
@@ -238,7 +238,7 @@ Pedido do Arthur: com robôs jogando rápido, o narrador repetia sempre a mesma 
 - `vitoria-4`: Vitória! Foram dados, segredos e muita cara de pau até o topo do picadeiro. Aplausos para a estrela!
 - `vitoria-5`: O espetáculo tem dono! Quem perdeu, respira: o camarim tem água, sombra e plano de vingança!
 - `vitoria-6`: Campeão da noite! A plateia grita, a cortina fecha e a lenda começa a exagerar a história!
-- `vitoria-7`: Temos estrela! Vinte talentos ou último de pé, o importante é que a pose final ficou perfeita!
+- `vitoria-7`: Temos estrela! Dez talentos ou último de pé, o importante é que a pose final ficou perfeita!
 - `vitoria-8`: Fim de jogo e começo da lenda! Aplausos para o vencedor e respeito para quem sobreviveu aos tomates!
 - `vitoria-9`: O picadeiro escolheu seu rei ou rainha! Que venha a revanche, porque ninguém aqui aceita perder quieto!
 - `vitoria-10`: Vitória consagrada! Hoje o holofote tem nome, a lona tem história e a amizade, milagrosamente, continua!
@@ -267,12 +267,12 @@ Arthur pediu ainda mais falas curtas e engraçadas, na mesma voz com eco leve e 
 
 - `abertura-11`: Alô, alô, testando! Respeitável público, a lona subiu e os tomates acordaram. Que comece o espetáculo!
 - `abertura-12`: Respeitável público, boa noite! Artistas confiantes, dados traiçoeiros e amizade em risco. Segurem a pipoca!
-- `abertura-13`: Senhoras e senhores, o picadeiro está pronto! Vinte talentos pra glória e tomate pra todo lado!
+- `abertura-13`: Senhoras e senhores, o picadeiro está pronto! Dez talentos pra glória e tomate pra todo lado!
 - `abertura-14`: Alô, alô! Preparem os aplausos e escondam os tomates, porque ninguém aqui é inocente!
 - `abertura-15`: Respeitável público, a cortina vai abrir! Tem trinca, tesouro, segredo e sabotagem esperando!
 - `abertura-16`: Alô, alô, testando! Respeitável público, os artistas chegaram e os tomates também. Que comece!
 - `abertura-17`: Boa noite, plateia! Hoje tem dado verde, moeda dourada e traição com aplauso!
-- `abertura-18`: Senhoras e senhores, a lona está cheia! Quem fizer vinte talentos vira lenda do circo!
+- `abertura-18`: Senhoras e senhores, a lona está cheia! Quem fizer dez talentos vira lenda do circo!
 - `abertura-19`: Respeitável público, preparem o coração: tem sabotagem, trinca e segredo no picadeiro!
 - `abertura-20`: Alô, alô! O espetáculo vai começar e a amizade vai ser testada em público!
 
@@ -416,10 +416,10 @@ Pedido do Arthur: quando um jogador tira a profissão Mestre de Cerimônia, o na
 
 ### Apresentação do Mestre — variações meta novas
 
-- `apresentacao-mestre-de-cerimonia-2`: Senhoras e senhores... espera. Temos um problema de microfone: agora são DOIS Mestres de Cerimônia neste circo! Um anuncia, o outro joga. Dividindo o picadeiro, ele escolhe: sabota todo mundo do camarim ou dobra o dano em quem está com ele no palco. E eu aqui, narrando a concorrência. Cuidado, pessoal!
-- `apresentacao-mestre-de-cerimonia-3`: Respeitável público, apresento meu colega de profissão: o Mestre de Cerimônia! Ele também tem microfone, também tem lábia, e ainda por cima joga. No palco dividido, ele decide: sabotagem em todo o camarim ou dano dobrado no parceiro de cena. Só não deixem ele narrar a própria vitória. Cuidado, pessoal!
-- `apresentacao-mestre-de-cerimonia-4`: E agora, o artista que me faz pensar em aposentadoria: o Mestre de Cerimônia! Dois apresentadores, um microfone só... quem manda aqui? Dividindo o picadeiro, ele escolhe entre sabotar todo mundo ou dobrar o dano em quem estiver com ele. Se ele pegar meu lugar, eu viro plateia. Cuidado, pessoal!
-- `apresentacao-mestre-de-cerimonia-5`: Atenção, plateia: entrou meu rival direto, o Mestre de Cerimônia! Ele anuncia, ele joga, ele sabota. Compartilhando o palco, ele decide: dano em todo o camarim ou dano dobrado no colega de picadeiro. Eu narro, ele apronta. Cuidado, pessoal!
+- `apresentacao-mestre-de-cerimonia-2`: Espera... agora são dois Mestres de Cerimônia neste circo! Dividindo o picadeiro, ele sabota o camarim ou dobra o dano no parceiro. Cuidado, pessoal!
+- `apresentacao-mestre-de-cerimonia-3`: Apresento meu colega: o Mestre de Cerimônia! No palco dividido, ele sabota o camarim ou dobra o dano no parceiro. Só não deixem ele narrar a própria vitória!
+- `apresentacao-mestre-de-cerimonia-4`: E agora, meu rival de microfone: o Mestre de Cerimônia! Dividindo o picadeiro, ele sabota todo mundo ou dobra o dano no parceiro. Cuidado, pessoal!
+- `apresentacao-mestre-de-cerimonia-5`: Atenção: entrou meu rival direto, o Mestre de Cerimônia! Compartilhando o palco, ele sabota o camarim ou dobra o dano no colega. Eu narro, ele apronta!
 
 ### Entrada no picadeiro do Mestre — frases meta novas
 
@@ -469,3 +469,45 @@ que fazer o quê, curto e engraçado, pra ninguém precisar ler textão.
   no telão; online e solo, no aparelho de cada jogador.
 - **Ícone MANTER**: sempre dourado/amarelo, bem distinto do roxo do
   segredo (Arthur confundia quando a MANTER herdava a cor da carta).
+
+## Narrações curtas dos dados + corte de fila (2026-12-21)
+
+Pedido do Arthur: falas gigantes atrasavam em relação à tela — a jogada
+acabava, o narrador ainda falava a anterior e depois a outra que também já
+tinha passado. Solução nos dois modelos ao mesmo tempo: falas novas curtas
+(lista do Arthur, voz do mestre `avocado_v2:casper`, eco leve, 1,1–3,0s,
+embutidas em `public/assets-falas-curtas-1.js`) E sistema de corte por
+prioridade.
+
+Falas (exatas da lista): Trinca! Três dados iguais! / Quatro iguais! Que
+espetáculo! / Cinco iguais! Inacreditável! / Seis iguais! Histórico! /
+Pontuou! / Talento garantido! / Estrela no bolso! / Moedas na mão,
+calcinha no chão! / Negócio fechado! / Respirou. Curou! / De volta ao
+fôlego! / Sabotagem! Tomate na cara!!! / Isso vai doer! / Entrou no
+picadeiro! / Tomou o picadeiro! / Caiu do picadeiro! / Nada feito... /
+Que azar! / A plateia suspira...
+
+- Só UMA fala por jogada: a de maior placar (seis iguais > cinco > quatro
+  > trinca > sabotagem > tomou/entrou/caiu picadeiro > cura > pontuação/
+  moeda > rolagem fraca). Categorias com várias falas alternam sem repetir
+  a mesma duas vezes seguidas.
+- Corte por prioridade: próximo jogador (1) só toca se estiver tudo livre
+  e é cortado por qualquer lance; pontuação/moeda/cura/fraca (2) substituem
+  pendente antiga; trinca/sabotagem/picadeiro/carta pública (3) limpam a
+  fila e cortam a fala genérica no meio (se outra importante acabou de
+  começar, ganha 700ms de respiro e a nova é a única pendente); vitória (4)
+  corta tudo. Fala pendente velha demais é descartada, não narra passado.
+- Abertura, vitória, apresentação, regras e anúncio de carta pública
+  continuam como estavam (carta e vitória entram no sistema de corte).
+- Áudio por modo inalterado (`audioHere()`): telão só no telão; online e
+  solo, no aparelho de cada jogador.
+
+
+## Meta fixa de 10 talentos (2026-12-22)
+
+Arthur removeu qualquer escolha de meta 10/15/20 em todos os modos (telão, online e robôs): sem caixa/seletor. Vence quem completar **10 talentos** ou for o último artista vivo no picadeiro. Textos de regras/narração que diziam vinte foram atualizados para dez; a carta Ainda Não! dispara ao atingir 10.
+
+
+## Falas longas encurtadas + dez talentos (2026-12-22)
+
+Regravadas na mesma voz do mestre, com eco leve nas falas do jogo e sem eco nas regras: abertura, abertura-4, abertura-13 e abertura-18, vitória, vitória-7, próximo jogador, as 13 apresentações, as 4 variações de apresentação do Mestre, regras e a narração da carta Ainda Não! — todas dizendo **dez talentos** quando falam da meta. As apresentações e as falas-base de abertura/vitória/próximo jogador foram encurtadas mantendo habilidade, graça e sentido; as regras foram resumidas sem perder objetivo, dados, picadeiro, segredo, tesouros MANTER/DESCARTAR e eliminação.
