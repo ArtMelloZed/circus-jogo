@@ -1012,6 +1012,33 @@
   .action-bar { text-align:center; }
   .action-bar .wait-note { margin:4px 0; }
 
+  /* ===== Picadeiro compacto dentro da tela do celular =====
+     O picadeiro mora em #stageBox, dentro de #game — mas no celular do
+     telão o #game inteiro é escondido e no celular deitado (online,
+     robôs e telão) o layout de uma tela só também esconde o #game.
+     Resultado: jogando pelo celular, o picadeiro não aparecia em modo
+     nenhum. A cena compacta abaixo entra na própria tela do jogador
+     (#phone), então aparece sempre: em pé no topo, deitado no meio. */
+  .phone-stage { min-width:0; min-height:0; margin:6px 0; }
+  .phone-stage-title { margin:0 0 4px; text-align:center; font-size:19px; font-weight:bold;
+    color:#fff3d6; text-shadow:0 2px 6px #000; }
+  .phone-stage-title img.px-icon { width:1.25em; height:1.25em; margin:0 .18em 0 0;
+    border:none; border-radius:0; vertical-align:-0.28em; }
+  .phone-stage .ring-scene { min-height:0; padding:10px 8px 12px; border-width:3px; }
+  .phone-stage .stage-artists { flex-wrap:nowrap; gap:8px; align-items:flex-end; }
+  .phone-stage .stage-artist { flex:1 1 0; width:auto; max-width:none; min-width:0; padding:0; }
+  .phone-stage .ring-scene img.pixel-char { width:min(170px,42vw); max-height:18dvh; margin-bottom:4px; }
+  .phone-stage .ring-scene img.px-equilibrista { width:min(200px,48vw); }
+  .phone-stage .stage-plaque { width:100%; padding:5px 8px 6px; }
+  .phone-stage .stage-plaque h3 { font-size:18px; line-height:1.12; }
+  .phone-stage .stage-plaque .stage-prof { font-size:14.5px; line-height:1.15; }
+  .phone-stage .stage-plaque .stage-ability { display:none; }
+  .phone-stage .stage-plaque .stage-stats { font-size:15px; margin-top:2px; gap:2px 12px; }
+  .phone-stage .ring-empty { margin:8px 0; font-size:17px; }
+  /* Com a cena compacta no celular, a cena grande do tabuleiro não
+     duplica embaixo (na apresentação ela continua sendo a cena). */
+  body.has-player.in-game:not(.intro-active) #stageBox { display:none !important; }
+
   /* ===== Celular em pé: usável sem rolagem excessiva =====
      Cabeçalho encolhe, carta principal menor, loja só no painel do
      ícone e tabuleiro online compacto (sem duplicar a loja embaixo). */
@@ -1042,6 +1069,10 @@
     /* Tabuleiro embaixo, enxuto: a trupe já está na faixinha e a loja no ícone. */
     body.has-player #shopTitle, body.has-player #shop, body.has-player #logCard,
     body.has-player #playersTitle, body.has-player #players, body.has-player #game .banner { display:none !important; }
+    /* Picadeiro compacto primeiro, antes da carta e da mão. */
+    body.has-player .phone-main { display:flex; flex-direction:column; }
+    body.has-player .phone-stage { order:-1; margin:2px 0 8px; }
+    body.has-player .phone-stage .ring-scene img.pixel-char { max-height:16dvh; }
     body.has-player #stageBox { margin:8px 0; padding:9px; }
     body.has-player #stageBox > h2 { margin:0 0 5px; font-size:20px; }
     body.has-player .ring-scene { padding:10px 8px 14px; min-height:0; }
@@ -1083,7 +1114,19 @@
     body.has-player .trupe-chip { font-size:13.5px; padding:2px 9px 2px 7px; }
     body.has-player .reaction-bar { display:none; } /* deitado é só o essencial */
     body.has-player .phone-main { flex:1 1 auto; min-height:0; display:grid;
-      grid-template-columns:minmax(196px,228px) minmax(0,1fr); gap:10px; align-items:stretch; }
+      grid-template-columns:minmax(176px,212px) minmax(230px,1fr) minmax(250px,1.15fr);
+      gap:9px; align-items:stretch; }
+    /* Picadeiro no meio da tela deitada, inteiro numa tela só. */
+    body.has-player .phone-stage { margin:0; display:flex; flex-direction:column; }
+    body.has-player .phone-stage-title { flex:0 0 auto; font-size:17px; margin-bottom:3px; }
+    body.has-player .phone-stage .ring-scene { flex:1 1 auto; min-height:0;
+      display:flex; flex-direction:column; justify-content:flex-end; padding:8px 8px 10px; }
+    body.has-player .phone-stage .ring-scene img.pixel-char {
+      width:min(210px,80%); max-height:40dvh; margin-bottom:4px; }
+    body.has-player .phone-stage .ring-scene img.px-equilibrista { width:min(240px,88%); }
+    body.has-player .phone-stage .stage-plaque h3 { font-size:16.5px; }
+    body.has-player .phone-stage .stage-plaque .stage-prof { font-size:13.5px; }
+    body.has-player .phone-stage .stage-plaque .stage-stats { font-size:14px; }
     body.has-player .main-card { min-height:0; overflow:hidden; display:grid;
       grid-template-columns:minmax(84px,104px) minmax(0,1fr); column-gap:9px; align-content:center; text-align:left; }
     body.has-player .main-card > img { grid-row:1 / span 4; width:100%; height:auto; max-height:52dvh; object-fit:contain; }
@@ -1111,7 +1154,8 @@
     body.has-player .action-bar .wait-note { flex:1 1 200px; min-width:0; font-size:14px; margin:0;
       line-height:1.15; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     /* Rolagem: dados no lugar da mão, ícone lateral aceso. */
-    body.has-player .phone-main.dice-main { grid-template-columns:minmax(196px,228px) minmax(0,1fr); }
+    body.has-player .phone-main.dice-main {
+      grid-template-columns:minmax(176px,212px) minmax(230px,1fr) minmax(250px,1.15fr); }
     body.has-player .phone-dice { min-height:0; margin:0; padding:6px 10px; display:flex;
       flex-direction:column; justify-content:center; }
     body.has-player .phone-dice h2 { margin:0; font-size:clamp(18px,5dvh,25px); }
@@ -1752,10 +1796,16 @@ function tomatoTarget(victimName) {
   let el = null;
   const victim = (victimName && S) ? S.players.find(p => p.name === victimName) : null;
   if (victim) {
-    const plaque = document.querySelector('.stage-plaque[data-player="' + victim.id + '"]');
-    const artist = plaque && plaque.closest('.stage-artist');
-    if (artist) el = artist.querySelector('.pixel-char');
+    // Pode haver duas plaquinhas (cena do celular e cena do tabuleiro);
+    // o tomate mira no bonequinho que está visível de verdade.
+    document.querySelectorAll('.stage-plaque[data-player="' + victim.id + '"]').forEach(plaque => {
+      if (visibleRect(el)) return;
+      const artist = plaque.closest('.stage-artist');
+      const char = artist && artist.querySelector('.pixel-char');
+      if (visibleRect(char)) el = char;
+    });
   }
+  if (!visibleRect(el)) el = document.querySelector('.phone-stage .ring-scene .pixel-char');
   if (!visibleRect(el)) el = document.querySelector('#stageBox .ring-scene .pixel-char');
   if (!visibleRect(el) && victim) {
     document.querySelectorAll('#players .player').forEach(card => {
@@ -2862,6 +2912,19 @@ function shopPanelHtml(mine, shopMode) {
 }
 function closeHandDetail() { selectedHand = -1; render(); }
 
+/* Picadeiro compacto na tela do celular (todos os modos): reaproveita
+   a cena aprovada, sem depender do #game, que o celular esconde. */
+function phoneStageHtml() {
+  if (!S || S.finished) return '';
+  const stagePlayers = S.players.filter(p => p.id === S.stageId || (S.stageIds || []).includes(p.id) || p.inStage || p.onStage);
+  const title = stagePlayers.length
+    ? 'No picadeiro: ' + stagePlayers.map(p => p.name).join(' + ')
+    : 'Picadeiro';
+  return '<section class="phone-stage" aria-label="Picadeiro">' +
+    '<h2 class="phone-stage-title">' + icon('circo') + title + '</h2>' +
+    stageSceneHtml(stagePlayers, false) + '</section>';
+}
+
 function renderPhone(mine, cur, myTurn, controls, hint, combined) {
   if (!combined) $('game').classList.add('hidden');
   const ph = $('phone'); ph.classList.remove('hidden');
@@ -2894,7 +2957,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     // Na hora de rolar as cartas somem e os dados tomam o meio da tela;
     // o ícone de dados do trilho lateral fica aceso só agora.
     ph.innerHTML = top + statusHtml +
-      '<div class="phone-main dice-main">' + mainCardHtml +
+      '<div class="phone-main dice-main">' + mainCardHtml + phoneStageHtml() +
       `<div class="card phone-dice" style="text-align:center">
         <h2>🎲 Sua vez de rolar, ${mine.name}!</h2>
         <div class="dice">${S.dice.length
@@ -2918,7 +2981,7 @@ function renderPhone(mine, cur, myTurn, controls, hint, combined) {
     : '';
   ph.innerHTML = top + statusHtml +
     (S.finished ? '<div class="card">' + podiumHtml() + '</div>' : '') +
-    '<div class="phone-main">' + mainCardHtml +
+    '<div class="phone-main">' + mainCardHtml + phoneStageHtml() +
     '<div class="hand-zone"><h3>🃏 Sua mão</h3>' +
     '<div class="hand">' + (hand.length
       ? hand.map((c, i) => c.treasure ? treasureCard(c.treasure, 'hand', c.treasureIndex, 'mini')
