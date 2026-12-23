@@ -1019,22 +1019,77 @@
      Resultado: jogando pelo celular, o picadeiro não aparecia em modo
      nenhum. A cena compacta abaixo entra na própria tela do jogador
      (#phone), então aparece sempre: em pé no topo, deitado no meio. */
-  .phone-stage { min-width:0; min-height:0; margin:6px 0; }
-  .phone-stage-title { margin:0 0 4px; text-align:center; font-size:19px; font-weight:bold;
-    color:#fff3d6; text-shadow:0 2px 6px #000; }
+  /* Embelezamento + alinhamento (pedido do Arthur): mesmo layout
+     aprovado, só mais bonito e certinho — título em faixa de letreiro
+     centrada sobre a moldura, margens iguais dos dois lados, cena,
+     bonequinho e plaquinha no eixo central, nada cortado ou torto. */
+  .phone-stage { position:relative; min-width:0; min-height:0; margin:6px 0;
+    text-align:center; }
+  .phone-stage-title { position:relative; z-index:6; display:block;
+    width:fit-content; max-width:calc(100% - 24px); margin:0 auto -15px;
+    padding:5px 18px 7px; text-align:center; font-size:19px; font-weight:bold;
+    line-height:1.15; letter-spacing:.4px; color:#fff3d6;
+    text-shadow:0 2px 0 #7b001f,0 3px 8px #000;
+    background:linear-gradient(180deg,#c4003a,#7b001f 58%,#4d0015);
+    border:3px solid #ffd76a; border-radius:99px;
+    box-shadow:0 0 0 3px #7b001f,0 0 22px #ffd76a66,0 10px 22px #000b,
+      inset 0 1px 0 #ffffff77;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .phone-stage-title::before, .phone-stage-title::after { content:'★';
+    color:#ffd76a; font-size:.82em; text-shadow:0 0 9px #ffd76a; }
+  .phone-stage-title::before { margin-right:.45em; }
+  .phone-stage-title::after { margin-left:.45em; }
   .phone-stage-title img.px-icon { width:1.25em; height:1.25em; margin:0 .18em 0 0;
     border:none; border-radius:0; vertical-align:-0.28em; }
-  .phone-stage .ring-scene { min-height:0; padding:10px 8px 12px; border-width:3px; }
-  .phone-stage .stage-artists { flex-wrap:nowrap; gap:8px; align-items:flex-end; }
-  .phone-stage .stage-artist { flex:1 1 0; width:auto; max-width:none; min-width:0; padding:0; }
-  .phone-stage .ring-scene img.pixel-char { width:min(170px,42vw); max-height:18dvh; margin-bottom:4px; }
+  .phone-stage .ring-scene { min-height:0; padding:24px 12px 12px;
+    border:3px solid #ffd76a; border-radius:20px;
+    box-shadow:0 0 0 3px #7b001f,0 0 30px #ffd76a44,0 16px 36px #000c,
+      inset 0 0 60px #000a; }
+  /* Moldurinha interna dourada, igual dos quatro lados. */
+  .phone-stage .ring-scene::after { content:''; position:absolute; inset:6px;
+    z-index:4; pointer-events:none; border:2px solid #ffd76a55;
+    border-radius:15px; box-shadow:inset 0 0 44px #0009; }
+  .phone-stage .stage-artists { flex-wrap:nowrap; gap:10px; align-items:flex-end;
+    justify-content:center; width:100%; margin:0 auto; }
+  .phone-stage .stage-artist { position:relative; flex:1 1 0; width:auto;
+    max-width:none; min-width:0; padding:0; margin:0 auto;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+  /* Holofote quente atrás do bonequinho, centrado com ele. */
+  .phone-stage .stage-artist::before { content:''; position:absolute; z-index:0;
+    left:50%; top:-2%; width:min(280px,92%); aspect-ratio:1;
+    transform:translateX(-50%); pointer-events:none; border-radius:50%;
+    background:radial-gradient(circle,#ffd76a4d 0,#ff9d0026 42%,transparent 70%); }
+  .phone-stage .ring-scene img.pixel-char { position:relative; z-index:1;
+    display:block; width:min(170px,42vw); max-width:100%; height:auto;
+    max-height:18dvh; object-fit:contain; object-position:center bottom;
+    margin:0 auto 3px; padding:0;
+    filter:drop-shadow(0 12px 10px #000c) drop-shadow(0 0 18px #ffd76a44); }
   .phone-stage .ring-scene img.px-equilibrista { width:min(200px,48vw); }
-  .phone-stage .stage-plaque { width:100%; padding:5px 8px 6px; }
-  .phone-stage .stage-plaque h3 { font-size:18px; line-height:1.12; }
-  .phone-stage .stage-plaque .stage-prof { font-size:14.5px; line-height:1.15; }
+  .phone-stage .stage-plaque { position:relative; z-index:2;
+    width:min(100%,460px); max-width:100%; margin:0 auto; padding:6px 12px 8px;
+    text-align:center; border:3px solid #ffd76a; border-radius:15px;
+    background:linear-gradient(180deg,#2b000df2,#1a0208f7);
+    box-shadow:0 0 0 2px #7b001f,0 0 20px #ffd76a44,0 10px 24px #000c,
+      inset 0 1px 0 #ffd76a55; }
+  .phone-stage .stage-plaque h3 { margin:0; font-size:18px; line-height:1.12;
+    text-align:center; text-shadow:0 2px 0 #7b001f,0 3px 8px #000;
+    overflow-wrap:break-word; word-break:normal; }
+  .phone-stage .stage-plaque .stage-prof { font-size:14.5px; line-height:1.15;
+    text-align:center; letter-spacing:.4px; }
   .phone-stage .stage-plaque .stage-ability { display:none; }
-  .phone-stage .stage-plaque .stage-stats { font-size:15px; margin-top:2px; gap:2px 12px; }
-  .phone-stage .ring-empty { margin:8px 0; font-size:17px; }
+  .phone-stage .stage-plaque .stage-stats { display:flex; flex-wrap:wrap;
+    justify-content:center; align-items:center; width:100%; margin:5px auto 0;
+    font-size:15px; gap:4px 8px; }
+  .phone-stage .stage-plaque .stage-stats .stat { display:inline-flex;
+    align-items:center; justify-content:center; gap:.3em; white-space:nowrap;
+    padding:2px 11px; border:2px solid #ffd76a66; border-radius:99px;
+    background:#fff7e61c; box-shadow:inset 0 1px 0 #ffffff33; }
+  .phone-stage .ring-empty { position:relative; z-index:2; width:fit-content;
+    max-width:calc(100% - 16px); margin:14px auto 8px; padding:10px 18px;
+    font-size:17px; line-height:1.35; text-align:center;
+    background:linear-gradient(180deg,#2b000df2,#1a0208f7);
+    border:3px solid #ffd76a; border-radius:15px;
+    box-shadow:0 0 0 2px #7b001f,0 10px 24px #000c; }
   /* Com a cena compacta no celular, a cena grande do tabuleiro não
      duplica embaixo (na apresentação ela continua sendo a cena). */
   body.has-player.in-game:not(.intro-active) #stageBox { display:none !important; }
@@ -1071,7 +1126,10 @@
     body.has-player #playersTitle, body.has-player #players, body.has-player #game .banner { display:none !important; }
     /* Picadeiro compacto primeiro, antes da carta e da mão. */
     body.has-player .phone-main { display:flex; flex-direction:column; }
-    body.has-player .phone-stage { order:-1; margin:2px 0 8px; }
+    body.has-player .phone-stage { order:-1; margin:2px 0 8px; width:100%; }
+    body.has-player .phone-stage-title { font-size:17.5px; padding:4px 15px 6px;
+      margin-bottom:-14px; }
+    body.has-player .phone-stage .ring-scene { padding:22px 10px 10px; }
     body.has-player .phone-stage .ring-scene img.pixel-char { max-height:16dvh; }
     body.has-player #stageBox { margin:8px 0; padding:9px; }
     body.has-player #stageBox > h2 { margin:0 0 5px; font-size:20px; }
@@ -1117,16 +1175,23 @@
       grid-template-columns:minmax(176px,212px) minmax(230px,1fr) minmax(250px,1.15fr);
       gap:9px; align-items:stretch; }
     /* Picadeiro no meio da tela deitada, inteiro numa tela só. */
-    body.has-player .phone-stage { margin:0; display:flex; flex-direction:column; }
-    body.has-player .phone-stage-title { flex:0 0 auto; font-size:17px; margin-bottom:3px; }
+    body.has-player .phone-stage { margin:0; min-height:0; display:flex;
+      flex-direction:column; align-items:stretch; }
+    body.has-player .phone-stage-title { flex:0 0 auto; font-size:15.5px;
+      padding:3px 14px 5px; margin:0 auto -13px; }
     body.has-player .phone-stage .ring-scene { flex:1 1 auto; min-height:0;
-      display:flex; flex-direction:column; justify-content:flex-end; padding:8px 8px 10px; }
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:19px 10px 9px; }
+    body.has-player .phone-stage .stage-artists { min-height:0; }
     body.has-player .phone-stage .ring-scene img.pixel-char {
-      width:min(210px,80%); max-height:40dvh; margin-bottom:4px; }
+      width:min(210px,80%); max-height:38dvh; margin:0 auto 3px; }
     body.has-player .phone-stage .ring-scene img.px-equilibrista { width:min(240px,88%); }
+    body.has-player .phone-stage .stage-plaque { padding:4px 10px 6px; }
     body.has-player .phone-stage .stage-plaque h3 { font-size:16.5px; }
     body.has-player .phone-stage .stage-plaque .stage-prof { font-size:13.5px; }
-    body.has-player .phone-stage .stage-plaque .stage-stats { font-size:14px; }
+    body.has-player .phone-stage .stage-plaque .stage-stats { font-size:14px;
+      margin-top:3px; gap:3px 7px; }
+    body.has-player .phone-stage .stage-plaque .stage-stats .stat { padding:1px 9px; }
     body.has-player .main-card { min-height:0; overflow:hidden; display:grid;
       grid-template-columns:minmax(84px,104px) minmax(0,1fr); column-gap:9px; align-content:center; text-align:left; }
     body.has-player .main-card > img { grid-row:1 / span 4; width:100%; height:auto; max-height:52dvh; object-fit:contain; }
