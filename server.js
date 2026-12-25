@@ -1093,6 +1093,24 @@ function handleAction(body) {
     scheduleBots(room);
     return { state: publicState(room, me) };
   }
+  if (type === 'addBot' || type === 'removeBot') {
+    // Robos no telao: host completa as vagas p/ testar sozinho.
+    if (!isHost) throw new Error('Só o telão adiciona ou remove robôs.');
+    if (room.mode !== 'stage') throw new Error('Robôs extras são do modo telão.');
+    if (room.started) throw new Error('Robôs só entram antes de começar.');
+    if (type === 'addBot') {
+      if (room.players.length >= 6) throw new Error('Sala cheia: máximo de 6 artistas.');
+      const nome = BOT_NAMES.find(n => !room.players.some(p => p.name === n));
+      if (!nome) throw new Error('Sem robôs disponíveis.');
+      joinPlayer(room, nome, true);
+    } else {
+      const i = room.players.map((p, ix) => p.isBot ? ix : -1).filter(ix => ix >= 0).pop();
+      if (i == null) throw new Error('Não há robôs na sala.');
+      const [bot] = room.players.splice(i, 1);
+      log(room, `🤖 ${bot.name} saiu da trupe.`);
+    }
+    return { state: publicState(room, me) };
+  }
   if (type === 'start') {
     if (!isHost && !(me && room.hostPlayerId === me.id)) throw new Error(room.mode === 'online' ? 'Só quem criou a sala inicia a partida.' : 'Só o telão inicia a partida.');
     if (room.players.length < 2) throw new Error('Precisa de pelo menos 2 artistas.');

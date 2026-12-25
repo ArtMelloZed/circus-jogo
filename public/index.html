@@ -2614,7 +2614,9 @@ function render() {
   $('hostControls').style.display = (isHost() || isOnlineHost()) ? '' : 'none';
   $('hostControls').innerHTML = '<button class="gold" onclick="act(\'start\')">' + icon('circo') + 'Começar o espetáculo</button>' +
     '<button onclick="act(\'setPresentation\',{presentation:' + (!S.presentation) + '})">' + (icon('microfone') + (S.presentation ? 'Apresentação: LIGADA' : 'Apresentação: desligada')) + '</button>' +
-    (isSolo() ? '' : isOnline() ? '<button onclick="copyCode()">📋 Copiar código pra compartilhar</button>' : '<button onclick="toggleProjector()">' + icon('telao') + 'Modo projetor</button>');
+    (isSolo() ? '' : isOnline() ? '<button onclick="copyCode()">📋 Copiar código pra compartilhar</button>' : '<button onclick="toggleProjector()">' + icon('telao') + 'Modo projetor</button>') +
+    (!isOnline() && !isSolo() ? '<button onclick="act(\'addBot\')" ' + (S.players.length >= 6 ? 'disabled' : '') + '>' + icon('robo') + 'Adicionar robô</button>' +
+      '<button onclick="act(\'removeBot\')" ' + (S.players.some(p => p.isBot) ? '' : 'disabled') + '>➖ Remover robô</button>' : '');
   $('waitMsg').textContent = isSolo() ? 'Partida solo contra robôs: é só começar!' : isOnline()
     ? (isOnlineHost() ? (S.players.length < 2 ? 'Compartilhe o código e aguarde pelo menos mais 1 artista…' : 'Trupe pronta! Você começa quando quiser.') : 'Você entrou! Aguardando quem criou a sala começar…')
     : (isHost() ? (S.players.length < 2 ? 'Aguardando pelo menos 2 artistas…' : 'Trupe pronta!') : 'Aguardando o telão começar o espetáculo…');
